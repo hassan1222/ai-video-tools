@@ -19,6 +19,9 @@ const SUITES = {
   'remover-qa': T('tests/qa/remover-qa.test.mjs'),
   privacy: T('tests/qa/privacy-security.test.mjs'),
   a11y: T('tests/qa/a11y.test.mjs'),
+  'subtitles-qa': T('tests/qa/subtitles-qa.test.mjs'),
+  'subtitles-robust': T('tests/qa/subtitles-robust.test.mjs'),
+  compat: T('tests/qa/compat.test.mjs'),
   visual: T('tests/qa/visual.test.mjs'),
 };
 const wanted = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SUITES);

@@ -53,3 +53,13 @@ test('an empty / unknown environment never throws and blocks everything with a r
 test('only the first blocker is shown as the message (one clear sentence)', () => {
   const v = assessSupport({}); assert.equal(typeof blockerMessage(v.upscaler), 'string'); assert.equal(blockerMessage({ ok: true, reasons: [] }), null);
 });
+
+test('subtitles: needs video encode/decode, but the AI part is optional (own SRT file still works)', () => {
+  assert.equal(assessSupport(modern()).subtitles.ok, true);
+  assert.equal(assessSupport(with_({ webgl2: false })).subtitles.ok, true, 'burning in does not need WebGL');
+  const noAI = assessSupport(with_({ wasm: { supported: false }, workers: { worker: false, moduleWorker: false } })).subtitles;
+  assert.equal(noAI.ok, true);
+  assert.match(noAI.warnings.join(' '), /own SRT or VTT/);
+  const noCodecs = assessSupport(with_({ webcodecs: { videoDecoder: false, videoEncoder: false, videoFrame: false }, encode: undefined })).subtitles;
+  assert.equal(noCodecs.ok, false);
+});

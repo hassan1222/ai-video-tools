@@ -25,45 +25,27 @@
   },
   "privacy": {
     "tests": 29,
-    "pass": 28,
-    "fail": 1,
-    "seconds": 181,
-    "failed": [
-      "XSS [remover]: hostile file names are shown as text, never executed, and the download name is safe"
-    ],
-    "at": "2026-12-05T12:42:29.754Z"
+    "pass": 29,
+    "fail": 0,
+    "seconds": 128,
+    "failed": [],
+    "at": "2026-12-05T18:15:19.653Z"
   },
   "a11y": {
-    "tests": 18,
-    "pass": 3,
-    "fail": 15,
-    "seconds": 7,
-    "failed": [
-      "axe [light] home: no serious or critical violations",
-      "axe [light] captions-start: no serious or critical violations",
-      "axe [light] upscaler-start: no serious or critical violations",
-      "axe [light] remover-start: no serious or critical violations",
-      "axe [light] diagnostics: no serious or critical violations",
-      "axe [dark] home: no serious or critical violations",
-      "axe [dark] captions-start: no serious or critical violations",
-      "axe [dark] upscaler-start: no serious or critical violations",
-      "axe [dark] remover-start: no serious or critical violations",
-      "axe [dark] diagnostics: no serious or critical violations",
-      "axe [light+dark]: working states (captions with captions, remover with a selection)",
-      "keyboard: every interactive control in a working page can be reached with Tab and shows a focus indicator",
-      "reflow: no horizontal scrolling at 320 px wide (WCAG 1.4.10) on any page or state",
-      "touch targets: buttons and links are at least 24x24 px (WCAG 2.2 AA) on a phone",
-      "reduced motion: animations and transitions are disabled"
-    ],
-    "at": "2026-12-05T12:42:36.379Z"
+    "tests": 20,
+    "pass": 20,
+    "fail": 0,
+    "seconds": 25,
+    "failed": [],
+    "at": "2026-12-05T18:17:49.726Z"
   },
   "visual": {
-    "tests": 36,
-    "pass": 36,
+    "tests": 42,
+    "pass": 42,
     "fail": 0,
-    "seconds": 12,
+    "seconds": 15,
     "failed": [],
-    "at": "2026-12-05T12:42:47.890Z"
+    "at": "2026-12-05T18:18:05.213Z"
   },
   "captions-qa": {
     "tests": 38,
@@ -76,5 +58,61 @@
       "language selection and translate-to-English paths run without error"
     ],
     "at": "2026-12-05T12:46:15.216Z"
+  },
+  "unit": {
+    "tests": 142,
+    "pass": 142,
+    "fail": 0,
+    "seconds": 5,
+    "failed": [],
+    "at": "2026-12-05T18:17:25.004Z"
+  },
+  "mocked": {
+    "tests": 14,
+    "pass": 14,
+    "fail": 0,
+    "seconds": 18,
+    "failed": [],
+    "at": "2026-12-05T18:00:56.701Z"
+  },
+  "csp": {
+    "tests": 7,
+    "pass": 7,
+    "fail": 0,
+    "seconds": 7,
+    "failed": [],
+    "at": "2026-12-05T18:15:42.241Z"
+  },
+  "e2e": {
+    "tests": 44,
+    "pass": 44,
+    "fail": 0,
+    "seconds": 320,
+    "failed": [],
+    "at": "2026-12-05T18:06:23.865Z"
+  },
+  "compat": {
+    "tests": 11,
+    "pass": 11,
+    "fail": 0,
+    "seconds": 16,
+    "failed": [],
+    "at": "2026-12-05T18:18:21.427Z"
+  },
+  "subtitles-qa": {
+    "tests": 32,
+    "pass": 32,
+    "fail": 0,
+    "seconds": 43,
+    "failed": [],
+    "at": "2026-12-05T18:10:09.251Z"
+  },
+  "subtitles-robust": {
+    "tests": 14,
+    "pass": 14,
+    "fail": 0,
+    "seconds": 33,
+    "failed": [],
+    "at": "2026-12-05T18:18:54.596Z"
   }
 }

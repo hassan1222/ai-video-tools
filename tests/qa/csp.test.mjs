@@ -18,7 +18,7 @@ let ctx, cap, up, scenes;
 before(async () => { cap = captionFixtures(); up = upscalerFixtures(); scenes = await buildScenes(); ctx = await start({ cdn: false, profile: join(OUT, 'profile-csp') }); await ctx.context.route(CDN + '**', (r) => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: mockSource({}) })); });
 after(() => ctx?.close());
 afterEach(async () => { for (const p of ctx.context.pages()) await p.close().catch(() => {}); });
-const PAGES = ['index.html', 'captions/index.html', 'upscaler/index.html', 'remover/index.html', 'diagnostics/index.html'];
+const PAGES = ['index.html', 'captions/index.html', 'upscaler/index.html', 'remover/index.html', 'subtitles/index.html', 'diagnostics/index.html'];
 
 test('every page ships a strict CSP: no unsafe-inline, no unsafe-eval, no wildcard hosts except the model host', () => {
   for (const f of PAGES) {

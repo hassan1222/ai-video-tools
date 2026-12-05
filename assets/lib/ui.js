@@ -6,7 +6,7 @@ export function renderChrome(active, base = '../') {
   document.body.insertAdjacentHTML('afterbegin', `
     <header class="site"><div class="wrap">
       <a class="logo" href="${base}index.html">${SITE_NAME}</a>
-      <nav>${link('captions', 'captions/', '<span class="long">Auto Captions</span><span class="short">Captions</span>')}${link('upscaler', 'upscaler/', '<span class="long">Video Upscaler</span><span class="short">Upscaler</span>')}${link('remover', 'remover/', '<span class="long">Background Remover</span><span class="short">Remover</span>')}</nav>
+      <nav>${link('captions', 'captions/', '<span class="long">Auto Captions</span><span class="short">Captions</span>')}${link('subtitles', 'subtitles/', '<span class="long">Burn-in Subtitles</span><span class="short">Subtitles</span>')}${link('upscaler', 'upscaler/', '<span class="long">Video Upscaler</span><span class="short">Upscaler</span>')}${link('remover', 'remover/', '<span class="long">Background Remover</span><span class="short">Remover</span>')}</nav>
     </div></header>`);
   document.body.insertAdjacentHTML('beforeend', `<footer class="site"><div class="wrap">🔒 Runs on your device. Your files are never uploaded.</div></footer>`);
 }

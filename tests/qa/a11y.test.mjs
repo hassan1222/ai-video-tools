@@ -24,7 +24,7 @@ async function axe(page, label) {
   record('a11y', label, { violations: v, passes: r.passes.length });
   return v;
 }
-const PAGES = [['/', 'home'], ['/captions/', 'captions-start'], ['/upscaler/', 'upscaler-start'], ['/remover/', 'remover-start'], ['/diagnostics/', 'diagnostics']];
+const PAGES = [['/', 'home'], ['/captions/', 'captions-start'], ['/upscaler/', 'upscaler-start'], ['/remover/', 'remover-start'], ['/subtitles/', 'subtitles-start'], ['/diagnostics/', 'diagnostics']];
 for (const scheme of ['light', 'dark']) {
   for (const [path, name] of PAGES) {
     test(`axe [${scheme}] ${name}: no serious or critical violations`, async (t) => {
@@ -51,11 +51,11 @@ test('axe [light+dark]: working states (captions with captions, remover with a s
 });
 
 test('keyboard: the drop zone can be reached and opens the file chooser with Enter or Space', async () => {
-  for (const path of ['/captions/', '/upscaler/', '/remover/']) {
+  for (const path of ['/captions/', '/upscaler/', '/remover/', '/subtitles/']) {
     const { page } = await openPage(ctx, path);
-    await page.focus('#zone'); assert.equal(await page.evaluate(() => document.activeElement.id), 'zone');
+    await page.waitForLoadState('networkidle'); await page.waitForTimeout(500); await page.focus('#zone'); assert.equal(await page.evaluate(() => document.activeElement.id), 'zone');
     const outline = await page.$eval('#zone', (e) => getComputedStyle(e).outlineStyle + '/' + getComputedStyle(e).borderTopColor); assert.ok(outline);
-    const [fc] = await Promise.all([page.waitForEvent('filechooser', { timeout: 5000 }), page.keyboard.press('Enter')]); assert.ok(fc);
+    const [fc] = await Promise.all([page.waitForEvent('filechooser', { timeout: 5000 }), page.keyboard.press('Enter')]); assert.ok(fc); await page.close();
   }
 });
 test('keyboard: every interactive control in a working page can be reached with Tab and shows a focus indicator', async () => {

@@ -26,7 +26,7 @@ test('diagnostics page: runs every self-test in Chromium and reports a verdict p
   t.diagnostic(rows.map((r) => `${r[1]} ${r[0]} (${r[2].slice(0, 50)})`).join(' | ')); log('diagnostics', { rows, verdicts });
   assert.equal(rows.length, 7);
   for (const [name, status] of rows) if (!/WebGPU/.test(name)) assert.match(status, /works|limited/, `${name}: ${status}`);
-  assert.equal(verdicts.length, 3); verdicts.forEach((v) => assert.doesNotMatch(v, /will not work/));
+  assert.equal(verdicts.length, 4); verdicts.forEach((v) => assert.doesNotMatch(v, /will not work/));
   await page.click('#copy'); assert.ok((await page.textContent('#report')).includes('Mozilla'), 'report contains the user agent');
   assert.deepEqual(errors.filter((e) => !/favicon/.test(e)), []);
 });

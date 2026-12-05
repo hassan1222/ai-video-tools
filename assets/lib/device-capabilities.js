@@ -67,7 +67,17 @@ export function assessSupport(c) {
   need(remover, c.storage?.cacheStorage, 'This browser blocks Cache Storage, so the AI model cannot be saved (private browsing?).');
   if (mobile) remover.warnings.push('Large photos may run out of memory on phones. The photo is reduced for the AI step, and the full size is only used for saving.');
   warnMemory(remover, 'the remover');
-  return { captions, upscaler, remover };
+  // Burn-in subtitles: needs video encode/decode. The AI part is optional because the visitor can bring their own SRT/VTT file.
+  const subtitles = verdict();
+  need(subtitles, c.webcodecs?.videoDecoder && c.webcodecs?.videoEncoder && c.webcodecs?.videoFrame, 'This browser does not support WebCodecs video, which burning in subtitles needs. Use the latest Chrome or Edge.');
+  if (subtitles.ok) need(subtitles, c.encode && (c.encode.h264 || c.encode.vp9 || c.encode.av1), 'This browser cannot encode video at HD sizes.');
+  need(subtitles, c.canvas?.offscreen, 'This browser does not support OffscreenCanvas.');
+  if (subtitles.ok && !captions.ok) subtitles.warnings.push(`Automatic subtitles are not available in this browser (${captions.reasons[0]}). You can still use your own SRT or VTT file.`);
+  else if (subtitles.ok) subtitles.warnings.push(...captions.warnings.filter((w) => /one thread/.test(w)));
+  if (subtitles.ok && !c.encode?.h264) subtitles.warnings.push('MP4 (H.264) encoding is not available here, so the result will be a WebM file.');
+  if (mobile) subtitles.warnings.push('Phones can run out of memory on long or large videos. Try short clips.');
+  warnMemory(subtitles, 'burning in subtitles');
+  return { captions, upscaler, remover, subtitles };
 }
 
 /** One readable message when a tool cannot run, or null. */

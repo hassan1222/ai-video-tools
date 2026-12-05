@@ -30,6 +30,18 @@ and `node tests/bench/upscale-scale.mjs <file>`; raw results are in `tests/bench
 ## Background remover
 Photo size barely matters: 12 MP 11.2 s, 24 MP 11.2 s, 50 MP 11.2 s, 100 MP 10.3 s (peak 2.6-3.0 GB). About 8 s of that is the AI image encoder on one CPU thread; each click afterwards takes ~170 ms.
 
+## Burn-in subtitles (software WebGL not involved; 2D canvas + WebCodecs, 4-core CPU sandbox, no GPU)
+Measured with a 30 fps video and one caption per second (tests/qa/subtitles-robust.test.mjs):
+
+| Video | Length | Time | Speed |
+|---|---|---|---|
+| 640x360 | 10 s | 0.6 s | ~526 fps |
+| 1280x720 | 10 s | 1.4 s | ~219 fps |
+| 1920x1080 | 10 s | 2.3 s | ~131 fps |
+| 3840x2160 | 3 s | 3.5 s | ~26 fps |
+
+Automatic captions for an 11 s speech clip took 8.5 s (WER 0). Corrupted videos end in under 0.4 s with a plain-language message and leave no temporary files.
+
 ## Corrupted files
 27 cases (truncated, header-only, zero-byte, zero-filled, garbage in the middle, random bytes, wrong extension, flipped header) on all three tools: no hangs, no crashes, a readable message or a finished result each time (`tests/qa/size-robustness.test.mjs`).
 

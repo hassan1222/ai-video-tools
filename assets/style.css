@@ -203,3 +203,12 @@ video:focus-visible, canvas:focus-visible { outline: 3px solid var(--accent); ou
   header.site nav { gap: 0; min-width: 0; }
   header.site nav a { padding: 8px 6px; font-size: .85rem; }
 }
+
+/* Burn-in subtitles workspace */
+.subplayer { position: relative; align-self: start; width: 100%; max-width: min(100%, calc((100dvh - 200px) * var(--ar, 1.7778))); margin: 0 auto; aspect-ratio: var(--ar, 16 / 9); background: #000; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.subplayer video, .subplayer canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.subplayer video { object-fit: fill; background: #000; }
+.subplayer canvas { pointer-events: none; }
+.styles { display: flex; flex-direction: column; gap: 8px; }
+.srow { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; font-size: .92rem; }
+.srow .chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }

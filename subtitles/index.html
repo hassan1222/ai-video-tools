@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add Subtitles to Video Free – Burn-in Captions Online (No Upload)</title>
+  <meta name="description" content="Burn subtitles into your video for free. AI writes the captions in your browser (or use your own SRT/VTT), pick a style, and download the video with the subtitles built in. No sign-up, no upload, no watermark.">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <main class="wrap tool" id="app" data-phase="idle">
+    <section class="start" id="start">
+      <h1>Add subtitles to your video</h1>
+      <p class="sub">Drop a video. The subtitles are written for you, then burned into the picture.</p>
+      <div id="error" class="error" role="alert" hidden></div>
+      <label class="drop" id="zone" tabindex="0">
+        <span class="icon">💬</span>
+        <strong>Drop a video here, or click to choose</strong>
+        <small>MP4, MOV, WebM… · 100% on your device</small>
+        <input type="file" id="file" accept="video/*,.mkv,.mov">
+      </label>
+      <div class="opts">
+        <label>Language <select id="lang" aria-label="Spoken language"></select></label>
+        <label><input type="checkbox" id="translate"> Translate to English</label>
+        <button class="linkbtn" id="own" type="button">I already have a subtitle file (SRT/VTT)</button>
+        <input type="file" id="srt" accept=".srt,.vtt,.txt,text/vtt,application/x-subrip" hidden>
+      </div>
+      <p class="note" id="note" hidden></p>
+      <div class="badges"><span class="badge">No upload</span><span class="badge">No sign-up</span><span class="badge">No watermark</span></div>
+    </section>
+
+    <section class="split" id="work" hidden>
+      <div class="subplayer" id="subplayer">
+        <video id="video" controls playsinline></video>
+        <canvas id="ov" aria-hidden="true"></canvas>
+      </div>
+      <aside class="side">
+        <div>
+          <div class="side-head"><strong id="title">Subtitles</strong><button class="linkbtn" id="again" type="button">New video</button></div>
+          <div class="bar indeterminate" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
+          <p class="status" id="status" role="status"></p>
+          <button class="linkbtn" id="cancel" type="button" hidden>Cancel</button>
+        </div>
+        <div class="styles" id="styles">
+          <div class="srow"><span id="l-size">Size</span><div class="chips" role="group" aria-labelledby="l-size" data-key="size">
+            <button class="chip" type="button" data-v="small" aria-pressed="false">Small</button><button class="chip" type="button" data-v="medium" aria-pressed="true">Medium</button><button class="chip" type="button" data-v="large" aria-pressed="false">Large</button></div></div>
+          <div class="srow"><span id="l-pos">Position</span><div class="chips" role="group" aria-labelledby="l-pos" data-key="position">
+            <button class="chip" type="button" data-v="bottom" aria-pressed="true">Bottom</button><button class="chip" type="button" data-v="middle" aria-pressed="false">Middle</button><button class="chip" type="button" data-v="top" aria-pressed="false">Top</button></div></div>
+          <div class="srow"><span id="l-look">Look</span><div class="chips" role="group" aria-labelledby="l-look" data-key="look">
+            <button class="chip" type="button" data-v="outline" aria-pressed="true">White</button><button class="chip" type="button" data-v="yellow" aria-pressed="false">Yellow</button><button class="chip" type="button" data-v="box" aria-pressed="false">Box</button></div></div>
+        </div>
+        <ol class="cues" id="cues" aria-label="Subtitle lines (click text to edit)"></ol>
+        <div class="actions" id="actions">
+          <button class="btn big primary-dl" id="create" type="button" disabled>Create video with subtitles</button>
+          <button class="linkbtn" id="own2" type="button">Use my own subtitle file</button>
+        </div>
+        <div class="done" id="done" hidden>
+          <span class="ok" id="done-text"></span>
+          <span class="actions">
+            <button class="btn big primary-dl" id="save" type="button">⬇ Download video</button>
+            <button class="btn secondary" id="edit" type="button">Edit subtitles</button>
+          </span>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

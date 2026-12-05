@@ -1,0 +1,107 @@
+{
+  "ai-path": {
+    "wer": 0,
+    "seconds": 7.382,
+    "text": "And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
+    "at": "2026-12-05T18:18:29.655Z"
+  },
+  "no-speech": {
+    "phase": "ready",
+    "msg": "No speech was found. You can use your own subtitle file instead. Running on the CPU on one thread: expect about 0.7x real time (a 10 minute video takes roughly 7 minutes).",
+    "at": "2026-12-05T18:18:36.675Z"
+  },
+  "corrupt-truncated-50": {
+    "phase": "ready",
+    "seconds": 0.105,
+    "msg": "This doesn't look like a video file. Try MP4, MOV or WebM. ",
+    "at": "2026-12-05T18:18:36.999Z"
+  },
+  "corrupt-truncated-90": {
+    "phase": "ready",
+    "seconds": 0.093,
+    "msg": "This doesn't look like a video file. Try MP4, MOV or WebM. ",
+    "at": "2026-12-05T18:18:37.282Z"
+  },
+  "corrupt-header-only": {
+    "phase": "ready",
+    "seconds": 0.083,
+    "msg": "This doesn't look like a video file. Try MP4, MOV or WebM. ",
+    "at": "2026-12-05T18:18:37.565Z"
+  },
+  "corrupt-zero-bytes": {
+    "phase": "ready",
+    "seconds": 0.075,
+    "msg": "This doesn't look like a video file. Try MP4, MOV or WebM. ",
+    "at": "2026-12-05T18:18:37.828Z"
+  },
+  "corrupt-zero-filled": {
+    "phase": "ready",
+    "seconds": 0.075,
+    "msg": "This doesn't look like a video file. Try MP4, MOV or WebM. ",
+    "at": "2026-12-05T18:18:38.098Z"
+  },
+  "corrupt-garbage-middle": {
+    "phase": "ready",
+    "seconds": 0.229,
+    "msg": "This video seems to be damaged: it stops being readable partway through. Try another copy of it, or re-export it from the app that made it. ",
+    "at": "2026-12-05T18:18:38.515Z"
+  },
+  "corrupt-random-bytes": {
+    "phase": "ready",
+    "seconds": 0.083,
+    "msg": "This doesn't look like a video file. Try MP4, MOV or WebM. ",
+    "at": "2026-12-05T18:18:38.781Z"
+  },
+  "corrupt-wrong-extension": {
+    "phase": "ready",
+    "seconds": 0.095,
+    "msg": "This doesn't look like a video file. Try MP4, MOV or WebM. ",
+    "at": "2026-12-05T18:18:39.064Z"
+  },
+  "corrupt-flipped-header": {
+    "phase": "ready",
+    "seconds": 0.086,
+    "msg": "This doesn't look like a video file. Try MP4, MOV or WebM. ",
+    "at": "2026-12-05T18:18:39.342Z"
+  },
+  "bad-srt-empty": {
+    "note": "That file doesn't contain any subtitles I can read. Use an .srt or .vtt file.",
+    "at": "2026-12-05T18:18:40.165Z"
+  },
+  "bad-srt-junk": {
+    "note": "That file doesn't contain any subtitles I can read. Use an .srt or .vtt file.",
+    "at": "2026-12-05T18:18:40.778Z"
+  },
+  "bad-srt-binary": {
+    "note": "That file doesn't contain any subtitles I can read. Use an .srt or .vtt file.",
+    "at": "2026-12-05T18:18:41.387Z"
+  },
+  "bad-srt-huge": {
+    "note": "60000 lines loaded from bad-huge.srt. Check them, then create your video.",
+    "at": "2026-12-05T18:18:43.133Z"
+  },
+  "speed-640x360": {
+    "seconds": 0.453,
+    "fps": 662.251655629139,
+    "sec": 10,
+    "at": "2026-12-05T18:18:46.201Z"
+  },
+  "speed-1280x720": {
+    "seconds": 2.535,
+    "fps": 118.34319526627219,
+    "sec": 10,
+    "at": "2026-12-05T18:18:48.934Z"
+  },
+  "speed-1920x1080": {
+    "seconds": 2.088,
+    "fps": 143.67816091954023,
+    "sec": 10,
+    "at": "2026-12-05T18:18:51.202Z"
+  },
+  "speed-3840x2160": {
+    "seconds": 3.062,
+    "fps": 29.392553886348793,
+    "sec": 3,
+    "at": "2026-12-05T18:18:54.443Z"
+  }
+}

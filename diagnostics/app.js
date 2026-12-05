@@ -49,7 +49,7 @@ async function run() {
   report.caps = await detectCapabilities();
   report.verdicts = assessSupport(report.caps);
   const v = $('#verdicts'); v.replaceChildren();
-  for (const [tool, label] of [['captions', 'Auto Captions'], ['upscaler', 'Video Upscaler'], ['remover', 'Background Remover']]) {
+  for (const [tool, label] of [['captions', 'Auto Captions'], ['upscaler', 'Video Upscaler'], ['remover', 'Background Remover'], ['subtitles', 'Burn-in Subtitles']]) {
     const x = report.verdicts[tool], card = document.createElement('div'); card.className = 'vcard';
     card.innerHTML = `<h2></h2><div class="${x.ok ? 'ok' : 'no'}"></div>`;
     card.querySelector('h2').textContent = label; card.querySelector('div').textContent = x.ok ? (x.warnings.length ? '! works, with limits' : '✓ should work') : '✗ will not work here';

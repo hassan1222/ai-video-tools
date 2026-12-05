@@ -31,6 +31,9 @@ node tests/qa/report.mjs                            # builds docs/QA-REPORT.gene
 | Performance | `tests/bench/*` + `lighthouse.mjs` | Lighthouse scores, load timings, per-stage timings, peak memory |
 | Compatibility | `diagnostics/` page + `assets/lib/device-capabilities.js` | see below |
 
+## Burn-in subtitles
+`tests/unit/subtitle-*.test.js` (parser, layout, properties), `tests/qa/subtitles-qa.test.mjs` (frame-accurate timing, untouched frames ~70 dB PSNR, positions/sizes/looks, 12 video kinds, cue edge cases, scripts, flow) and `tests/qa/subtitles-robust.test.mjs` (real AI path, silent video, 9 corruption kinds, bad subtitle files, storage cleanup, speed matrix). Run with `node tests/qa/run-all.mjs subtitles-qa subtitles-robust`.
+
 ## What this sandbox could NOT test
 
 * **Other browsers.** Only Chromium is available here (Firefox/WebKit downloads are blocked). Safari, iPhone, Firefox and Android were **not tested**.

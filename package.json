@@ -11,7 +11,7 @@
     "test:a11y": "node --test --test-concurrency=1 tests/qa/a11y.test.mjs",
     "test:visual": "node --test --test-concurrency=1 tests/qa/visual.test.mjs",
     "test:security": "node --test --test-concurrency=1 tests/qa/privacy-security.test.mjs",
-    "test:qa": "node --test --test-concurrency=1 --test-timeout=900000 tests/qa/captions-qa.test.mjs tests/qa/upscaler-qa.test.mjs tests/qa/remover-qa.test.mjs",
+    "test:qa": "node --test --test-concurrency=1 --test-timeout=900000 tests/qa/captions-qa.test.mjs tests/qa/upscaler-qa.test.mjs tests/qa/remover-qa.test.mjs tests/qa/subtitles-qa.test.mjs tests/qa/subtitles-robust.test.mjs",
     "qa:setup": "node tests/qa/setup-data.mjs",
     "bench:compare": "node tests/bench/compare.mjs",
     "qa": "node tests/qa/run-all.mjs",

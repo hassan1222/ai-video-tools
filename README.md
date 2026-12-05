@@ -6,6 +6,7 @@ Three free tools that run **entirely in the browser** (no server, no upload):
 |---|---|---|
 | Auto Captions | `/captions/` | Drop a video/audio file → Whisper transcribes it → live editable captions → download SRT / VTT / TXT |
 | Video Upscaler | `/upscaler/` | Drop a video → best scale picked automatically → GPU upscale to Full HD/4K, audio kept → before/after video slider → download |
+| Burn-in Subtitles | `/subtitles/` | Drop a video (or your own .srt/.vtt) → captions written automatically → pick size/position/look with live preview → burned into the picture, audio kept → download MP4 |
 | Background Remover | `/remover/` | Drop a photo → click the objects to keep (one or many) → everything else becomes transparent → download PNG |
 
 It is a static site: host the folder on GitHub Pages, Cloudflare Pages or anything else. Change the site name in

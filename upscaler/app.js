@@ -239,3 +239,4 @@ $('#again').onclick = () => {
 acceptFiles({ zone: $('#zone'), input: $('#file'), accept: ['video/*'], onFile: (f, ok) => start(f, ok) });
 
 preflight('upscaler').then((r) => applyPreflight(r, { zone: $('#zone'), input: $('#file'), error: el.error, note: $('#note') }));
+addEventListener('pagehide', () => { try { state.result?.dispose?.(); } catch { /* best effort: leftovers are purged on the next visit */ } });
