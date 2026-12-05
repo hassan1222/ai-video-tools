@@ -1,0 +1,92 @@
+// Video upscaling pipeline: demux + decode (WebCodecs) -> GPU upscale -> encode (WebCodecs) -> mux.
+// Audio is passed through untouched. Everything runs locally; nothing is uploaded.
+import {
+  Input, Output, Conversion, BlobSource, ALL_FORMATS, BufferTarget, Mp4OutputFormat, WebMOutputFormat,
+  getFirstEncodableVideoCodec, QUALITY_HIGH, VideoSample,
+} from '../vendor/mediabunny.min.mjs';
+import { GLUpscaler, webglAvailable } from './gl-upscaler.js';
+import { planUpscale, sharpnessFor } from './upscale-plan.js';
+import { MediaError } from './audio-extract.js';
+
+/** Open a file and read what we need to plan the upscale. Throws MediaError with a friendly message. */
+export async function probeVideo(file) {
+  if (!webglAvailable()) throw new MediaError('no-webgl', 'Your browser does not support WebGL 2, which the upscaler needs. Try the latest Chrome, Edge or Firefox.');
+  if (typeof VideoDecoder === 'undefined' || typeof VideoEncoder === 'undefined') {
+    throw new MediaError('no-webcodecs', 'Your browser does not support WebCodecs, which the upscaler needs. Try the latest Chrome or Edge.');
+  }
+  const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
+  let track;
+  try {
+    track = await input.getPrimaryVideoTrack();
+  } catch {
+    input.dispose?.();
+    throw new MediaError('not-media', "This doesn't look like a video file. Try MP4, MOV or WebM.");
+  }
+  if (!track) { input.dispose?.(); throw new MediaError('no-video', 'No video was found in this file.'); }
+  if (!(await track.canDecode())) {
+    input.dispose?.();
+    throw new MediaError('unsupported-codec', `Your browser can't play this video's format (${track.codec ?? 'unknown'}). Chrome or Edge can usually open it, or convert it to MP4 first.`);
+  }
+  const duration = await input.computeDuration();
+  return { input, track, width: track.displayWidth, height: track.displayHeight, duration, codec: track.codec };
+}
+
+/**
+ * Run the full upscale. Returns { blob, codec, container, width, height, audioKept, seconds }.
+ * `handle.cancel()` aborts; the promise then rejects with name 'AbortError'.
+ */
+export function upscaleVideo(file, { scale, onProgress } = {}) {
+  let conversion = null;
+  let canceled = false;
+  const handle = {
+    cancel() { canceled = true; return conversion?.cancel(); },
+    promise: null,
+  };
+  handle.promise = (async () => {
+    const started = performance.now();
+    const probe = await probeVideo(file);
+    const plan = planUpscale(probe.width, probe.height, scale);
+    if (!plan.ok) throw new MediaError('already-large', 'This video is already 4K or larger, so there is nothing to upscale.');
+
+    const codec = await getFirstEncodableVideoCodec(['avc', 'vp9', 'av1'], { width: plan.width, height: plan.height });
+    if (!codec) throw new MediaError('no-encoder', `Your browser can't encode ${plan.width}×${plan.height} video. Try a smaller scale, or use Chrome or Edge.`);
+    const container = codec === 'avc' ? 'mp4' : 'webm';
+    const output = new Output({ format: container === 'mp4' ? new Mp4OutputFormat() : new WebMOutputFormat(), target: new BufferTarget() });
+
+    const gl = new GLUpscaler(plan.width, plan.height, sharpnessFor(plan.scale));
+    try {
+      conversion = await Conversion.init({
+        input: probe.input,
+        output,
+        video: {
+          codec,
+          quality: QUALITY_HIGH,
+          processedWidth: plan.width,
+          processedHeight: plan.height,
+          process: (sample) => {
+            const canvas = gl.draw(sample.toCanvasImageSource(), sample.displayWidth, sample.displayHeight);
+            // Snapshot now: the shared canvas is overwritten by the next frame.
+            const frame = new VideoFrame(canvas, { timestamp: sample.microsecondTimestamp, duration: sample.microsecondDuration });
+            return new VideoSample(frame);
+          },
+        },
+      });
+      if (!conversion.isValid) throw new MediaError('conversion-invalid', "This video couldn't be converted in your browser.");
+      const audioKept = !conversion.discardedTracks.some((d) => d.track.type === 'audio');
+      conversion.onProgress = (p, t) => onProgress?.({ progress: p, time: t, elapsed: (performance.now() - started) / 1000 });
+      try {
+        await conversion.execute();
+      } catch (e) {
+        if (canceled) throw new DOMException('Cancelled', 'AbortError');
+        throw e;
+      }
+      const mime = await output.getMimeType();
+      const blob = new Blob([output.target.buffer], { type: mime.split(';')[0] });
+      return { blob, codec, container, width: plan.width, height: plan.height, scale: plan.scale, audioKept, seconds: (performance.now() - started) / 1000, duration: probe.duration };
+    } finally {
+      gl.dispose();
+      probe.input.dispose?.();
+    }
+  })();
+  return handle;
+}

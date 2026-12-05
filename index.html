@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free AI Video Tools – Captions, Upscaler &amp; Background Remover (No Upload)</title>
+  <meta name="description" content="Free video tools that run in your browser: AI auto captions and a fast video upscaler. No sign-up, no upload, no watermark.">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main class="wrap tool">
+    <section class="start">
+      <h1>Free AI video tools that run in your browser</h1>
+      <p class="sub">No sign-up, no upload, no watermark. Your videos never leave your device.</p>
+      <div class="cards">
+        <a class="card" href="captions/"><div class="icon">💬</div><h2>Auto Captions</h2><p>Drop a video, get subtitles automatically. Download SRT, VTT or text.</p></a>
+        <a class="card" href="remover/"><div class="icon">✂️</div><h2>Background Remover</h2><p>Click the objects you want to keep. Everything else is removed. Download a transparent PNG.</p></a>
+        <a class="card" href="upscaler/"><div class="icon">🎞️</div><h2>Video Upscaler</h2><p>Make low-resolution video sharp Full HD or 4K, with audio kept.</p></a>
+      </div>
+    </section>
+  </main>
+  <script type="module">
+    import { renderChrome } from './assets/lib/ui.js';
+    renderChrome('home', './');
+  </script>
+</body>
+</html>

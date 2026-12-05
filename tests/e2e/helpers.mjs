@@ -1,0 +1,102 @@
+import { chromium } from 'playwright';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { startServer } from '../serve.mjs';
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+export const OUT = join(ROOT, 'tests/out');
+mkdirSync(OUT, { recursive: true });
+
+const NM = (p) => join(ROOT, 'node_modules', p);
+const TRANSFORMERS_CDN = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1';
+const MIME = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm' };
+
+/**
+ * Starts the site + a Chromium. Third-party CDN libraries are served from node_modules (same pinned version the
+ * site loads in production), so tests do not depend on a CDN. Model weights are fetched from Hugging Face for real
+ * and cached in a persistent profile, so only the first run downloads them.
+ */
+export async function start({ webgpu = false } = {}) {
+  const server = await startServer();
+  const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1,localhost' } : undefined;
+  const args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(webgpu ? ['--enable-unsafe-webgpu'] : [])];
+  const context = await chromium.launchPersistentContext(join(ROOT, `tests/.profile${webgpu ? '-gpu' : ''}`), { headless: true, proxy, args, acceptDownloads: true });
+  await context.route(`${TRANSFORMERS_CDN}**`, (route) => {
+    const rest = route.request().url().slice(TRANSFORMERS_CDN.length).split('?')[0];
+    const file = rest === '' || rest === '/' ? NM('@huggingface/transformers/dist/transformers.min.js') : NM(`@huggingface/transformers${rest}`);
+    if (!existsSync(file)) return route.fulfill({ status: 404, body: `missing ${file}` });
+    const ext = file.slice(file.lastIndexOf('.'));
+    route.fulfill({ body: readFileSync(file), contentType: MIME[ext] ?? 'application/octet-stream', headers: { 'access-control-allow-origin': '*' } });
+  });
+  return { server, context, url: server.url, async close() { await context.close(); await server.close(); } };
+}
+
+/** Open a page and collect console errors / uncaught exceptions. */
+export async function openPage(ctx, path) {
+  const page = await ctx.context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
+  await page.goto(ctx.url + path);
+  return { page, errors };
+}
+
+export const ffprobe = (file) => JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-count_frames', '-show_streams', '-show_format', '-of', 'json', file]).toString());
+
+/**
+ * Average PSNR (dB) between `file` and a reference video. The reference is scaled with Lanczos to the output size,
+ * so this measures how close our GPU upscale is to a trusted resampler (and catches flipped/shifted/garbled frames).
+ */
+export function psnr(file, refFile, { vflip = false } = {}) {
+  const v = ffprobe(file).streams.find((s) => s.codec_type === 'video');
+  // Compare in RGB so each file's own colour tags (matrix + range) are honoured: this is what a viewer would see.
+  const filter = `[1:v]scale=${v.width}:${v.height}:flags=lanczos${vflip ? ',vflip' : ''},format=gbrp[r];[0:v]format=gbrp[o];[o][r]psnr`;
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-i', refFile, '-lavfi', filter, '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 1e8 });
+  const m = /average:([\d.]+|inf)/.exec(r.stderr);
+  if (!m) throw new Error(`could not read PSNR: ${r.stderr.slice(-300)}`);
+  return m[1] === 'inf' ? Infinity : Number(m[1]);
+}
+
+/** Decode every frame; returns ffmpeg's error output (empty string = the file is clean). */
+export function decodeErrors(file) {
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-f', 'null', '-'], { encoding: 'utf8' });
+  return (r.stderr || '').trim();
+}
+
+/**
+ * Compare a source video and an upscaled output the way a Chrome user sees them: decode both in <video>,
+ * grab the same instant at the output size, and measure PSNR + mean per-channel bias. Optionally also returns the
+ * RGB of points given as [fx, fy] fractions of the frame (for flat colour patches). `flip` mirrors the source
+ * vertically, which must make the match much worse (proves orientation is being checked).
+ */
+export async function chromeCompare(ctx, srcFile, outFile, { t = 1, flip = false, points = [] } = {}) {
+  const page = await ctx.context.newPage();
+  await page.goto(ctx.url + '/upscaler/');
+  const result = await page.evaluate(async ({ a, b, t, flip, points }) => {
+    const load = async (bytes, type) => {
+      const v = document.createElement('video'); v.muted = true;
+      v.src = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type }));
+      await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error('video failed to load')); });
+      v.currentTime = t; await new Promise((ok) => (v.onseeked = ok));
+      return v;
+    };
+    const sv = await load(a.bytes, a.type), ov = await load(b.bytes, b.type);
+    const W = ov.videoWidth, H = ov.videoHeight;
+    const grab = (v, mirror) => {
+      const c = new OffscreenCanvas(W, H); const x = c.getContext('2d', { willReadFrequently: true });
+      x.imageSmoothingQuality = 'high';
+      if (mirror) { x.translate(0, H); x.scale(1, -1); }
+      x.drawImage(v, 0, 0, W, H);
+      return x.getImageData(0, 0, W, H).data;
+    };
+    const A = grab(sv, flip), B = grab(ov, false);
+    let se = 0, n = 0; const bias = [0, 0, 0];
+    for (let i = 0; i < A.length; i += 4) for (let c = 0; c < 3; c++) { const d = B[i + c] - A[i + c]; se += d * d; n++; bias[c] += d; }
+    const at = (D, fx, fy) => { const i = (Math.round(fy * (H - 1)) * W + Math.round(fx * (W - 1))) * 4; return [D[i], D[i + 1], D[i + 2]]; };
+    return { W, H, psnr: 10 * Math.log10((255 * 255) / (se / n)), bias: bias.map((v) => v / (A.length / 4)), src: points.map(([x, y]) => at(A, x, y)), out: points.map(([x, y]) => at(B, x, y)) };
+  }, { a: { bytes: [...readFileSync(srcFile)], type: 'video/webm' }, b: { bytes: [...readFileSync(outFile)], type: outFile.endsWith('.mp4') ? 'video/mp4' : 'video/webm' }, t, flip, points });
+  await page.close();
+  return result;
+}

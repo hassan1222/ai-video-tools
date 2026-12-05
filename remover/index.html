@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free Background Remover – Pick Objects to Keep, Remove the Rest (No Upload)</title>
+  <meta name="description" content="Remove the background from any photo, even with several objects. Click the ones you want to keep and download a transparent PNG. Runs in your browser, no upload, no sign-up.">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <main class="wrap tool" id="app" data-phase="idle">
+    <section class="start" id="start">
+      <h1>Remove the background, keep what you pick</h1>
+      <p class="sub">Drop a photo, then click the objects you want to keep.</p>
+      <div id="error" class="error" role="alert" hidden></div>
+      <label class="drop" id="zone" tabindex="0">
+        <span class="icon">✂️</span>
+        <strong>Drop a photo here, or click to choose</strong>
+        <small>JPG, PNG, WebP · 100% on your device</small>
+        <input type="file" id="file" accept="image/*">
+      </label>
+      <div class="badges"><span class="badge">Pick one or many objects</span><span class="badge">No upload</span><span class="badge">Transparent PNG</span></div>
+    </section>
+
+    <section id="work" hidden>
+      <div class="stage" id="stage">
+        <canvas id="view" aria-label="Your photo. Click an object to keep it."></canvas>
+        <div class="hint" id="hint">👆 Click an object to keep it</div>
+      </div>
+      <div class="panel">
+        <div class="bar indeterminate" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+        <p class="status" id="status" role="status"></p>
+        <div class="toolbar" id="tools" hidden>
+          <span class="group" role="group" aria-label="Size of the last pick">
+            <button class="chip" id="smaller" type="button" title="Select less of the last object (e.g. just the face)">− Smaller</button>
+            <button class="chip" id="larger" type="button" title="Select more of the last object (e.g. the whole animal)">+ Larger</button>
+          </span>
+          <span class="group">
+            <button class="chip" id="undo" type="button" title="Undo (Ctrl+Z)">↶ Undo</button>
+            <button class="chip" id="clear" type="button">Clear</button>
+            <button class="chip" id="preview" type="button" aria-pressed="false" title="See the transparent result">▦ Preview cut-out</button>
+          </span>
+        </div>
+        <div class="done">
+          <span class="ok" id="summary"></span>
+          <span class="actions">
+            <button class="btn big" id="save" type="button" disabled>⬇ Download PNG</button>
+            <button class="btn secondary" id="again" type="button">New photo</button>
+          </span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

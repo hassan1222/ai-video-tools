@@ -1,0 +1,12 @@
+node_modules/
+tests/.profile/
+tests/.profile-gpu/
+tests/fixtures/v*/
+tests/out/
+tests/.scratch*
+tests/fixtures/*.wav
+tests/fixtures/*.webm
+tests/fixtures/*.mp4
+tests/fixtures/*.png
+tests/fixtures/*.jpg
+tests/fixtures/*.txt

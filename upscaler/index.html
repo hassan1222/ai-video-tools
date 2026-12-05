@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free Video Upscaler – Upscale Video to Full HD or 4K Online (No Upload)</title>
+  <meta name="description" content="Upscale low-resolution video to Full HD or 4K for free. Fast GPU upscaling that runs in your browser, keeps the audio, and never uploads your file.">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <main class="wrap tool" id="app" data-phase="idle">
+    <section class="start" id="start">
+      <h1>Upscale any video to Full HD or 4K</h1>
+      <p class="sub">Drop a video. The best size is picked and it starts automatically.</p>
+      <div id="error" class="error" role="alert" hidden></div>
+      <label class="drop" id="zone" tabindex="0">
+        <span class="icon">🎞️</span>
+        <strong>Drop a video here, or click to choose</strong>
+        <small>MP4, MOV, WebM · audio is kept · 100% on your device</small>
+        <input type="file" id="file" accept="video/*,.mkv,.mov">
+      </label>
+      <div class="badges"><span class="badge">No upload</span><span class="badge">No watermark</span><span class="badge">Faster than real time on a GPU</span></div>
+    </section>
+
+    <section id="work" hidden>
+      <div class="compare" id="compare" data-mode="original" aria-label="Original and upscaled video. Drag to compare.">
+        <div class="pane before"><video id="vb" muted playsinline preload="auto" controls></video></div>
+        <div class="pane after" id="pane-after" hidden><video id="va" playsinline preload="auto"></video></div>
+        <span class="tag l" id="tag-before">Original</span>
+        <span class="tag r" id="tag-after" hidden>Upscaled</span>
+        <div class="handle" id="handle" hidden></div>
+      </div>
+      <div class="panel">
+        <div class="row">
+          <div class="fromto" id="fromto"></div>
+          <div class="scales" id="scales" role="group" aria-label="Upscale factor"></div>
+        </div>
+        <div id="progress-box">
+          <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+          <p class="status" id="status" role="status"></p>
+        </div>
+        <div class="pbar" id="pbar" hidden>
+          <button class="btn secondary" id="pp" type="button" aria-label="Play">▶</button>
+          <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+          <span id="time">0:00 / 0:00</span>
+          <button class="chip" id="zoom" type="button" aria-pressed="true" title="Zoom both videos in so the extra detail is visible">🔍 Detail view</button>
+        </div>
+        <div class="done" id="done" hidden>
+          <span class="ok" id="done-text"></span>
+          <span class="actions">
+            <button class="btn big" id="save" type="button">⬇ Download</button>
+            <button class="btn secondary" id="again" type="button">Another video</button>
+          </span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

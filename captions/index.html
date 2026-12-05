@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free AI Auto Captions – Generate Subtitles from Video Online (No Upload)</title>
+  <meta name="description" content="Add captions to any video for free. AI transcribes speech to subtitles in your browser, then download SRT, VTT or text. No sign-up, no upload, no watermark.">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <main class="wrap tool" id="app" data-phase="idle">
+    <section class="start" id="start">
+      <h1>Free AI captions for any video</h1>
+      <p class="sub">Drop a video and the captions appear automatically.</p>
+      <div id="error" class="error" role="alert" hidden></div>
+      <label class="drop" id="zone" tabindex="0">
+        <span class="icon">🎬</span>
+        <strong>Drop a video here, or click to choose</strong>
+        <small>MP4, MOV, WebM, MP3, WAV… · 100% on your device</small>
+        <input type="file" id="file" accept="video/*,audio/*,.mkv,.mov,.m4a">
+      </label>
+      <div class="opts">
+        <label>Language <select id="lang" aria-label="Spoken language"></select></label>
+        <label><input type="checkbox" id="translate"> Translate to English</label>
+      </div>
+      <div class="badges"><span class="badge">No upload</span><span class="badge">No sign-up</span><span class="badge">SRT · VTT · TXT</span></div>
+    </section>
+
+    <section class="split" id="work" hidden>
+      <div class="player">
+        <video id="video" controls playsinline></video>
+        <div class="cap" id="cap" aria-live="off"></div>
+      </div>
+      <aside class="side">
+        <div>
+          <div class="side-head"><strong id="title">Captions</strong><button class="linkbtn" id="again" type="button">New video</button></div>
+          <div class="bar indeterminate" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+          <p class="status" id="status" role="status"></p>
+        </div>
+        <ol class="cues" id="cues" aria-label="Caption lines (click text to edit)"></ol>
+        <div class="actions" id="actions" hidden>
+          <button class="btn primary-dl" id="dl-srt" type="button">⬇ Download SRT</button>
+          <button class="btn secondary" id="dl-vtt" type="button">VTT</button>
+          <button class="btn secondary" id="dl-txt" type="button">TXT</button>
+          <button class="btn secondary" id="copy" type="button">Copy</button>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

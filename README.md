@@ -1,0 +1,75 @@
+# AI Video Tools
+
+Three free tools that run **entirely in the browser** (no server, no upload):
+
+| Tool | Path | What it does |
+|---|---|---|
+| Auto Captions | `/captions/` | Drop a video/audio file → Whisper transcribes it → live editable captions → download SRT / VTT / TXT |
+| Video Upscaler | `/upscaler/` | Drop a video → best scale picked automatically → GPU upscale to Full HD/4K, audio kept → before/after video slider → download |
+| Background Remover | `/remover/` | Drop a photo → click the objects to keep (one or many) → everything else becomes transparent → download PNG |
+
+It is a static site: host the folder on GitHub Pages, Cloudflare Pages or anything else. Change the site name in
+`assets/lib/ui.js` (`SITE_NAME`).
+
+## Run it on your own computer
+
+No install and no build step. The site is plain files, but browsers will not run its scripts from a double-clicked
+file, so serve the folder with any static web server. For example, with Python installed:
+
+```bash
+python -m http.server 8080
+```
+
+Then open http://localhost:8080 . The first use of captions and the background remover downloads an AI model
+(about 40 MB and 14 MB) from the internet and caches it, so an internet connection is needed the first time.
+
+## How it works
+
+- **Captions**: audio is streamed out of the file (mediabunny) as 16 kHz mono, cut into ≤30 s windows at the quietest
+  moment, trimmed to the actual speech (so timestamps are accurate and silence never produces invented text), and
+  transcribed in a Web Worker with Whisper (transformers.js). WebGPU + `whisper-base` when a GPU is available,
+  otherwise quantised `whisper-tiny` on the CPU (WASM). Models download once from Hugging Face and are cached.
+- **Upscaler**: demux/decode/encode with WebCodecs (mediabunny); each frame is resampled on the GPU (WebGL2,
+  Lanczos‑3 + halo‑limited sharpening). Output is H.264 MP4 when the browser can encode it, otherwise VP9/WebM.
+  Audio is passed through untouched.
+
+- **Background remover**: SlimSAM (Segment Anything, Apache-2.0, ~14 MB quantised) runs in a Web Worker and studies the
+  photo once; each click then returns 3 candidate masks (part / bigger part / whole object). Clicks on new places add
+  objects, a click on a kept object removes it, **Smaller / Larger** steps through the candidates. SAM's rough 256×256
+  mask is smoothed (logits are interpolated, not the hard mask), snapped to the photo's real edges with a guided
+  filter, and edge pixels are recoloured from the object's interior so there is no background-coloured fringe. The PNG is
+  exported at the photo's original resolution (very large photos clean colours at working resolution to bound memory).
+  RMBG (the usual one-click remover) was deliberately not used: its licence is non-commercial.
+
+## Tests
+
+```bash
+npm install
+npx playwright install chromium   # once; needs ffmpeg + curl on PATH for fixtures
+npm test                          # unit (node:test) + end-to-end (real Chromium, real models)
+E2E_WEBGPU=1 npm run test:e2e     # also exercise the WebGPU Whisper path (software-emulated if no GPU)
+npm run serve                     # http://127.0.0.1:8080
+```
+
+Fixtures are generated with ffmpeg (plus one public-domain 11 s speech clip downloaded from Hugging Face).
+
+## Known limitations (measured, not guessed)
+
+- **The upscaler is not a neural network.** It is a high-quality GPU resampler. Per-frame AI upscaling
+  (Real-ESRGAN etc.) takes seconds per frame in a browser, so it is not practical for video here.
+- **Output colour tagging**: Chrome encodes canvas frames as *full-range, sRGB-transfer-tagged* BT.709. Decoded in
+  Chrome the result matches the source (≈38 dB PSNR, <1.2 levels colour bias). ffmpeg's view of the same file is
+  ≈31.6 dB for a typical H.264 source, and saturated blues can read up to ~13/255 darker. Other players
+  (QuickTime, VLC, phones) are untested.
+- Sources whose container does not carry colour tags (e.g. ffmpeg-made WebM) may be decoded by Chrome with a
+  different matrix than other tools use; the output then inherits what Chrome saw.
+- Output is built in memory (`BufferTarget`): very large 4K outputs can exhaust RAM.
+- Rotation-metadata videos (phone portrait clips) are not covered by a test.
+- Whisper language auto-detection is per window; for mixed-language files pick the language explicitly.
+- **Background remover**: preparing a photo took ~10 s on this 4-core CPU sandbox (WASM only; WebGPU is not used yet), and
+  each click ~0.4 s. Edges are good but not perfect on hair, fur and glass. SAM's first pick is its most confident
+  guess, so a part of an object (e.g. a dark fluffy tail) can be left out: use **+ Larger**. There is no "remove this part"
+  (negative point) tool yet. Accuracy on flat shapes is ~100% IoU; on the natural two-cat photo it was checked visually
+  and with point assertions, not against a hand-made ground-truth mask.
+- Speed numbers were measured on a CPU-only sandbox (software WebGL, software H.264). Real GPUs should be much faster
+  but that has not been measured.
