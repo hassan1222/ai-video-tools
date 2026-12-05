@@ -1,0 +1,387 @@
+{
+  "tiny-q8": {
+    "model": "Xenova/whisper-tiny",
+    "device": "wasm",
+    "dtype": "default",
+    "clips": 37,
+    "audioSeconds": 239,
+    "words": 556,
+    "corpusWER": 83.45,
+    "substitutions": 117,
+    "deletions": 20,
+    "insertions": 327,
+    "meanClipWER": 82.6,
+    "clipsOver20pct": 24,
+    "modelLoadSeconds": 2.4,
+    "transcribeSeconds": 104.7,
+    "realTimeFactor": 0.437,
+    "peakRssMb": 1638,
+    "worst": [
+      {
+        "id": "1272-141231-0030",
+        "wer": 1858.8,
+        "text": "I'm just going to say, I'm just going to say, I'm just going to say, I'm just going to say"
+      },
+      {
+        "id": "1272-135031-0019",
+        "wer": 160,
+        "text": "That's funny, we're marked a bit, see you thought funny."
+      },
+      {
+        "id": "1272-135031-0021",
+        "wer": 116.7,
+        "text": "I don't know, I can first check it."
+      }
+    ],
+    "system": {
+      "host": {
+        "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+        "cores": 4,
+        "ramGB": 15.7,
+        "platform": "linux 6.18.44-fc-v1252",
+        "node": "v22.23.5"
+      },
+      "browser": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+        "cores": 4,
+        "deviceMemoryGB": 16,
+        "webgl2": true,
+        "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "webgpu": "no adapter",
+        "webCodecs": true,
+        "crossOriginIsolated": false
+      }
+    },
+    "at": "2026-12-05T12:11:03.664Z"
+  },
+  "base-q8": {
+    "model": "Xenova/whisper-base",
+    "device": "wasm",
+    "dtype": "default",
+    "clips": 37,
+    "audioSeconds": 239,
+    "words": 556,
+    "corpusWER": 15.83,
+    "substitutions": 55,
+    "deletions": 18,
+    "insertions": 15,
+    "meanClipWER": 19.58,
+    "clipsOver20pct": 15,
+    "modelLoadSeconds": 3,
+    "transcribeSeconds": 162.7,
+    "realTimeFactor": 0.68,
+    "peakRssMb": 2595,
+    "worst": [
+      {
+        "id": "1272-135031-0019",
+        "wer": 80,
+        "text": "That's funny, remarked a bit, see you thoughtfully."
+      },
+      {
+        "id": "1272-135031-0011",
+        "wer": 75,
+        "text": "Not exactly. We've turned Calico."
+      },
+      {
+        "id": "1272-141231-0006",
+        "wer": 55.6,
+        "text": "The buzzers were triggered as muscles in the complete relaxation."
+      }
+    ],
+    "system": {
+      "host": {
+        "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+        "cores": 4,
+        "ramGB": 15.7,
+        "platform": "linux 6.18.44-fc-v1252",
+        "node": "v22.23.5"
+      },
+      "browser": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+        "cores": 4,
+        "deviceMemoryGB": 16,
+        "webgl2": true,
+        "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "webgpu": "no adapter",
+        "webCodecs": true,
+        "crossOriginIsolated": false
+      }
+    },
+    "at": "2026-12-05T12:13:51.266Z"
+  },
+  "tiny.en-q8": {
+    "model": "Xenova/whisper-tiny.en",
+    "device": "wasm",
+    "dtype": "default",
+    "clips": 37,
+    "audioSeconds": 239,
+    "words": 556,
+    "corpusWER": 11.33,
+    "substitutions": 46,
+    "deletions": 8,
+    "insertions": 9,
+    "meanClipWER": 13.13,
+    "clipsOver20pct": 8,
+    "modelLoadSeconds": 2.9,
+    "transcribeSeconds": 87.4,
+    "realTimeFactor": 0.365,
+    "peakRssMb": 1625,
+    "worst": [
+      {
+        "id": "1272-135031-0011",
+        "wer": 75,
+        "text": "Not exactly. Return to Calico."
+      },
+      {
+        "id": "1272-141231-0016",
+        "wer": 50,
+        "text": "10 seconds."
+      },
+      {
+        "id": "1272-141231-0032",
+        "wer": 38.5,
+        "text": "Then the powerful twist that's rest of the side, in and under the guard."
+      }
+    ],
+    "system": {
+      "host": {
+        "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+        "cores": 4,
+        "ramGB": 15.7,
+        "platform": "linux 6.18.44-fc-v1252",
+        "node": "v22.23.5"
+      },
+      "browser": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+        "cores": 4,
+        "deviceMemoryGB": 16,
+        "webgl2": true,
+        "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "webgpu": "no adapter",
+        "webCodecs": true,
+        "crossOriginIsolated": false
+      }
+    },
+    "at": "2026-12-05T12:15:23.227Z"
+  },
+  "base.en-q8": {
+    "model": "Xenova/whisper-base.en",
+    "device": "wasm",
+    "dtype": "default",
+    "clips": 37,
+    "audioSeconds": 239,
+    "words": 556,
+    "corpusWER": 12.23,
+    "substitutions": 50,
+    "deletions": 8,
+    "insertions": 10,
+    "meanClipWER": 15.28,
+    "clipsOver20pct": 9,
+    "modelLoadSeconds": 3.3,
+    "transcribeSeconds": 162.5,
+    "realTimeFactor": 0.679,
+    "peakRssMb": 2354,
+    "worst": [
+      {
+        "id": "1272-135031-0011",
+        "wer": 75,
+        "text": "Not exactly, we've turned Calico."
+      },
+      {
+        "id": "1272-135031-0019",
+        "wer": 60,
+        "text": "That's funny, remarked but see you thoughtfully."
+      },
+      {
+        "id": "1272-141231-0016",
+        "wer": 50,
+        "text": "10 seconds."
+      }
+    ],
+    "system": {
+      "host": {
+        "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+        "cores": 4,
+        "ramGB": 15.7,
+        "platform": "linux 6.18.44-fc-v1252",
+        "node": "v22.23.5"
+      },
+      "browser": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+        "cores": 4,
+        "deviceMemoryGB": 16,
+        "webgl2": true,
+        "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "webgpu": "no adapter",
+        "webCodecs": true,
+        "crossOriginIsolated": false
+      }
+    },
+    "at": "2026-12-05T12:18:10.919Z"
+  },
+  "prod-english": {
+    "model": "production default (language=english)",
+    "device": "wasm",
+    "dtype": "default",
+    "clips": 37,
+    "audioSeconds": 239,
+    "words": 556,
+    "corpusWER": 15.83,
+    "substitutions": 55,
+    "deletions": 18,
+    "insertions": 15,
+    "meanClipWER": 19.58,
+    "clipsOver20pct": 15,
+    "modelLoadSeconds": 2.7,
+    "transcribeSeconds": 161.9,
+    "realTimeFactor": 0.676,
+    "peakRssMb": 2388,
+    "worst": [
+      {
+        "id": "1272-135031-0019",
+        "wer": 80,
+        "text": "That's funny, remarked a bit, see you thoughtfully."
+      },
+      {
+        "id": "1272-135031-0011",
+        "wer": 75,
+        "text": "Not exactly. We've turned Calico."
+      },
+      {
+        "id": "1272-141231-0006",
+        "wer": 55.6,
+        "text": "The buzzers were triggered as muscles in the complete relaxation."
+      }
+    ],
+    "system": {
+      "host": {
+        "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+        "cores": 4,
+        "ramGB": 15.7,
+        "platform": "linux 6.18.44-fc-v1252",
+        "node": "v22.23.5"
+      },
+      "browser": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+        "cores": 4,
+        "deviceMemoryGB": 16,
+        "webgl2": true,
+        "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "webgpu": "no adapter",
+        "webCodecs": true,
+        "crossOriginIsolated": false
+      }
+    },
+    "at": "2026-12-05T12:22:14.528Z"
+  },
+  "prod-auto": {
+    "model": "production default (language=auto)",
+    "device": "wasm",
+    "dtype": "default",
+    "clips": 37,
+    "audioSeconds": 239,
+    "words": 556,
+    "corpusWER": 15.83,
+    "substitutions": 55,
+    "deletions": 18,
+    "insertions": 15,
+    "meanClipWER": 19.58,
+    "clipsOver20pct": 15,
+    "modelLoadSeconds": 2.9,
+    "transcribeSeconds": 157.9,
+    "realTimeFactor": 0.66,
+    "peakRssMb": 2383,
+    "worst": [
+      {
+        "id": "1272-135031-0019",
+        "wer": 80,
+        "text": "That's funny, remarked a bit, see you thoughtfully."
+      },
+      {
+        "id": "1272-135031-0011",
+        "wer": 75,
+        "text": "Not exactly. We've turned Calico."
+      },
+      {
+        "id": "1272-141231-0006",
+        "wer": 55.6,
+        "text": "The buzzers were triggered as muscles in the complete relaxation."
+      }
+    ],
+    "system": {
+      "host": {
+        "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+        "cores": 4,
+        "ramGB": 15.7,
+        "platform": "linux 6.18.44-fc-v1252",
+        "node": "v22.23.5"
+      },
+      "browser": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+        "cores": 4,
+        "deviceMemoryGB": 16,
+        "webgl2": true,
+        "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "webgpu": "no adapter",
+        "webCodecs": true,
+        "crossOriginIsolated": false
+      }
+    },
+    "at": "2026-12-05T12:24:56.721Z"
+  },
+  "prod-english-fixed": {
+    "model": "production default (language=english)",
+    "device": "wasm",
+    "dtype": "default",
+    "clips": 37,
+    "audioSeconds": 239,
+    "words": 556,
+    "corpusWER": 11.33,
+    "substitutions": 46,
+    "deletions": 8,
+    "insertions": 9,
+    "meanClipWER": 13.13,
+    "clipsOver20pct": 8,
+    "modelLoadSeconds": 2.5,
+    "transcribeSeconds": 83.8,
+    "realTimeFactor": 0.35,
+    "peakRssMb": 1631,
+    "worst": [
+      {
+        "id": "1272-135031-0011",
+        "wer": 75,
+        "text": "Not exactly. Return to Calico."
+      },
+      {
+        "id": "1272-141231-0016",
+        "wer": 50,
+        "text": "10 seconds."
+      },
+      {
+        "id": "1272-141231-0032",
+        "wer": 38.5,
+        "text": "Then the powerful twist that's rest of the side, in and under the guard."
+      }
+    ],
+    "system": {
+      "host": {
+        "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+        "cores": 4,
+        "ramGB": 15.7,
+        "platform": "linux 6.18.44-fc-v1252",
+        "node": "v22.23.5"
+      },
+      "browser": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+        "cores": 4,
+        "deviceMemoryGB": 16,
+        "webgl2": true,
+        "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "webgpu": "no adapter",
+        "webCodecs": true,
+        "crossOriginIsolated": false
+      }
+    },
+    "at": "2026-12-05T12:30:16.373Z"
+  }
+}

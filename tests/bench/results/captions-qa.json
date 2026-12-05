@@ -1,0 +1,338 @@
+{
+  "format-mp3": {
+    "label": "MP3",
+    "phase": "done",
+    "werPct": 0,
+    "seconds": 8.2,
+    "peakRssMb": 2030,
+    "error": null,
+    "at": "2026-12-05T12:56:39.349Z"
+  },
+  "format-m4a": {
+    "label": "AAC (m4a)",
+    "phase": "done",
+    "werPct": 0,
+    "seconds": 4.9,
+    "peakRssMb": 2397,
+    "error": null,
+    "at": "2026-12-05T12:56:44.302Z"
+  },
+  "format-flac": {
+    "label": "FLAC",
+    "phase": "done",
+    "werPct": 0,
+    "seconds": 4.4,
+    "peakRssMb": 2400,
+    "error": null,
+    "at": "2026-12-05T12:56:48.741Z"
+  },
+  "format-ogg": {
+    "label": "Vorbis OGG",
+    "phase": "done",
+    "werPct": 0,
+    "seconds": 4.4,
+    "peakRssMb": 2408,
+    "error": null,
+    "at": "2026-12-05T12:56:53.173Z"
+  },
+  "format-opus": {
+    "label": "Opus OGG",
+    "phase": "done",
+    "werPct": 0,
+    "seconds": 4.4,
+    "peakRssMb": 2413,
+    "error": null,
+    "at": "2026-12-05T12:56:57.600Z"
+  },
+  "format-wav48st": {
+    "label": "WAV 48 kHz stereo",
+    "phase": "done",
+    "werPct": 0,
+    "seconds": 4.4,
+    "peakRssMb": 2423,
+    "error": null,
+    "at": "2026-12-05T12:57:02.035Z"
+  },
+  "format-wav44": {
+    "label": "WAV 44.1 kHz",
+    "phase": "done",
+    "werPct": 0,
+    "seconds": 4.9,
+    "peakRssMb": 2439,
+    "error": null,
+    "at": "2026-12-05T12:57:06.983Z"
+  },
+  "format-wav8k": {
+    "label": "WAV 8 kHz (phone quality)",
+    "phase": "done",
+    "werPct": 9.1,
+    "seconds": 4.4,
+    "peakRssMb": 2390,
+    "error": null,
+    "at": "2026-12-05T12:57:11.406Z"
+  },
+  "format-wav24": {
+    "label": "WAV 24-bit",
+    "phase": "done",
+    "werPct": 0,
+    "seconds": 4.5,
+    "peakRssMb": 2386,
+    "error": null,
+    "at": "2026-12-05T12:57:15.871Z"
+  },
+  "format-mp4": {
+    "label": "MP4 (H.264+AAC)",
+    "phase": "done",
+    "werPct": 0,
+    "seconds": 4.4,
+    "peakRssMb": 2464,
+    "error": null,
+    "at": "2026-12-05T12:57:20.321Z"
+  },
+  "format-mov": {
+    "label": "MOV (H.264+AAC)",
+    "phase": "done",
+    "werPct": 0,
+    "seconds": 4.4,
+    "peakRssMb": 2477,
+    "error": null,
+    "at": "2026-12-05T12:57:24.770Z"
+  },
+  "format-mkv": {
+    "label": "MKV (VP9+Opus)",
+    "phase": "done",
+    "werPct": 0,
+    "seconds": 5,
+    "peakRssMb": 2477,
+    "error": null,
+    "at": "2026-12-05T12:57:29.745Z"
+  },
+  "hard-noise20": {
+    "label": "white noise, ~20 dB SNR",
+    "phase": "done",
+    "werPct": 9.1,
+    "S": 2,
+    "D": 0,
+    "I": 0,
+    "seconds": 5,
+    "text": "And so my fellow America asked not what your country can do for you, ask what you can do for your country.",
+    "at": "2026-12-05T12:57:34.735Z"
+  },
+  "hard-noise10": {
+    "label": "white noise, ~10 dB SNR",
+    "phase": "done",
+    "werPct": 0,
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "seconds": 5,
+    "text": "And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
+    "at": "2026-12-05T12:57:39.713Z"
+  },
+  "hard-noise5": {
+    "label": "white noise, ~5 dB SNR (very hard)",
+    "phase": "done",
+    "werPct": 0,
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "seconds": 4.4,
+    "text": "And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
+    "at": "2026-12-05T12:57:44.161Z"
+  },
+  "hard-hum": {
+    "label": "50 Hz mains hum",
+    "phase": "done",
+    "werPct": 0,
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "seconds": 4.4,
+    "text": "And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
+    "at": "2026-12-05T12:57:48.596Z"
+  },
+  "hard-music": {
+    "label": "background music (chord)",
+    "phase": "done",
+    "werPct": 0,
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "seconds": 4.4,
+    "text": "And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
+    "at": "2026-12-05T12:57:53.039Z"
+  },
+  "hard-clipped": {
+    "label": "heavily clipped / distorted",
+    "phase": "done",
+    "werPct": 9.1,
+    "S": 2,
+    "D": 0,
+    "I": 0,
+    "seconds": 4.4,
+    "text": "And so my fellow Americans asked not what your country can do for you, asked what you can do for your country.",
+    "at": "2026-12-05T12:57:57.474Z"
+  },
+  "hard-quiet30": {
+    "label": "quiet: -30 dB",
+    "phase": "done",
+    "werPct": 0,
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "seconds": 4.5,
+    "text": "And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
+    "at": "2026-12-05T12:58:01.930Z"
+  },
+  "hard-quiet40": {
+    "label": "very quiet: -40 dB",
+    "phase": "done",
+    "werPct": 0,
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "seconds": 5,
+    "text": "And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
+    "at": "2026-12-05T12:58:06.901Z"
+  },
+  "hard-quiet50": {
+    "label": "extremely quiet: -50 dB",
+    "phase": "done",
+    "werPct": 9.1,
+    "S": 2,
+    "D": 0,
+    "I": 0,
+    "seconds": 5,
+    "text": "And so my fellow America asked not what your country can do for you, ask what you can do for your country.",
+    "at": "2026-12-05T12:58:11.860Z"
+  },
+  "hard-fast15": {
+    "label": "fast speech 1.5x",
+    "phase": "done",
+    "werPct": 0,
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "seconds": 5,
+    "text": "And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
+    "at": "2026-12-05T12:58:16.840Z"
+  },
+  "hard-fast20": {
+    "label": "very fast speech 2x",
+    "phase": "done",
+    "werPct": 0,
+    "S": 0,
+    "D": 0,
+    "I": 0,
+    "seconds": 5,
+    "text": "And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
+    "at": "2026-12-05T12:58:21.815Z"
+  },
+  "hard-overlap": {
+    "label": "two voices at once",
+    "phase": "done",
+    "werPct": 9.1,
+    "S": 2,
+    "D": 0,
+    "I": 0,
+    "seconds": 5,
+    "text": "And so my fellow Americans, and not what your country can do for you, and what you can do for your country.",
+    "at": "2026-12-05T12:58:26.788Z"
+  },
+  "nospeech-silence30": {
+    "label": "30 s of silence",
+    "phase": "done",
+    "inventedWords": 0,
+    "text": "",
+    "seconds": 0.3,
+    "at": "2026-12-05T12:58:27.068Z"
+  },
+  "nospeech-trafficNoise": {
+    "label": "loud traffic-like noise (brown)",
+    "phase": "done",
+    "inventedWords": 0,
+    "text": "",
+    "seconds": 3.4,
+    "at": "2026-12-05T12:58:30.475Z"
+  },
+  "nospeech-fanNoise": {
+    "label": "fan-like noise (pink)",
+    "phase": "done",
+    "inventedWords": 0,
+    "text": "",
+    "seconds": 3.4,
+    "at": "2026-12-05T12:58:33.866Z"
+  },
+  "nospeech-musicOnly": {
+    "label": "music only (chord)",
+    "phase": "done",
+    "inventedWords": 0,
+    "text": "",
+    "seconds": 3.4,
+    "at": "2026-12-05T12:58:37.263Z"
+  },
+  "short-0.05": {
+    "phase": "done",
+    "text": "",
+    "error": null,
+    "seconds": 0.3,
+    "at": "2026-12-05T12:58:37.536Z"
+  },
+  "short-0.2": {
+    "phase": "done",
+    "text": "",
+    "error": null,
+    "seconds": 0.3,
+    "at": "2026-12-05T12:58:37.806Z"
+  },
+  "short-1": {
+    "phase": "done",
+    "text": "Mr. Quill.",
+    "error": null,
+    "seconds": 3.4,
+    "at": "2026-12-05T12:58:41.188Z"
+  },
+  "short-2": {
+    "phase": "done",
+    "text": "Mr. Quilter is the Apostle.",
+    "error": null,
+    "seconds": 3.9,
+    "at": "2026-12-05T12:58:45.108Z"
+  },
+  "short-3": {
+    "phase": "done",
+    "text": "Mr. Quilter is the apostle of the middle class.",
+    "error": null,
+    "seconds": 3.9,
+    "at": "2026-12-05T12:58:49.024Z"
+  },
+  "pause": {
+    "cues": 7,
+    "gapCues": 0,
+    "secondPartWerPct": 0,
+    "at": "2026-12-05T12:58:58.229Z"
+  },
+  "leading-silence": {
+    "firstCueStart": 15.05,
+    "at": "2026-12-05T12:59:02.682Z"
+  },
+  "continuous-boundary": {
+    "werPct": 13.2,
+    "S": 16,
+    "D": 3,
+    "I": 1,
+    "N": 151,
+    "seconds": 18.4,
+    "at": "2026-12-05T12:59:21.095Z"
+  },
+  "audio-starts-late": {
+    "firstCueStart": 3.05,
+    "phase": "done",
+    "at": "2026-12-05T12:59:25.852Z"
+  },
+  "language-paths": {
+    "phase": "done",
+    "text": "And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
+    "at": "2026-12-05T13:23:41.041Z"
+  }
+}

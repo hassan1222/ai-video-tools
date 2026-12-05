@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compatibility check – AI Video Tools</title>
+  <meta name="description" content="Check which tools work in this browser and device.">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <main class="wrap tool" id="app" data-phase="running">
+    <div class="diag">
+      <h1>Compatibility check</h1>
+      <p class="sub">Runs a few quick tests in this browser. Open this page on each device and browser you care about, then copy the report.</p>
+      <div class="verdicts" id="verdicts"></div>
+      <table id="table"><tbody></tbody></table>
+      <div class="diag-actions"><button class="btn" id="copy" type="button">Copy report</button><button class="btn secondary" id="rerun" type="button">Run again</button></div>
+      <pre id="report" hidden></pre>
+    </div>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

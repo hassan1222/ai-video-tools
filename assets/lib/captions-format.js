@@ -15,14 +15,35 @@ export const vttTime = (s) => formatTimestamp(s, '.');
 
 // Whisper emits these for silence / music. They are not speech.
 const NON_SPEECH = /^[\[(♪*\s]*(blank[_ ]audio|silence|music|applause|laughter|noise|inaudible)[\])♪*\s.]*$/i;
+// A whole segment that is only a sound tag such as "[wind blowing]", "(clears throat)", "*sighs*" or "♪ la la ♪".
+const SOUND_TAG = /^\s*[\[(*♪][^\])*♪]{0,40}[\])*♪]\s*[.]?\s*$/;
+
+/**
+ * Whisper (especially the small models) sometimes gets stuck repeating one phrase INSIDE a single segment, which
+ * floods the captions with the same words (measured: one 7 s clip produced ~300 extra words). Cut such loops back to
+ * one copy. A long phrase (12-80 chars) must repeat 3+ times, a short one 5+ times, so natural repeats are kept.
+ */
+export function collapseRepeats(text) {
+  const once = (t, min, max, runs) => {
+    const m = new RegExp(`(.{${min},${max}}?)(?:\\1){${runs - 1},}`, 'su').exec(t);
+    if (!m) return t;
+    const g = m[1], end = m.index + m[0].length, rest = t.slice(end);
+    // Loops usually stop mid-phrase (token limit): if what is left is just the start of the phrase again, drop it too.
+    let k = 0; while (k < rest.length && k < g.length && rest[k] === g[k]) k++;
+    return t.slice(0, m.index) + g + t.slice(end + (rest.length > 0 && k === rest.length ? k : 0));
+  };
+  let t = text, prev;
+  for (let i = 0; i < 20 && t !== prev; i++) { prev = t; t = once(once(t, 12, 80, 3), 2, 11, 5); }
+  return t === text ? text : t.trimEnd();
+}
 
 /** Trim, drop empty / non-speech segments, collapse runaway repeats, fix ordering. */
 export function cleanSegments(segments) {
   const out = [];
   let repeats = 0;
   const sorted = segments
-    .map((s) => ({ start: Number(s.start), end: Number(s.end), text: String(s.text ?? '').replace(/\s+/g, ' ').trim() }))
-    .filter((s) => Number.isFinite(s.start) && s.text && !NON_SPEECH.test(s.text))
+    .map((s) => ({ start: Number(s.start), end: Number(s.end), text: collapseRepeats(String(s.text ?? '').replace(/\s+/g, ' ').trim()).trim() }))
+    .filter((s) => Number.isFinite(s.start) && s.text && !NON_SPEECH.test(s.text) && !SOUND_TAG.test(s.text))
     .sort((a, b) => a.start - b.start);
   for (const s of sorted) {
     if (!Number.isFinite(s.end) || s.end < s.start) s.end = s.start;
@@ -110,7 +131,11 @@ export function fixTiming(cues, { minDuration = 1.0, gap = 0.04 } = {}) {
     const c = out[i];
     const next = out[i + 1];
     if (c.end - c.start < minDuration) c.end = c.start + minDuration;
-    if (next && c.end > next.start - gap) c.end = Math.max(c.start + 0.05, next.start - gap);
+    if (next) {
+      const limit = next.start - gap;
+      if (c.end > limit) c.end = Math.max(c.start + 0.05, limit);
+      if (c.end > next.start) next.start = c.end;               // no room left: move the next cue later rather than overlap
+    }
     c.start = Math.round(c.start * 1000) / 1000;
     c.end = Math.round(c.end * 1000) / 1000;
   }

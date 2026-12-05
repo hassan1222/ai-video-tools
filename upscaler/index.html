@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Free Video Upscaler – Upscale Video to Full HD or 4K Online (No Upload)</title>
   <meta name="description" content="Upscale low-resolution video to Full HD or 4K for free. Fast GPU upscaling that runs in your browser, keeps the audio, and never uploads your file.">
@@ -19,6 +20,7 @@
         <small>MP4, MOV, WebM · audio is kept · 100% on your device</small>
         <input type="file" id="file" accept="video/*,.mkv,.mov">
       </label>
+      <p class="note" id="note" hidden></p>
       <div class="badges"><span class="badge">No upload</span><span class="badge">No watermark</span><span class="badge">Faster than real time on a GPU</span></div>
     </section>
 
@@ -36,8 +38,9 @@
           <div class="scales" id="scales" role="group" aria-label="Upscale factor"></div>
         </div>
         <div id="progress-box">
-          <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+          <div class="bar" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
           <p class="status" id="status" role="status"></p>
+          <button class="linkbtn" id="cancel" type="button">Cancel</button>
         </div>
         <div class="pbar" id="pbar" hidden>
           <button class="btn secondary" id="pp" type="button" aria-label="Play">▶</button>

@@ -1,0 +1,95 @@
+{
+  "diagnostics": {
+    "rows": [
+      [
+        "WebGL 2 renders a frame correctly",
+        "✓ works",
+        "red in, red out"
+      ],
+      [
+        "Video encode + decode round trip (WebCodecs)",
+        "✓ works",
+        "VP9: ok · H.264: ok · AV1: ok"
+      ],
+      [
+        "Module Web Worker",
+        "✓ works",
+        "echo ok"
+      ],
+      [
+        "WebAssembly (and SIMD for faster AI)",
+        "✓ works",
+        "SIMD yes, threads no (single-threaded)"
+      ],
+      [
+        "Save images (canvas → PNG)",
+        "✓ works",
+        "111 bytes"
+      ],
+      [
+        "Model cache (Cache Storage)",
+        "✓ works",
+        "read/write ok"
+      ],
+      [
+        "WebGPU (faster captions)",
+        "! limited",
+        "not available: captions run on the CPU"
+      ]
+    ],
+    "verdicts": [
+      "Auto Captions! works, with limitsRunning on the CPU on one thread: expect about 0.7x real time (a 10 minute video takes roughly 7 minutes).",
+      "Video Upscaler✓ should work",
+      "Background Remover✓ should work"
+    ],
+    "at": "2026-12-05T13:36:51.004Z"
+  },
+  "no-module-workers-/captions/": {
+    "phase": "error",
+    "message": "This browser can't run the AI worker (Module workers are not supported). Try the latest Chrome, Edge, Firefox or Safari.",
+    "uncaught": [],
+    "at": "2026-12-05T13:36:51.587Z"
+  },
+  "no-module-workers-/remover/": {
+    "phase": "error",
+    "message": "This browser can't run the AI worker (Module workers are not supported). Try the latest Chrome, Edge, Firefox or Safari.",
+    "uncaught": [],
+    "at": "2026-12-05T13:36:51.775Z"
+  },
+  "no-offscreencanvas": {
+    "phase": "error",
+    "at": "2026-12-05T13:36:51.947Z"
+  },
+  "no-cache-storage": {
+    "phase": "done",
+    "error": null,
+    "at": "2026-12-05T13:36:52.316Z"
+  },
+  "device-iPhone 13": {
+    "overflow": [],
+    "at": "2026-12-05T13:36:53.305Z"
+  },
+  "device-Pixel 7": {
+    "overflow": [],
+    "at": "2026-12-05T13:36:54.321Z"
+  },
+  "device-iPad (gen 7)": {
+    "overflow": [],
+    "at": "2026-12-05T13:36:55.229Z"
+  },
+  "cpu-throttle-upscaler": {
+    "1": {
+      "seconds": 5.501,
+      "phase": "done"
+    },
+    "4": {
+      "seconds": 7.762,
+      "phase": "done"
+    },
+    "6": {
+      "seconds": 9.777,
+      "phase": "done"
+    },
+    "at": "2026-12-05T13:37:18.719Z"
+  }
+}

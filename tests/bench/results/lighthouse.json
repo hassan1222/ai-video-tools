@@ -1,0 +1,153 @@
+{
+  "scores": {
+    "home-mobile": {
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 96,
+      "seo": 100,
+      "fcpMs": 753,
+      "lcpMs": 753,
+      "tbtMs": 0,
+      "cls": 0.069,
+      "transferKB": 20,
+      "failed": [
+        "errors-in-console"
+      ]
+    },
+    "home-desktop": {
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 96,
+      "seo": 100,
+      "fcpMs": 754,
+      "lcpMs": 754,
+      "tbtMs": 0,
+      "cls": 0.037,
+      "transferKB": 20,
+      "failed": [
+        "errors-in-console"
+      ]
+    },
+    "captions-mobile": {
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 96,
+      "seo": 100,
+      "fcpMs": 755,
+      "lcpMs": 755,
+      "tbtMs": 0,
+      "cls": 0.081,
+      "transferKB": 798,
+      "failed": [
+        "errors-in-console",
+        "valid-source-maps"
+      ]
+    },
+    "captions-desktop": {
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 96,
+      "seo": 100,
+      "fcpMs": 753,
+      "lcpMs": 753,
+      "tbtMs": 0,
+      "cls": 0.037,
+      "transferKB": 798,
+      "failed": [
+        "errors-in-console",
+        "valid-source-maps"
+      ]
+    },
+    "upscaler-mobile": {
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 96,
+      "seo": 100,
+      "fcpMs": 760,
+      "lcpMs": 760,
+      "tbtMs": 0,
+      "cls": 0.069,
+      "transferKB": 799,
+      "failed": [
+        "errors-in-console",
+        "valid-source-maps"
+      ]
+    },
+    "upscaler-desktop": {
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 96,
+      "seo": 100,
+      "fcpMs": 752,
+      "lcpMs": 752,
+      "tbtMs": 0,
+      "cls": 0.037,
+      "transferKB": 799,
+      "failed": [
+        "errors-in-console",
+        "valid-source-maps"
+      ]
+    },
+    "remover-mobile": {
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 96,
+      "seo": 100,
+      "fcpMs": 752,
+      "lcpMs": 752,
+      "tbtMs": 0,
+      "cls": 0,
+      "transferKB": 55,
+      "failed": [
+        "errors-in-console"
+      ]
+    },
+    "remover-desktop": {
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 96,
+      "seo": 100,
+      "fcpMs": 755,
+      "lcpMs": 755,
+      "tbtMs": 0,
+      "cls": 0.037,
+      "transferKB": 55,
+      "failed": [
+        "errors-in-console"
+      ]
+    },
+    "diagnostics-mobile": {
+      "performance": 68,
+      "accessibility": 92,
+      "bestPractices": 92,
+      "seo": 100,
+      "fcpMs": 753,
+      "lcpMs": 753,
+      "tbtMs": 512,
+      "cls": 0.412,
+      "transferKB": 39,
+      "failed": [
+        "errors-in-console",
+        "color-contrast",
+        "inspector-issues"
+      ]
+    },
+    "diagnostics-desktop": {
+      "performance": 77,
+      "accessibility": 92,
+      "bestPractices": 92,
+      "seo": 100,
+      "fcpMs": 754,
+      "lcpMs": 754,
+      "tbtMs": 267,
+      "cls": 0.226,
+      "transferKB": 39,
+      "failed": [
+        "errors-in-console",
+        "color-contrast",
+        "inspector-issues"
+      ]
+    },
+    "at": "2026-12-05T12:47:15.362Z"
+  }
+}

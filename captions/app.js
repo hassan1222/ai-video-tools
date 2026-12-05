@@ -1,4 +1,5 @@
 import { renderChrome, $, acceptFiles, download, baseName, show, setProgress } from '../assets/lib/ui.js';
+import { preflight, applyPreflight } from '../assets/lib/preflight.js';
 import { extractAudio, MediaError } from '../assets/lib/audio-extract.js';
 import { Transcriber } from '../assets/lib/transcriber.js';
 import { buildCues, activeCue, toSrt, toVtt, toTxt, srtTime } from '../assets/lib/captions-format.js';
@@ -23,7 +24,7 @@ function getTranscriber() {
   return transcriber;
 }
 // Start fetching the AI model as soon as the user shows intent (opens the picker / drags a file in).
-const warm = () => getTranscriber().load().catch(() => {});
+const warm = () => { try { getTranscriber().load({ language: $('#lang').value }).catch(() => {}); } catch { /* reported when a file is dropped */ } };
 $('#zone').addEventListener('click', warm, { once: true });
 window.addEventListener('dragenter', warm, { once: true });
 
@@ -60,8 +61,6 @@ function renderCues(autoscroll) {
     const time = document.createElement('time');
     time.textContent = srtTime(c.start).slice(3, 8).replace(',', '.');
     t.append(time);
-    t.style.cssText = 'all:unset;cursor:pointer';
-    t.firstChild.style.cssText = 'color:var(--accent);font-weight:600;font-size:.85rem;font-variant-numeric:tabular-nums';
     t.addEventListener('click', () => { el.video.currentTime = c.start + 0.01; el.video.play().catch(() => {}); });
     const text = document.createElement('div');
     text.className = 't';
@@ -113,7 +112,9 @@ async function start(file, supported) {
   el.app.classList.add('working');
   renderCues();
 
-  const tr = getTranscriber();
+  let tr;
+  try { tr = getTranscriber(); }
+  catch (e) { return showError(`This browser can't run the AI worker (${e?.message || e}). Try the latest Chrome, Edge, Firefox or Safari.`); }
   const files = {};
   tr.onDownload = (d) => {
     files[d.file] = [d.loaded, d.total];
@@ -124,7 +125,7 @@ async function start(file, supported) {
   try {
     phase('extracting'); phase.current = 'extracting';
     setStatus('Reading audio…', null);
-    const modelReady = tr.load();            // load the model while the audio is being read
+    const modelReady = tr.load({ language: $('#lang').value });   // load the model while the audio is being read
     modelReady.catch(() => {});
     const samples = await extractAudio(file, (p) => !stale() && setStatus(`Reading audio… <b>${Math.round(p * 100)}%</b>`, p));
     if (stale()) return;
@@ -191,3 +192,5 @@ $('#again').onclick = () => {
 };
 
 acceptFiles({ zone: $('#zone'), input: $('#file'), accept: ['video/*', 'audio/*'], onFile: start });
+
+preflight('captions').then((r) => applyPreflight(r, { zone: $('#zone'), input: $('#file'), error: el.error, note: $('#note') }));

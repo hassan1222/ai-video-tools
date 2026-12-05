@@ -1,0 +1,124 @@
+{
+  "keyboard-focus-captions": {
+    "reached": [
+      "A.logo",
+      "A.",
+      "video",
+      "again",
+      "BUTTON.ts",
+      "DIV.t",
+      "dl-srt",
+      "dl-vtt",
+      "dl-txt",
+      "copy"
+    ],
+    "withoutVisibleFocus": [],
+    "at": "2026-12-05T13:36:45.234Z"
+  },
+  "touch-targets": {
+    "under24": [],
+    "at": "2026-12-05T13:36:49.004Z"
+  },
+  "home-light": {
+    "violations": [],
+    "passes": 22,
+    "at": "2026-12-05T13:36:32.873Z"
+  },
+  "captions-start-light": {
+    "violations": [],
+    "passes": 34,
+    "at": "2026-12-05T13:36:33.675Z"
+  },
+  "upscaler-start-light": {
+    "violations": [],
+    "passes": 32,
+    "at": "2026-12-05T13:36:34.416Z"
+  },
+  "remover-start-light": {
+    "violations": [],
+    "passes": 32,
+    "at": "2026-12-05T13:36:35.148Z"
+  },
+  "diagnostics-light": {
+    "violations": [],
+    "passes": 28,
+    "at": "2026-12-05T13:36:35.930Z"
+  },
+  "home-dark": {
+    "violations": [],
+    "passes": 22,
+    "at": "2026-12-05T13:36:36.637Z"
+  },
+  "captions-start-dark": {
+    "violations": [],
+    "passes": 34,
+    "at": "2026-12-05T13:36:37.449Z"
+  },
+  "upscaler-start-dark": {
+    "violations": [],
+    "passes": 32,
+    "at": "2026-12-05T13:36:38.263Z"
+  },
+  "remover-start-dark": {
+    "violations": [],
+    "passes": 32,
+    "at": "2026-12-05T13:36:39.003Z"
+  },
+  "diagnostics-dark": {
+    "violations": [],
+    "passes": 28,
+    "at": "2026-12-05T13:36:39.752Z"
+  },
+  "captions-done-light": {
+    "violations": [
+      {
+        "id": "page-has-heading-one",
+        "impact": "moderate",
+        "help": "Page should contain a level-one heading",
+        "nodes": 1,
+        "sample": "<html lang=\"en\">"
+      }
+    ],
+    "passes": 33,
+    "at": "2026-12-05T13:36:40.779Z"
+  },
+  "remover-selected-light": {
+    "violations": [
+      {
+        "id": "page-has-heading-one",
+        "impact": "moderate",
+        "help": "Page should contain a level-one heading",
+        "nodes": 1,
+        "sample": "<html lang=\"en\">"
+      }
+    ],
+    "passes": 31,
+    "at": "2026-12-05T13:36:41.851Z"
+  },
+  "captions-done-dark": {
+    "violations": [
+      {
+        "id": "page-has-heading-one",
+        "impact": "moderate",
+        "help": "Page should contain a level-one heading",
+        "nodes": 1,
+        "sample": "<html lang=\"en\">"
+      }
+    ],
+    "passes": 33,
+    "at": "2026-12-05T13:36:42.868Z"
+  },
+  "remover-selected-dark": {
+    "violations": [
+      {
+        "id": "page-has-heading-one",
+        "impact": "moderate",
+        "help": "Page should contain a level-one heading",
+        "nodes": 1,
+        "sample": "<html lang=\"en\">"
+      }
+    ],
+    "passes": 31,
+    "at": "2026-12-05T13:36:43.904Z"
+  }
+}

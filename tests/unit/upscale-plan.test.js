@@ -93,3 +93,11 @@ test('etaSeconds: unknown at the start and end, proportional in the middle', () 
   assert.equal(etaSeconds(10, 0.5), 10);
   assert.equal(etaSeconds(30, 0.25), 90);
 });
+
+import { noUpscaleMessage } from '../../assets/lib/upscale-plan.js';
+test('noUpscaleMessage: tells the truth about 4K vs "too big to double"', () => {
+  assert.match(noUpscaleMessage(3840, 2160), /already 4K/);
+  assert.match(noUpscaleMessage(3000, 1688), /3000×1688/);
+  assert.doesNotMatch(noUpscaleMessage(3000, 1688), /already 4K/);
+  assert.match(noUpscaleMessage(3000, 1688), /bigger than 4K/);
+});

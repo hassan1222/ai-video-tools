@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Free AI Video Tools – Captions, Upscaler &amp; Background Remover (No Upload)</title>
   <meta name="description" content="Free video tools that run in your browser: AI auto captions and a fast video upscaler. No sign-up, no upload, no watermark.">
@@ -19,9 +20,6 @@
       </div>
     </section>
   </main>
-  <script type="module">
-    import { renderChrome } from './assets/lib/ui.js';
-    renderChrome('home', './');
-  </script>
+  <script type="module" src="assets/home.js"></script>
 </body>
 </html>

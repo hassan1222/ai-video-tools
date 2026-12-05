@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   srtTime, vttTime, cleanSegments, wrapLines, splitIntoCues, fixTiming, buildCues,
-  whisperChunksToSegments, toSrt, toVtt, toTxt, activeCue,
+  whisperChunksToSegments, toSrt, toVtt, toTxt, activeCue, collapseRepeats,
 } from '../../assets/lib/captions-format.js';
 
 test('timestamps: SRT uses comma, VTT uses dot, rolls over hours', () => {
@@ -148,4 +148,30 @@ test('buildCues: end to end on messy Whisper-like input', () => {
   assert.equal(cues[0].start, 0);
   for (let i = 1; i < cues.length; i++) assert.ok(cues[i].start >= cues[i - 1].end);
   assert.ok(toSrt(cues).startsWith('1\n00:00:00,000 -->'));
+});
+
+test('collapseRepeats: a Whisper repetition loop inside ONE segment is cut back to a single copy', () => {
+  assert.equal(collapseRepeats("I'm just going to say, I'm just going to say, I'm just going to say, I'm just going to say, I'm just going to say"), "I'm just going to say,");
+  assert.equal(collapseRepeats('The answer to the question is, "The answer to the question is, "The answer to the question is, "The answer to the question').startsWith('The answer to the question is, "'), true);
+  assert.ok(collapseRepeats('The answer to the question is, "'.repeat(6)).length < 40);
+});
+test('collapseRepeats: keeps ordinary speech, including natural short repeats', () => {
+  for (const t of ['And so my fellow Americans ask not what your country can do for you', 'bye bye', 'no no no', 'very very good', 'It was a long, long, long time ago', 'ha ha ha', 'one two one two one two three']) assert.equal(collapseRepeats(t), t, t);
+});
+test('collapseRepeats: collapses long chains of one short word, and loops in scripts without spaces', () => {
+  assert.ok(collapseRepeats('no no no no no no no no no no').split(' ').length <= 2);
+  assert.ok(collapseRepeats('我们我们我们我们我们我们我们我们我们我们我们我们').length <= 8);
+  assert.ok(collapseRepeats('شكرا شكرا شكرا شكرا شكرا شكرا شكرا شكرا').length < 15);
+});
+test('cleanSegments applies loop collapsing to every segment', () => {
+  const out = cleanSegments([{ start: 0, end: 7, text: "I'm just going to say, ".repeat(12) }]);
+  assert.equal(out.length, 1); assert.ok(out[0].text.length < 40, out[0].text.length);
+});
+
+test('cleanSegments drops segments that are only a sound annotation, but keeps real words around one', () => {
+  const out = cleanSegments([
+    { start: 0, end: 1, text: '[wind blowing]' }, { start: 1, end: 2, text: '(clears throat)' }, { start: 2, end: 3, text: '*sighs*' }, { start: 3, end: 4, text: '♪ la la la ♪' },
+    { start: 4, end: 6, text: 'Hello [laughs] world' }, { start: 6, end: 8, text: 'He said (quietly) goodbye.' },
+  ]);
+  assert.deepEqual(out.map((s) => s.text), ['Hello [laughs] world', 'He said (quietly) goodbye.']);
 });

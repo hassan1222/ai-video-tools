@@ -3,6 +3,7 @@ import { Segmenter } from '../assets/lib/segmenter.js';
 import { Selection } from '../assets/lib/selection.js';
 import { workingSize, applyAlpha, resizeAlpha, resizeRGBA, decontaminate } from '../assets/lib/mask.js';
 import { formatBytes } from '../assets/lib/upscale-plan.js';
+import { preflight, applyPreflight } from '../assets/lib/preflight.js';
 
 renderChrome('remover');
 
@@ -18,13 +19,17 @@ const DIM = 0.25;                 // how much of the un-kept area stays visible 
 const state = { file: null, bitmap: null, work: null, sel: null, runId: 0, busy: false, showCut: false };
 let segmenter = null;
 const phase = (p) => { el.app.dataset.phase = p; };
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MAX_PIXELS = 100_000_000;     // ~100 megapixels: beyond this the browser tab runs out of memory (see tests/qa/remover-qa.test.mjs)
+/** Stage timings (ms) for profiling: window.__timing holds {name, ms} entries. */
+const T = (name, since) => { (globalThis.__timing ??= []).push({ name, ms: Math.round((performance.now() - since) * 10) / 10 }); };
 
 function getSegmenter() {
   if (!segmenter) segmenter = new Segmenter(new URL('../assets/workers/sam.worker.js', import.meta.url));
   return segmenter;
 }
 // Begin fetching the AI model as soon as the user shows intent (opens the picker or drags a file in).
-const warm = () => getSegmenter().load().catch(() => {});
+const warm = () => { try { getSegmenter().load().catch(() => {}); } catch { /* reported when a file is dropped */ } };
 $('#zone').addEventListener('click', warm, { once: true });
 window.addEventListener('dragenter', warm, { once: true });
 
@@ -46,11 +51,15 @@ function render() {
   const { work, sel } = state;
   if (!work) return;
   const { width: w, height: h, rgba } = work;
+  const tRefine = performance.now();
   const alpha = sel?.alpha() ?? null;
+  if (alpha) T('refine (upsample+guided filter)', tRefine);
   const out = ctx.createImageData(w, h);
   const o = out.data;
   const cut = state.showCut && alpha;
+  const tFg = performance.now();
   const fg = cut ? sel.foreground() : rgba;
+  if (cut) T('edge colour clean-up (preview)', tFg);
   for (let i = 0, p = 0; i < w * h; i++, p += 4) {
     const a = alpha ? alpha[i] / 255 : 1;
     if (cut) {
@@ -64,6 +73,7 @@ function render() {
     o[p + 3] = 255;
   }
   ctx.putImageData(out, 0, 0);
+  drawCrosshair();
 }
 
 function refreshUI() {
@@ -75,7 +85,8 @@ function refreshUI() {
   el.larger.disabled = !state.sel?.canStep(+1);
   el.summary.textContent = n ? `✓ ${n} object${n > 1 ? 's' : ''} kept` : '';
   if (el.app.dataset.phase === 'ready') {
-    setStatus(n ? 'Click another object to add it, or click a kept object to remove it.' : 'Click an object to keep it. Everything else will be removed.');
+    const notice = state.notice; state.notice = null;                       // show a failure message once, instead of overwriting it at once
+    setStatus(notice ? esc(notice) : n ? 'Click another object to add it, or click a kept object to remove it.' : 'Click an object to keep it. Everything else will be removed.');
   }
 }
 
@@ -85,9 +96,9 @@ function canvasPoint(e) {
   return [((e.clientX - r.left) * el.view.width) / r.width, ((e.clientY - r.top) * el.view.height) / r.height];
 }
 
-async function pick(e) {
+async function pick(e) { const [x, y] = canvasPoint(e); return pickAt(x, y); }
+async function pickAt(x, y) {
   if (state.busy || el.app.dataset.phase !== 'ready') return;
-  const [x, y] = canvasPoint(e);
   const { sel, work } = state;
   const hit = sel.indexAt(x, y);
   if (hit >= 0) { sel.remove(hit); render(); refreshUI(); return; }        // clicking a kept object removes it
@@ -96,19 +107,41 @@ async function pick(e) {
   setStatus('Selecting…', null);
   const runId = state.runId;
   try {
+    const tSeg = performance.now();
     const res = await segmenter.segment([[(x * work.model.width) / work.width, (y * work.model.height) / work.height, 1]]);
+    T('segment (worker round trip)', tSeg);
+    if (res.ms) (globalThis.__timing ??= []).push({ name: '  of which worker: decoder inference', ms: Math.round(res.ms.decoder) });
     if (runId !== state.runId) return;
     const G = 256 * 256;
     const candidates = [0, 1, 2].map((k) => res.masks.subarray(k * G, (k + 1) * G));
     sel.add({ x, y, candidates, scores: Array.from(res.scores), validW: res.reshaped.width / 4, validH: res.reshaped.height / 4 });
     render();
   } catch (err) {
-    if (runId === state.runId) { console.error(err); setStatus(`Couldn't select that: ${err.message}`); }
+    if (runId === state.runId) { console.error(err); state.notice = `Couldn't select that: ${err.message}`; }
   } finally {
     if (runId === state.runId) { state.busy = false; el.stage.classList.remove('busy'); phase('ready'); refreshUI(); }
   }
 }
 el.view.addEventListener('pointerup', (e) => { if (e.button === 0 || e.pointerType !== 'mouse') pick(e); });
+
+// Keyboard: focus the picture, move the crosshair with the arrow keys (Shift = bigger steps), Enter or Space picks.
+const kb = { on: false, x: 0, y: 0 };
+function drawCrosshair() {
+  if (!kb.on || !state.work) return;
+  const w = state.work.width, h = state.work.height, r = Math.max(8, Math.round(Math.max(w, h) / 60));
+  ctx.save(); ctx.lineWidth = Math.max(2, r / 5);
+  for (const [color, extra] of [['#000', 2], ['#fff', 0]]) { ctx.strokeStyle = color; ctx.lineWidth = Math.max(2, r / 5) + extra; ctx.beginPath(); ctx.moveTo(kb.x - r, kb.y); ctx.lineTo(kb.x + r, kb.y); ctx.moveTo(kb.x, kb.y - r); ctx.lineTo(kb.x, kb.y + r); ctx.stroke(); }
+  ctx.restore();
+}
+el.view.addEventListener('focus', () => { if (!state.work) return; kb.on = true; if (!kb.x && !kb.y) { kb.x = state.work.width / 2; kb.y = state.work.height / 2; } render(); });
+el.view.addEventListener('blur', () => { kb.on = false; render(); });
+el.view.addEventListener('keydown', (e) => {
+  if (!state.work) return;
+  const step = Math.max(2, Math.round(Math.max(state.work.width, state.work.height) / 60)) * (e.shiftKey ? 5 : 1);
+  const move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+  if (move) { e.preventDefault(); kb.x = Math.min(state.work.width - 1, Math.max(0, kb.x + move[0])); kb.y = Math.min(state.work.height - 1, Math.max(0, kb.y + move[1])); render(); }
+  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickAt(kb.x, kb.y); }
+});
 
 const change = (fn) => () => { if (state.busy || !state.sel) return; fn(state.sel); render(); refreshUI(); };
 el.undo.onclick = change((s) => s.undo());
@@ -126,19 +159,29 @@ async function start(file, supported) {
   if (!supported && !file.type.startsWith('image/')) return showError("That doesn't look like a photo. Try a JPG, PNG or WebP.");
 
   let bitmap;
+  const tDecode = performance.now();
   try { bitmap = await createImageBitmap(file); }
-  catch { return showError("This image couldn't be opened. Try a JPG, PNG or WebP."); }
+  catch { return showError("This image couldn't be opened (it may be damaged, too large for this device, or not a JPG, PNG or WebP)."); }
   if (stale()) return;
 
+  if (bitmap.width * bitmap.height > MAX_PIXELS) {
+    const bw = bitmap.width, bh = bitmap.height, mp = Math.round((bw * bh) / 1e6);
+    bitmap.close?.();
+    return showError(`This photo is very large (${bw}×${bh}, about ${mp} megapixels). The most this tool can open is about 100 megapixels. Please use a smaller version of the photo.`);
+  }
   state.file = file; state.bitmap = bitmap; state.busy = true; state.showCut = false;
   el.preview.setAttribute('aria-pressed', 'false');
+  if (typeof OffscreenCanvas === 'undefined') { bitmap.close?.(); return showError("This browser is too old to edit photos here (it lacks OffscreenCanvas). Try the latest Chrome, Edge, Firefox or Safari."); }
   const ws = workingSize(bitmap.width, bitmap.height);
   const draw = (w, h) => { const c = new OffscreenCanvas(w, h); const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bitmap, 0, 0, w, h); return x.getImageData(0, 0, w, h); };
+  T('decode photo', tDecode);
+  const tPrep = performance.now();
   const wd = draw(ws.width, ws.height);
   const k = MODEL_SIZE / Math.max(bitmap.width, bitmap.height);
   const model = { width: Math.max(1, Math.round(bitmap.width * k)), height: Math.max(1, Math.round(bitmap.height * k)) };
   state.work = { width: ws.width, height: ws.height, rgba: wd.data, model };
   state.sel = new Selection(ws.width, ws.height, wd.data);
+  T('resize to working size', tPrep);
 
   el.view.width = ws.width; el.view.height = ws.height;
   el.stage.style.setProperty('--ar', `${ws.width} / ${ws.height}`);
@@ -150,7 +193,9 @@ async function start(file, supported) {
 
   phase('preparing');
   setStatus('Preparing the photo…', null);
-  const seg = getSegmenter();
+  let seg;
+  try { seg = getSegmenter(); }
+  catch (e) { return showError(`This browser can't run the AI worker (${e?.message || e}). Try the latest Chrome, Edge, Firefox or Safari.`); }
   const files = {};
   seg.onDownload = (d) => {
     files[d.file] = [d.loaded, d.total];
@@ -158,11 +203,19 @@ async function start(file, supported) {
     if (el.app.dataset.phase === 'preparing') setStatus(`Downloading the AI model <b>(first time only)</b> · ${formatBytes(l)} / ${formatBytes(t)}`, l / t);
   };
   try {
+    const tLoad = performance.now();
     await seg.load();
+    T('model load (download+init)', tLoad);
     if (stale()) return;
     setStatus('Studying the photo…', null);
     const t0 = performance.now();
-    await seg.embed(draw(model.width, model.height).data, model.width, model.height);
+    const modelPixels = draw(model.width, model.height).data;
+    T('resize to 1024 px for the model', t0);
+    const tEmbed = performance.now();
+    await seg.embed(modelPixels, model.width, model.height);
+    const emb = await seg.lastEmbed;
+    T('embed (image encoder inference)', tEmbed);
+    if (emb?.ms) (globalThis.__timing ??= []).push({ name: '  of which worker: preprocess (resize+normalise)', ms: Math.round(emb.ms.preprocess) }, { name: '  of which worker: encoder inference', ms: Math.round(emb.ms.encoder) });
     if (stale()) return;
     state.prepSeconds = (performance.now() - t0) / 1000;
     state.busy = false;
@@ -180,6 +233,7 @@ async function start(file, supported) {
 
 /* ---------- export at the photo's full resolution ---------- */
 async function exportPng() {
+  const tExport = performance.now();
   const { bitmap, work, sel } = state;
   const alpha = sel.alpha();
   if (!alpha) return null;
@@ -189,6 +243,7 @@ async function exportPng() {
   x.drawImage(bitmap, 0, 0);
   const img = x.getImageData(0, 0, W, H);
   const full = resizeAlpha(alpha, work.width, work.height, W, H);
+  for (let i = 0; i < full.length; i++) if (img.data[i * 4 + 3] < full[i]) full[i] = img.data[i * 4 + 3];   // never more opaque than the original
   const BIG = 12e6;                                   // above ~12 megapixels the full-size cleanup would need >1 GB of memory
   let clean;
   if (W * H <= BIG) {
@@ -200,7 +255,10 @@ async function exportPng() {
     for (let i = 0; i < full.length; i++) if (full[i] > 0 && full[i] < 255) { clean[i * 4] = fgSmall[i * 4]; clean[i * 4 + 1] = fgSmall[i * 4 + 1]; clean[i * 4 + 2] = fgSmall[i * 4 + 2]; }
   }
   x.putImageData(new ImageData(applyAlpha(clean, full), W, H), 0, 0);
-  return c.convertToBlob({ type: 'image/png' });
+  const tEnc = performance.now();
+  const blob = await c.convertToBlob({ type: 'image/png' });
+  T('export: PNG encode', tEnc); T('export: total', tExport);
+  return blob;
 }
 el.save.onclick = async () => {
   if (state.busy || !state.sel?.size) return;
@@ -216,3 +274,5 @@ $('#again').onclick = () => {
 };
 
 acceptFiles({ zone: $('#zone'), input: $('#file'), accept: ['image/*'], onFile: start });
+
+preflight('remover').then((r) => applyPreflight(r, { zone: $('#zone'), input: $('#file'), error: el.error, note: $('#note') }));

@@ -23,7 +23,16 @@ async function viaMediabunny(file, onProgress) {
     if (!conversion.isValid) throw new MediaError('unsupported-codec', 'audio could not be converted');
     conversion.onProgress = (p) => onProgress?.(p);
     await conversion.execute();
-    return parseWav(output.target.buffer).samples;
+    const samples = parseWav(output.target.buffer).samples;
+    // Audio that starts later than the file's start: keep that offset so captions land on the media timeline.
+    let pad = 0;
+    try { pad = Math.min(3600, Math.max(0, (await track.getFirstTimestamp()) - (await input.getFirstTimestamp()))); } catch { /* unknown: no offset */ }
+    if (pad > 0.05) {
+      const out = new Float32Array(Math.round(pad * WHISPER_SAMPLE_RATE) + samples.length);
+      out.set(samples, out.length - samples.length);
+      return out;
+    }
+    return samples;
   } finally {
     input.dispose?.();
   }

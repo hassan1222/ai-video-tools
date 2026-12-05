@@ -1,15 +1,22 @@
 // Main-thread wrapper around the Whisper worker plus the chunk loop that turns audio into live segments.
-import { planChunks, trimToSpeech, WHISPER_SAMPLE_RATE } from './audio-chunks.js';
+import { createWorker } from './worker.js';
+import { planChunks, speechGain, applyGain, trimToSpeech, clampToSpeech, WHISPER_SAMPLE_RATE } from './audio-chunks.js';
 import { whisperChunksToSegments } from './captions-format.js';
 
 export class Transcriber {
   constructor(workerUrl) {
-    this.worker = new Worker(workerUrl, { type: 'module' });
+    this.workerUrl = workerUrl;
     this.nextId = 1;
     this.pending = new Map();
     this.ready = null;
+    this.failed = false;
     this.onDownload = null;
     this.device = null;
+    this._spawn();
+  }
+
+  _spawn() {
+    this.worker = createWorker(this.workerUrl);
     this.worker.onmessage = ({ data }) => {
       if (data.type === 'download') this.onDownload?.(data);
       else if (data.type === 'ready') { this.device = data.device; this.model = data.model; this._ready?.resolve(data); }
@@ -28,10 +35,16 @@ export class Transcriber {
   }
 
   /** Start downloading/loading the model. Safe to call early (e.g. while audio is being extracted). */
-  load() {
+  load(options = {}) {
+    // A worker remembers a failed import for its whole life, so after a failed load the retry starts a fresh worker.
+    if (this.failed) { this.worker.terminate(); this._spawn(); this.failed = false; this.ready = null; }
+    const key = JSON.stringify([options.language ?? 'auto', options.model ?? null]);
+    if (this.ready && this.loadedFor !== key) this.ready = null;       // language changed: the worker swaps the model
     if (!this.ready) {
+      this.loadedFor = key;
       this.ready = new Promise((resolve, reject) => { this._ready = { resolve, reject }; });
-      this.worker.postMessage({ type: 'load' });
+      this.ready.catch(() => { this.ready = null; this.failed = true; });   // a failed download must be retryable, not remembered forever
+      this.worker.postMessage({ type: 'load', ...options });
     }
     return this.ready;
   }
@@ -49,7 +62,10 @@ export class Transcriber {
    * onProgress(0..1). Silent windows are skipped. `signal` aborts between windows.
    */
   async transcribe(samples, { language = 'auto', task = 'transcribe', onSegments, onProgress, signal } = {}) {
-    await this.load();
+    // Use whatever model load() already started. Calling load() with no options here would look like a language change
+    // and silently swap the English model for the multilingual one (found by the production-default benchmark).
+    await (this.ready ?? this.load({ language }));
+    applyGain(samples, speechGain(samples)); // very quiet recordings: bring speech up so it isn't gated out as silence
     const chunks = planChunks(samples, WHISPER_SAMPLE_RATE);
     const total = samples.length;
     const segments = [];
@@ -61,7 +77,8 @@ export class Transcriber {
       if (speech) {
         const slice = samples.slice(speech.start, speech.end); // copy: it gets transferred to the worker
         const raw = await this._run(slice, { language, task });
-        segments.push(...whisperChunksToSegments(raw, speech.start / WHISPER_SAMPLE_RATE, (speech.end - speech.start) / WHISPER_SAMPLE_RATE));
+        const found = whisperChunksToSegments(raw, speech.start / WHISPER_SAMPLE_RATE, (speech.end - speech.start) / WHISPER_SAMPLE_RATE);
+        segments.push(...clampToSpeech(found, speech.speechStart / WHISPER_SAMPLE_RATE, speech.speechEnd / WHISPER_SAMPLE_RATE));
         onSegments?.(segments);
       }
       onProgress?.(c.end / total);

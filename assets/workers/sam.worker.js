@@ -24,11 +24,14 @@ async function embed({ id, rgba, width, height }) {
   const rgb = new Uint8ClampedArray(width * height * 3);
   for (let i = 0, j = 0; i < rgba.length; i += 4, j += 3) { rgb[j] = rgba[i]; rgb[j + 1] = rgba[i + 1]; rgb[j + 2] = rgba[i + 2]; }
   const image = new lib.RawImage(rgb, width, height, 3);
+  const t0 = performance.now();
   const inputs = await processor(image);
+  const t1 = performance.now();
   embeds = await model.get_image_embeddings(inputs);
+  const t2 = performance.now();
   reshaped = inputs.reshaped_input_sizes[0];            // [height, width] of the picture inside SAM's 1024 square
   sent = { width, height };
-  self.postMessage({ type: 'embedded', id, reshaped: { width: reshaped[1], height: reshaped[0] } });
+  self.postMessage({ type: 'embedded', id, reshaped: { width: reshaped[1], height: reshaped[0] }, ms: { preprocess: t1 - t0, encoder: t2 - t1 } });
 }
 
 async function segment({ id, points }) {
@@ -39,10 +42,12 @@ async function segment({ id, points }) {
   points.forEach(([x, y], i) => { coords[2 * i] = x * sx; coords[2 * i + 1] = y * sy; });
   const input_points = new lib.Tensor('float32', coords, [1, 1, points.length, 2]);
   const input_labels = new lib.Tensor('int64', BigInt64Array.from(points.map((p) => BigInt(p[2]))), [1, 1, points.length]);
+  const t0 = performance.now();
   const out = await model({ ...embeds, input_points, input_labels });
+  const decoderMs = performance.now() - t0;
   const masks = new Float32Array(out.pred_masks.data);   // 3 candidates x 256 x 256 logits (copy: tensor memory is reused)
   const scores = new Float32Array(out.iou_scores.data);
-  self.postMessage({ type: 'segmented', id, masks, scores, reshaped: { width: rw, height: rh } }, [masks.buffer]);
+  self.postMessage({ type: 'segmented', id, masks, scores, reshaped: { width: rw, height: rh }, ms: { decoder: decoderMs } }, [masks.buffer]);
 }
 
 // One message at a time: an ONNX session must never run two inferences at once.

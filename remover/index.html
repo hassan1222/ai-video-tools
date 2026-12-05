@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Free Background Remover – Pick Objects to Keep, Remove the Rest (No Upload)</title>
   <meta name="description" content="Remove the background from any photo, even with several objects. Click the ones you want to keep and download a transparent PNG. Runs in your browser, no upload, no sign-up.">
@@ -19,16 +20,17 @@
         <small>JPG, PNG, WebP · 100% on your device</small>
         <input type="file" id="file" accept="image/*">
       </label>
+      <p class="note" id="note" hidden></p>
       <div class="badges"><span class="badge">Pick one or many objects</span><span class="badge">No upload</span><span class="badge">Transparent PNG</span></div>
     </section>
 
     <section id="work" hidden>
       <div class="stage" id="stage">
-        <canvas id="view" aria-label="Your photo. Click an object to keep it."></canvas>
+        <canvas id="view" tabindex="0" role="application" aria-label="Your photo. Click an object to keep it, or use the arrow keys to move a crosshair and press Enter."></canvas>
         <div class="hint" id="hint">👆 Click an object to keep it</div>
       </div>
       <div class="panel">
-        <div class="bar indeterminate" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+        <div class="bar indeterminate" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
         <p class="status" id="status" role="status"></p>
         <div class="toolbar" id="tools" hidden>
           <span class="group" role="group" aria-label="Size of the last pick">

@@ -1,0 +1,34 @@
+# Heavier checks: real models, benchmarks vs the stored baseline, compatibility, visual and full QA matrix. Runs nightly and on demand.
+name: Nightly QA
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-pip
+      - run: pip install pyarrow
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/qa/setup-data.mjs
+      - run: npm run test:e2e
+      - run: npm run test:qa
+      - name: Benchmarks (accuracy, quality, speed)
+        run: |
+          node tests/bench/wer.mjs --label prod-english --language english --step 2
+          node tests/bench/wer.mjs --label prod-auto --language auto --step 2
+          node tests/bench/upscale-quality.mjs
+          node tests/bench/remover-quality.mjs
+      - name: Compare with baseline (fails on regressions)
+        run: node tests/bench/compare.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: qa-results, path: tests/bench/results/ }

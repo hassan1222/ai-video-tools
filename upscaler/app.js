@@ -1,7 +1,8 @@
 import { renderChrome, $, acceptFiles, download, baseName, show, setProgress } from '../assets/lib/ui.js';
 import { probeVideo, upscaleVideo } from '../assets/lib/video-upscale.js';
-import { planUpscale, qualityLabel, formatDuration, formatBytes, etaSeconds } from '../assets/lib/upscale-plan.js';
+import { planUpscale, qualityLabel, formatDuration, formatBytes, etaSeconds, noUpscaleMessage } from '../assets/lib/upscale-plan.js';
 import { MediaError } from '../assets/lib/audio-extract.js';
+import { preflight, applyPreflight } from '../assets/lib/preflight.js';
 
 renderChrome('upscaler');
 
@@ -181,7 +182,7 @@ async function start(file, supported, forcedScale) {
     if (stale()) { probe.input.dispose?.(); return; }
     const plan = planUpscale(probe.width, probe.height, forcedScale);
     probe.input.dispose?.();
-    if (!plan.ok) return showError('This video is already 4K or larger, so there is nothing to upscale.');
+    if (!plan.ok) return showError(noUpscaleMessage(probe.width, probe.height));
 
     el.compare.style.setProperty('--ar', `${probe.width} / ${probe.height}`);
     el.fromto.innerHTML = `${probe.width}×${probe.height} → ${plan.width}×${plan.height} <span>· ${formatDuration(probe.duration)}</span>`;
@@ -220,12 +221,16 @@ async function start(file, supported, forcedScale) {
 }
 
 $('#save').onclick = () => state.result && download(state.result.blob, `${baseName(state.file.name)}-${state.result.height}p.${state.result.container}`);
+$('#cancel').onclick = () => $('#again').onclick();
 $('#again').onclick = () => {
   state.job?.cancel()?.catch?.(() => {}); state.runId++;
   resetCompare();
+  if (state.origUrl) { URL.revokeObjectURL(state.origUrl); state.origUrl = null; el.vb.removeAttribute('src'); }
   show(el.work, false); show(el.start, true); show(el.error, false);
   el.app.classList.remove('working');
   phase('idle');
 };
 
 acceptFiles({ zone: $('#zone'), input: $('#file'), accept: ['video/*'], onFile: (f, ok) => start(f, ok) });
+
+preflight('upscaler').then((r) => applyPreflight(r, { zone: $('#zone'), input: $('#file'), error: el.error, note: $('#note') }));

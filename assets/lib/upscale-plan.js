@@ -71,3 +71,9 @@ export function etaSeconds(elapsedSec, progress) {
   if (!(progress > 0.02) || progress >= 1) return null;
   return (elapsedSec / progress) * (1 - progress);
 }
+
+/** Why a video cannot be upscaled, in plain words (the old wording called a 3000 px wide video "already 4K"). */
+export function noUpscaleMessage(width, height) {
+  if (Math.max(width, height) >= 3800) return `This video is already 4K (${width}×${height}), the largest size this tool makes, so there is nothing to upscale.`;
+  return `This video is ${width}×${height}. Even 2× would be bigger than 4K (3840×2160), the largest size this tool makes, so it cannot be upscaled.`;
+}

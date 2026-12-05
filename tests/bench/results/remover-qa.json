@@ -1,0 +1,69 @@
+{
+  "exif-orientation-6": {
+    "exportSize": "480x640",
+    "alphaAtLeftCat": 255,
+    "at": "2026-12-05T13:06:45.058Z"
+  },
+  "existing-alpha": {
+    "alphaInTransparentRegion": 0,
+    "alphaInsideSprite": 0,
+    "at": "2026-12-05T13:06:55.311Z"
+  },
+  "size-2x2": {
+    "phase": "ready",
+    "error": null,
+    "seconds": 9.8,
+    "at": "2026-12-05T13:27:50.964Z"
+  },
+  "size-8x8": {
+    "phase": "ready",
+    "error": null,
+    "seconds": 9.8,
+    "at": "2026-12-05T13:28:00.823Z"
+  },
+  "size-panorama 4000x100": {
+    "phase": "ready",
+    "error": null,
+    "seconds": 10.3,
+    "at": "2026-12-05T13:28:11.196Z"
+  },
+  "size-tall 100x4000": {
+    "phase": "ready",
+    "error": null,
+    "seconds": 10.4,
+    "at": "2026-12-05T13:28:22.075Z"
+  },
+  "huge-8K (33 MP)": {
+    "phase": "ready",
+    "error": null,
+    "openSeconds": 10.9,
+    "peakRssMb": 2531,
+    "export": {
+      "size": "7680x4320",
+      "exportSeconds": 2.7,
+      "peakRssMb": 2895,
+      "alphaAtObject": 255
+    },
+    "at": "2026-12-05T13:07:54.245Z"
+  },
+  "huge-108 MP": {
+    "phase": "error",
+    "error": "This photo is very large (12000×9000, about 108 megapixels). The most this tool can open is about 100 megapixels. Please use a smaller version of the photo.",
+    "openSeconds": 1.9,
+    "peakRssMb": 1080,
+    "export": null,
+    "at": "2026-12-05T13:07:56.232Z"
+  },
+  "fuzz-80-ops": {
+    "operations": 80,
+    "exportsChecked": 6,
+    "consoleErrors": 0,
+    "at": "2026-12-05T13:09:01.209Z"
+  },
+  "size-1x1": {
+    "phase": "ready",
+    "error": null,
+    "seconds": 11.4,
+    "at": "2026-12-05T13:27:41.094Z"
+  }
+}

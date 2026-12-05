@@ -1,10 +1,17 @@
 // Main-thread wrapper around the SlimSAM worker.
+import { createWorker } from './worker.js';
 export class Segmenter {
   constructor(workerUrl) {
-    this.worker = new Worker(workerUrl, { type: 'module' });
+    this.workerUrl = workerUrl;
     this.nextId = 1;
     this.pending = new Map();
     this.onDownload = null;
+    this.failed = false;
+    this._spawn();
+  }
+
+  _spawn() {
+    this.worker = createWorker(this.workerUrl);
     this.worker.onmessage = ({ data }) => {
       if (data.type === 'download') this.onDownload?.(data);
       else if (data.type === 'ready') this._ready?.resolve();
@@ -22,8 +29,11 @@ export class Segmenter {
   }
 
   load() {
+    // A worker remembers a failed import for its whole life, so after a failed load the retry starts a fresh worker.
+    if (this.failed) { this.worker.terminate(); this._spawn(); this.failed = false; this.ready = null; }
     if (!this.ready) {
       this.ready = new Promise((resolve, reject) => { this._ready = { resolve, reject }; });
+      this.ready.catch(() => { this.ready = null; this.failed = true; });   // a failed download must be retryable, not remembered forever
       this.worker.postMessage({ type: 'load' });
     }
     return this.ready;
@@ -38,7 +48,7 @@ export class Segmenter {
   }
 
   /** Study the picture once (the slow step). `rgba` is transferred. */
-  async embed(rgba, width, height) { await this.load(); return this._call({ type: 'embed', rgba, width, height }, [rgba.buffer]); }
+  async embed(rgba, width, height) { await this.load(); this.lastEmbed = this._call({ type: 'embed', rgba, width, height }, [rgba.buffer]); return this.lastEmbed; }
 
   /** Masks for the given points ([x, y, 1 = keep | 0 = not this]). Fast: the picture is already studied. */
   segment(points) { return this._call({ type: 'segment', points }); }

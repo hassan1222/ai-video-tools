@@ -1,0 +1,80 @@
+{
+  "upscaler-qa": {
+    "tests": 36,
+    "pass": 31,
+    "fail": 5,
+    "seconds": 325,
+    "failed": [
+      "variable frame rate: no frames dropped or duplicated, timestamps preserved",
+      "rotation metadata 90°: output is upright and not rotated twice",
+      "rotation metadata 180°: output is upright and not rotated twice",
+      "rotation metadata 270°: output is upright and not rotated twice",
+      "repeated runs (8x) do not leak: memory growth, GPU contexts and blob URLs stay bounded"
+    ],
+    "at": "2026-12-05T12:36:55.413Z"
+  },
+  "remover-qa": {
+    "tests": 15,
+    "pass": 14,
+    "fail": 1,
+    "seconds": 153,
+    "failed": [
+      "unusual size 1x1: ends cleanly"
+    ],
+    "at": "2026-12-05T12:39:28.625Z"
+  },
+  "privacy": {
+    "tests": 29,
+    "pass": 28,
+    "fail": 1,
+    "seconds": 181,
+    "failed": [
+      "XSS [remover]: hostile file names are shown as text, never executed, and the download name is safe"
+    ],
+    "at": "2026-12-05T12:42:29.754Z"
+  },
+  "a11y": {
+    "tests": 18,
+    "pass": 3,
+    "fail": 15,
+    "seconds": 7,
+    "failed": [
+      "axe [light] home: no serious or critical violations",
+      "axe [light] captions-start: no serious or critical violations",
+      "axe [light] upscaler-start: no serious or critical violations",
+      "axe [light] remover-start: no serious or critical violations",
+      "axe [light] diagnostics: no serious or critical violations",
+      "axe [dark] home: no serious or critical violations",
+      "axe [dark] captions-start: no serious or critical violations",
+      "axe [dark] upscaler-start: no serious or critical violations",
+      "axe [dark] remover-start: no serious or critical violations",
+      "axe [dark] diagnostics: no serious or critical violations",
+      "axe [light+dark]: working states (captions with captions, remover with a selection)",
+      "keyboard: every interactive control in a working page can be reached with Tab and shows a focus indicator",
+      "reflow: no horizontal scrolling at 320 px wide (WCAG 1.4.10) on any page or state",
+      "touch targets: buttons and links are at least 24x24 px (WCAG 2.2 AA) on a phone",
+      "reduced motion: animations and transitions are disabled"
+    ],
+    "at": "2026-12-05T12:42:36.379Z"
+  },
+  "visual": {
+    "tests": 36,
+    "pass": 36,
+    "fail": 0,
+    "seconds": 12,
+    "failed": [],
+    "at": "2026-12-05T12:42:47.890Z"
+  },
+  "captions-qa": {
+    "tests": 38,
+    "pass": 35,
+    "fail": 3,
+    "seconds": 207,
+    "failed": [
+      "difficult audio: very quiet: -40 dB",
+      "audio that starts 3 s after the video starts: captions land on the media timeline (not 3 s early)",
+      "language selection and translate-to-English paths run without error"
+    ],
+    "at": "2026-12-05T12:46:15.216Z"
+  }
+}

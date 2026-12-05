@@ -1,0 +1,93 @@
+{
+  "groundTruth": {
+    "rows": [
+      {
+        "name": "soft",
+        "desc": "orange blob with soft feathered edge on a tiger photo",
+        "objects": 1,
+        "iou": 0.9904189857508936,
+        "boundaryF2": 1,
+        "boundaryF1": 0.98495956731318,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "name": "hair",
+        "desc": "dark hair mass with 900 thin strands (hard boundary case) on a street photo",
+        "objects": 1,
+        "iou": 0.43100195828317855,
+        "boundaryF2": 0.01793164399571018,
+        "boundaryF1": 0.005163413527008625,
+        "precision": 0.2931726907630522,
+        "recall": 0.009248665141113653
+      },
+      {
+        "name": "lowcontrast",
+        "desc": "white object on a near-white background (very low contrast)",
+        "objects": 1,
+        "iou": 0.9937717265353418,
+        "boundaryF2": 1,
+        "boundaryF1": 1,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "name": "small",
+        "desc": "five small gold rings/beads (jewellery-sized objects) on a bread photo",
+        "objects": 5,
+        "iou": 0.952887537993921,
+        "boundaryF2": 1,
+        "boundaryF1": 1,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "name": "glass",
+        "desc": "a semi-transparent glass bottle (background shows through) on a football photo",
+        "objects": 1,
+        "iou": 0.010461228745012043,
+        "boundaryF2": 0,
+        "boundaryF1": 0,
+        "precision": 0,
+        "recall": 0
+      },
+      {
+        "name": "two",
+        "desc": "two separate people-like figures on a cats photo (multi-object selection)",
+        "objects": 2,
+        "iou": 0.9171530685615192,
+        "boundaryF2": 0.9027322404371585,
+        "boundaryF1": 0.8984854032374547,
+        "precision": 1,
+        "recall": 0.8227091633466136
+      },
+      {
+        "name": "complex",
+        "desc": "red star on a busy high-frequency background",
+        "objects": 1,
+        "iou": 0.9818358112475759,
+        "boundaryF2": 0.9625655939475461,
+        "boundaryF1": 0.9358757425079478,
+        "precision": 0.9930232558139535,
+        "recall": 0.933920704845815
+      }
+    ],
+    "stageMsMean": {
+      "decode photo": 7.4,
+      "resize to working size": 1.9,
+      "model load (download+init)": 352.7,
+      "resize to 1024 px for the model": 6.5,
+      "embed (image encoder inference)": 7185.8,
+      "  of which worker: preprocess (resize+normalise)": 100.4,
+      "  of which worker: encoder inference": 7076,
+      "segment (worker round trip)": 172.8,
+      "  of which worker: decoder inference": 172.1,
+      "refine (upsample+guided filter)": 32.1,
+      "export: PNG encode": 4.8,
+      "export: total": 35.1
+    },
+    "meanIoU": 75.4,
+    "consoleErrors": [],
+    "at": "2026-12-05T12:31:29.819Z"
+  }
+}

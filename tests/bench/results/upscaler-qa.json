@@ -1,0 +1,259 @@
+{
+  "resolution-p240": {
+    "from": "426x240",
+    "to": "1704x960",
+    "scale": 4,
+    "seconds": 3,
+    "framesPerSecond": 4.1,
+    "peakRssMb": 793,
+    "outMB": 0.24,
+    "outBitrateKbps": 1913,
+    "at": "2026-12-05T13:37:37.554Z"
+  },
+  "resolution-p360": {
+    "from": "640x360",
+    "to": "1920x1080",
+    "scale": 3,
+    "seconds": 3.4,
+    "framesPerSecond": 3.5,
+    "peakRssMb": 867,
+    "outMB": 0.31,
+    "outBitrateKbps": 2482,
+    "at": "2026-12-05T13:37:41.930Z"
+  },
+  "resolution-p480": {
+    "from": "854x480",
+    "to": "2562x1440",
+    "scale": 3,
+    "seconds": 5.6,
+    "framesPerSecond": 2.1,
+    "peakRssMb": 1031,
+    "outMB": 0.52,
+    "outBitrateKbps": 4168,
+    "at": "2026-12-05T13:37:48.668Z"
+  },
+  "resolution-p720": {
+    "from": "1280x720",
+    "to": "2560x1440",
+    "scale": 2,
+    "seconds": 3.4,
+    "framesPerSecond": 1.8,
+    "peakRssMb": 1014,
+    "outMB": 0.28,
+    "outBitrateKbps": 2264,
+    "at": "2026-12-05T13:37:53.173Z"
+  },
+  "resolution-p1080": {
+    "from": "1920x1080",
+    "to": "3840x2160",
+    "scale": 2,
+    "seconds": 4,
+    "framesPerSecond": 0.7,
+    "peakRssMb": 1314,
+    "outMB": 0.31,
+    "outBitrateKbps": 2499,
+    "at": "2026-12-05T13:37:58.423Z"
+  },
+  "fps-24": {
+    "framesIn": 48,
+    "framesOut": 48,
+    "seconds": 5.2,
+    "at": "2026-12-05T13:38:04.877Z"
+  },
+  "fps-25": {
+    "framesIn": 50,
+    "framesOut": 50,
+    "seconds": 5.7,
+    "at": "2026-12-05T13:38:10.747Z"
+  },
+  "fps-30": {
+    "framesIn": 60,
+    "framesOut": 60,
+    "seconds": 6.8,
+    "at": "2026-12-05T13:38:17.768Z"
+  },
+  "fps-60": {
+    "framesIn": 120,
+    "framesOut": 120,
+    "seconds": 12.2,
+    "at": "2026-12-05T13:38:30.199Z"
+  },
+  "vfr": {
+    "framesIn": 90,
+    "framesOut": 90,
+    "maxTimestampErrorMs": 0,
+    "at": "2026-12-05T13:38:40.096Z"
+  },
+  "start-offset": {
+    "videoIn": 0,
+    "videoOut": 0,
+    "audioIn": 4.976009,
+    "audioOut": 4.976009,
+    "at": "2026-12-05T13:38:58.430Z"
+  },
+  "rotation-90": {
+    "sourceDisplay": "180x320",
+    "outputDisplay": "720x1280",
+    "outputRotationTag": 0,
+    "psnr": 24.4,
+    "at": "2026-12-05T13:39:09.871Z"
+  },
+  "rotation-180": {
+    "sourceDisplay": "320x180",
+    "outputDisplay": "1280x720",
+    "outputRotationTag": 0,
+    "psnr": 24.4,
+    "at": "2026-12-05T13:39:19.690Z"
+  },
+  "rotation-270": {
+    "sourceDisplay": "180x320",
+    "outputDisplay": "720x1280",
+    "outputRotationTag": 0,
+    "psnr": 24.4,
+    "at": "2026-12-05T13:39:29.883Z"
+  },
+  "two-audio-tracks": {
+    "tracksIn": 2,
+    "tracksOut": 2,
+    "at": "2026-12-05T13:39:47.335Z"
+  },
+  "shape-cinema": {
+    "phase": "done",
+    "error": null,
+    "at": "2026-12-05T13:40:08.740Z"
+  },
+  "shape-square": {
+    "phase": "done",
+    "error": null,
+    "at": "2026-12-05T13:40:15.757Z"
+  },
+  "shape-tall": {
+    "phase": "done",
+    "error": null,
+    "at": "2026-12-05T13:40:23.288Z"
+  },
+  "shape-tiny64": {
+    "phase": "done",
+    "error": null,
+    "at": "2026-12-05T13:40:24.020Z"
+  },
+  "shape-tiny16": {
+    "phase": "done",
+    "error": null,
+    "at": "2026-12-05T13:40:24.435Z"
+  },
+  "color-bt601": {
+    "psnr": 32.5,
+    "bias": [
+      -0.31,
+      0.33,
+      -0.24
+    ],
+    "outPixFmt": "yuvj420p",
+    "outRange": "pc",
+    "outSpace": "bt709",
+    "at": "2026-12-05T13:40:27.225Z"
+  },
+  "color-bt709": {
+    "psnr": 32.9,
+    "bias": [
+      -0.57,
+      0.39,
+      -0.34
+    ],
+    "outPixFmt": "yuvj420p",
+    "outRange": "pc",
+    "outSpace": "bt709",
+    "at": "2026-12-05T13:40:29.845Z"
+  },
+  "color-bt2020": {
+    "psnr": 32.5,
+    "bias": [
+      -0.43,
+      0.54,
+      0.04
+    ],
+    "outPixFmt": "yuvj420p",
+    "outRange": "pc",
+    "outSpace": "bt709",
+    "at": "2026-12-05T13:40:32.436Z"
+  },
+  "stress-highBitrate": {
+    "seconds": 11.6,
+    "peakRssMb": 1221,
+    "outMB": 1.22,
+    "inMB": 1.14,
+    "at": "2026-12-05T13:40:44.700Z"
+  },
+  "stress-dark": {
+    "seconds": 5.6,
+    "peakRssMb": 1123,
+    "outMB": 0.67,
+    "inMB": 1.37,
+    "at": "2026-12-05T13:40:51.335Z"
+  },
+  "stress-motion": {
+    "seconds": 7.1,
+    "peakRssMb": 1114,
+    "outMB": 1.04,
+    "inMB": 0.24,
+    "at": "2026-12-05T13:40:59.273Z"
+  },
+  "av-sync": {
+    "flashIn": [
+      1,
+      2
+    ],
+    "flashOut": [
+      1,
+      2
+    ],
+    "beepIn": [
+      2.00533,
+      3.2
+    ],
+    "beepOut": [
+      2.00533,
+      3.2
+    ],
+    "syncErrorMs": [
+      0,
+      0
+    ],
+    "at": "2026-12-05T13:41:08.796Z"
+  },
+  "cancel": {
+    "framesAtCancel": 17,
+    "framesFourSecondsLater": 17,
+    "of": 240,
+    "glCreated": 1,
+    "glDisposed": 1,
+    "at": "2026-12-05T13:41:21.252Z"
+  },
+  "leak-8-runs": {
+    "rssMb": [
+      1257,
+      1262,
+      1272,
+      1288,
+      1297,
+      1301,
+      1304,
+      1302
+    ],
+    "jsHeapMb": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    "outstandingBlobUrls": 0,
+    "glCreated": 8,
+    "glDisposed": 8,
+    "at": "2026-12-05T13:43:49.614Z"
+  }
+}

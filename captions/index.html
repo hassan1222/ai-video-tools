@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Free AI Auto Captions – Generate Subtitles from Video Online (No Upload)</title>
   <meta name="description" content="Add captions to any video for free. AI transcribes speech to subtitles in your browser, then download SRT, VTT or text. No sign-up, no upload, no watermark.">
@@ -23,6 +24,7 @@
         <label>Language <select id="lang" aria-label="Spoken language"></select></label>
         <label><input type="checkbox" id="translate"> Translate to English</label>
       </div>
+      <p class="note" id="note" hidden></p>
       <div class="badges"><span class="badge">No upload</span><span class="badge">No sign-up</span><span class="badge">SRT · VTT · TXT</span></div>
     </section>
 
@@ -34,7 +36,7 @@
       <aside class="side">
         <div>
           <div class="side-head"><strong id="title">Captions</strong><button class="linkbtn" id="again" type="button">New video</button></div>
-          <div class="bar indeterminate" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+          <div class="bar indeterminate" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
           <p class="status" id="status" role="status"></p>
         </div>
         <ol class="cues" id="cues" aria-label="Caption lines (click text to edit)"></ol>

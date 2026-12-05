@@ -5,7 +5,7 @@ import {
   getFirstEncodableVideoCodec, QUALITY_HIGH, VideoSample,
 } from '../vendor/mediabunny.min.mjs';
 import { GLUpscaler, webglAvailable } from './gl-upscaler.js';
-import { planUpscale, sharpnessFor } from './upscale-plan.js';
+import { planUpscale, sharpnessFor, noUpscaleMessage } from './upscale-plan.js';
 import { MediaError } from './audio-extract.js';
 
 /** Open a file and read what we need to plan the upscale. Throws MediaError with a friendly message. */
@@ -35,7 +35,7 @@ export async function probeVideo(file) {
  * Run the full upscale. Returns { blob, codec, container, width, height, audioKept, seconds }.
  * `handle.cancel()` aborts; the promise then rejects with name 'AbortError'.
  */
-export function upscaleVideo(file, { scale, onProgress } = {}) {
+export function upscaleVideo(file, { scale, onProgress, sharpness } = {}) {
   let conversion = null;
   let canceled = false;
   const handle = {
@@ -46,14 +46,16 @@ export function upscaleVideo(file, { scale, onProgress } = {}) {
     const started = performance.now();
     const probe = await probeVideo(file);
     const plan = planUpscale(probe.width, probe.height, scale);
-    if (!plan.ok) throw new MediaError('already-large', 'This video is already 4K or larger, so there is nothing to upscale.');
+    if (!plan.ok) throw new MediaError('already-large', noUpscaleMessage(probe.width, probe.height));
 
     const codec = await getFirstEncodableVideoCodec(['avc', 'vp9', 'av1'], { width: plan.width, height: plan.height });
     if (!codec) throw new MediaError('no-encoder', `Your browser can't encode ${plan.width}×${plan.height} video. Try a smaller scale, or use Chrome or Edge.`);
     const container = codec === 'avc' ? 'mp4' : 'webm';
     const output = new Output({ format: container === 'mp4' ? new Mp4OutputFormat() : new WebMOutputFormat(), target: new BufferTarget() });
 
-    const gl = new GLUpscaler(plan.width, plan.height, sharpnessFor(plan.scale));
+    const gl = new GLUpscaler(plan.width, plan.height, sharpness ?? sharpnessFor(plan.scale));
+    const perf = (globalThis.__perf ??= { frames: 0, glCreated: 0, glDisposed: 0 });
+    perf.glCreated++;
     try {
       conversion = await Conversion.init({
         input: probe.input,
@@ -64,6 +66,7 @@ export function upscaleVideo(file, { scale, onProgress } = {}) {
           processedWidth: plan.width,
           processedHeight: plan.height,
           process: (sample) => {
+            perf.frames++;
             const canvas = gl.draw(sample.toCanvasImageSource(), sample.displayWidth, sample.displayHeight);
             // Snapshot now: the shared canvas is overwritten by the next frame.
             const frame = new VideoFrame(canvas, { timestamp: sample.microsecondTimestamp, duration: sample.microsecondDuration });
@@ -84,7 +87,7 @@ export function upscaleVideo(file, { scale, onProgress } = {}) {
       const blob = new Blob([output.target.buffer], { type: mime.split(';')[0] });
       return { blob, codec, container, width: plan.width, height: plan.height, scale: plan.scale, audioKept, seconds: (performance.now() - started) / 1000, duration: probe.duration };
     } finally {
-      gl.dispose();
+      gl.dispose(); perf.glDisposed++;
       probe.input.dispose?.();
     }
   })();

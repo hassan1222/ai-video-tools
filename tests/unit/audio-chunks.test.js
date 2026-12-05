@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rms, planChunks, isSilent, trimToSpeech, parseWav } from '../../assets/lib/audio-chunks.js';
+import { rms, planChunks, isSilent, trimToSpeech, clampToSpeech, parseWav } from '../../assets/lib/audio-chunks.js';
 
 const SR = 16000;
 const tone = (sec, amp = 0.3) => Float32Array.from({ length: sec * SR }, (_, i) => amp * Math.sin((2 * Math.PI * 220 * i) / SR));
@@ -120,4 +120,58 @@ test('trimToSpeech: never leaves the chunk, and works on a sub-range', () => {
 test('trimToSpeech: returns null when there is no speech at all', () => {
   assert.equal(trimToSpeech(new Float32Array(5 * SR), 0, 5 * SR), null);
   assert.equal(trimToSpeech(tone(3, 0.0005), 0, 3 * SR), null);
+});
+
+test('trimToSpeech also reports where the speech really starts and ends (without the margin)', () => {
+  const x = concat(new Float32Array(3 * SR), tone(2), new Float32Array(4 * SR));        // speech at 3.0 - 5.0 s
+  const t = trimToSpeech(x, 0, x.length, { padSec: 1 });
+  assert.ok(Math.abs(t.start / SR - 2) < 0.06 && Math.abs(t.end / SR - 6) < 0.06, 'margin kept for the model');
+  assert.ok(Math.abs(t.speechStart / SR - 3) < 0.06, `speech starts at ${t.speechStart / SR}`);
+  assert.ok(Math.abs(t.speechEnd / SR - 5) < 0.06, `speech ends at ${t.speechEnd / SR}`);
+});
+
+test('the default margin around speech is at least 1 s (a short margin makes Whisper loop and invent text)', () => {
+  const x = concat(new Float32Array(3 * SR), tone(2), new Float32Array(4 * SR));
+  const t = trimToSpeech(x, 0, x.length);
+  assert.ok(t.speechStart - t.start >= 0.95 * SR, `lead-in ${(t.speechStart - t.start) / SR}s`);
+  assert.ok(t.end - t.speechEnd >= 0.95 * SR, `tail ${(t.end - t.speechEnd) / SR}s`);
+});
+
+test('clampToSpeech pulls caption times back inside the real speech (plus a small slack)', () => {
+  const segs = [{ start: 20, end: 23, text: 'a' }, { start: 23, end: 29, text: 'b' }];
+  const out = clampToSpeech(segs, 21, 26, 0.15);
+  assert.deepEqual(out.map((s) => [s.start, s.end]), [[20.85, 23], [23, 26.15]]);
+  assert.deepEqual(clampToSpeech([{ start: 5, end: 6, text: 'x' }], 5.2, 5.8, 0.1), [{ start: 5.1, end: 5.9, text: 'x' }]);
+  assert.equal(clampToSpeech([{ start: 1, end: 1.05, text: 'tiny' }], 3, 4, 0.1)[0].end >= clampToSpeech([{ start: 1, end: 1.05, text: 'tiny' }], 3, 4, 0.1)[0].start, true, 'never negative length');
+});
+
+import { speechGain, applyGain } from '../../assets/lib/audio-chunks.js';
+// speech-like: bursts of tone (syllables) separated by near-silence
+const burstSignal = (amp, floor, sec = 8) => Float32Array.from({ length: sec * SR }, (_, i) => { const t = i / SR, on = (t % 0.5) < 0.3; return (on ? amp : floor) * Math.sin((2 * Math.PI * 200 * i) / SR); });
+const p95 = (x) => { const f = []; for (let i = 0; i + 800 <= x.length; i += 800) f.push(rms(x, i, i + 800)); f.sort((a, b) => a - b); return f[Math.floor(f.length * 0.95)]; };
+
+test('speechGain: very quiet speech-like audio is boosted to a normal level', () => {
+  const x = burstSignal(0.003, 0.00005);
+  const g = speechGain(x);
+  assert.ok(g > 10 && g <= 100, `gain ${g}`);
+  const y = Float32Array.from(x); applyGain(y, g);
+  assert.ok(p95(y) > 0.04 && p95(y) < 0.2, `level after gain ${p95(y)}`);
+  assert.equal(isSilent(x), true, 'unboosted it would be thrown away as silence');
+  assert.equal(isSilent(y), false, 'boosted it is detected as speech');
+});
+test('speechGain: normal and loud audio is never changed (never attenuates)', () => {
+  assert.equal(speechGain(burstSignal(0.3, 0.001)), 1);
+  assert.equal(speechGain(burstSignal(0.08, 0.001)), 1);
+});
+test('speechGain: quiet STATIONARY noise (no speech-like modulation) is not boosted into something Whisper would transcribe', () => {
+  let s = 7; const noise = Float32Array.from({ length: 8 * SR }, () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return ((s / 0x7fffffff) - 0.5) * 0.004; });
+  assert.equal(speechGain(noise), 1);
+});
+test('speechGain: digital silence and empty input give 1; the gain is capped', () => {
+  assert.equal(speechGain(new Float32Array(SR * 5)), 1); assert.equal(speechGain(new Float32Array(0)), 1);
+  const g = speechGain(burstSignal(0.0002, 0.000001)); assert.ok(g <= 100, `gain ${g}`);
+});
+test('applyGain scales in place, clamps to [-1, 1], and a gain of 1 is a no-op', () => {
+  const x = Float32Array.from([0.1, -0.2, 0.9]); applyGain(x, 1); assert.deepEqual(Array.from(x), [Float32Array.from([0.1])[0], Float32Array.from([-0.2])[0], Float32Array.from([0.9])[0]]);
+  applyGain(x, 5); assert.deepEqual(Array.from(x), [0.5, -1, 1].map((v) => Math.fround(v)));
 });

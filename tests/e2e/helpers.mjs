@@ -18,12 +18,12 @@ const MIME = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'ap
  * site loads in production), so tests do not depend on a CDN. Model weights are fetched from Hugging Face for real
  * and cached in a persistent profile, so only the first run downloads them.
  */
-export async function start({ webgpu = false } = {}) {
+export async function start({ webgpu = false, profile = null, cdn = true, args: extraArgs = [] } = {}) {
   const server = await startServer();
   const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1,localhost' } : undefined;
-  const args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(webgpu ? ['--enable-unsafe-webgpu'] : [])];
-  const context = await chromium.launchPersistentContext(join(ROOT, `tests/.profile${webgpu ? '-gpu' : ''}`), { headless: true, proxy, args, acceptDownloads: true });
-  await context.route(`${TRANSFORMERS_CDN}**`, (route) => {
+  const args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(webgpu ? ['--enable-unsafe-webgpu'] : []), ...extraArgs];
+  const context = await chromium.launchPersistentContext(profile ?? join(ROOT, `tests/.profile${webgpu ? '-gpu' : ''}`), { headless: true, proxy, args, acceptDownloads: true });
+  if (cdn) await context.route(`${TRANSFORMERS_CDN}**`, (route) => {
     const rest = route.request().url().slice(TRANSFORMERS_CDN.length).split('?')[0];
     const file = rest === '' || rest === '/' ? NM('@huggingface/transformers/dist/transformers.min.js') : NM(`@huggingface/transformers${rest}`);
     if (!existsSync(file)) return route.fulfill({ status: 404, body: `missing ${file}` });
