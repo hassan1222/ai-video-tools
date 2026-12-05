@@ -1,0 +1,38 @@
+{
+  "cats.jpg-320x240-x2": {
+    "psnr": 59.82967508049873,
+    "maxDiff": 3,
+    "refMs": 31.26666666660458,
+    "fastMs": 10.266666666759798,
+    "fastUsed": true,
+    "refUsed": false,
+    "at": "2026-12-05T15:12:27.424Z"
+  },
+  "tiger.jpg-301x199-x3": {
+    "psnr": 59.164863755997786,
+    "maxDiff": 4,
+    "refMs": 49.06666666657353,
+    "fastMs": 16,
+    "fastUsed": true,
+    "refUsed": false,
+    "at": "2026-12-05T15:12:28.036Z"
+  },
+  "city-streets.jpg-200x200-x4": {
+    "psnr": 65.71583168685238,
+    "maxDiff": 1,
+    "refMs": 57.466666666635625,
+    "fastMs": 18.75,
+    "fastUsed": true,
+    "refUsed": false,
+    "at": "2026-12-05T15:12:28.783Z"
+  },
+  "cats.jpg-641x361-x2": {
+    "psnr": 57.03111540597832,
+    "maxDiff": 4,
+    "refMs": 92.25,
+    "fastMs": 30.01666666660458,
+    "fastUsed": true,
+    "refUsed": false,
+    "at": "2026-12-05T15:12:29.837Z"
+  }
+}

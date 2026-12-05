@@ -20,7 +20,7 @@ let transcriber = null;
 
 const phase = (p) => { el.app.dataset.phase = p; };
 function getTranscriber() {
-  if (!transcriber) transcriber = new Transcriber(new URL('../assets/workers/whisper.worker.js', import.meta.url));
+  if (!transcriber) { const w = Number(new URLSearchParams(location.search).get('workers')); transcriber = new Transcriber(new URL('../assets/workers/whisper.worker.js', import.meta.url), w >= 1 ? { maxWorkers: w } : {}); }
   return transcriber;
 }
 // Start fetching the AI model as soon as the user shows intent (opens the picker / drags a file in).
@@ -123,6 +123,7 @@ async function start(file, supported) {
   };
 
   try {
+    const tStart = performance.now();
     phase('extracting'); phase.current = 'extracting';
     setStatus('Reading audio…', null);
     const modelReady = tr.load({ language: $('#lang').value });   // load the model while the audio is being read
@@ -156,6 +157,7 @@ async function start(file, supported) {
     renderCues(false);
     phase('done'); phase.current = 'done';
     const took = (performance.now() - t0) / 1000;
+    globalThis.__timing = { audioSec: duration, transcribeSec: took, workers: tr.workersUsed, extractSec: (t0 - tStart) / 1000 };
     if (!state.cues.length) setStatus('No speech was found in this video.', 1);
     else {
       setStatus(`<b>Done</b> · ${state.cues.length} lines · ${formatDuration(duration)} of audio in ${formatDuration(took)} · click any line to edit`, 1);

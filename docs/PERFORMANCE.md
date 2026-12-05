@@ -1,0 +1,37 @@
+# Performance and large files (measured)
+
+Test machine: 4-core Xeon, 15.7 GB RAM, **no GPU** (software WebGL, no WebGPU), Chromium. Numbers on a real laptop/desktop GPU
+will be better for the upscaler; captions speed depends on CPU cores. Re-run with `node tests/bench/captions-scale.mjs <file> [workers]`
+and `node tests/bench/upscale-scale.mjs <file>`; raw results are in `tests/bench/results/scale-*.json`.
+
+## Captions (English model, CPU)
+| Input | Size | Audio | 1 worker | **Default (2 workers)** | Peak memory |
+|---|---|---|---|---|---|
+| audio | 5.5 MB | 10 min | 164 s | **90 s** (3 workers: 67 s) | 2.4 GB → 3.8 GB (5.5 GB with 3) |
+| audio | 33 MB | 60 min | ~16 min (est.) | **8.4 min** | 4.1 GB |
+| audio (mp3) | 22 MB | 30 min | - | **4.4 min** | 3.9 GB |
+| video 1080p | **907 MB** | 10 min | - | **89 s** (audio read in 3.4 s) | 3.9 GB |
+| video 720p | **918 MB** | 30 min | - | **4.4 min** | 4.3 GB |
+
+* Long audio is split across workers (single-threaded WASM, because GitHub Pages cannot send the headers multi-threading needs). Results are identical to the single-worker run (same word count).
+* Each extra worker costs about 1.5 GB, so the default is 2 workers (3 only with 8+ cores and 8 GB+), 1 on phones/small machines.
+* File size does not matter (the file is streamed); only the length of the audio does.
+
+## Upscaler (software WebGL here; 95-99 % of the time is the GPU step, so a real GPU is far faster)
+| Source → output | Before (single-pass shader) | After (two-pass shader) |
+|---|---|---|
+| 640x360 → 1080p, 20 s | 133 s | **52 s** |
+| 1280x720 → 1440p, 10 s | 119 s | **51 s** |
+| 1920x1080 → 4K, 5 s | 132 s | **58 s** |
+
+* The Lanczos filter is separable: rows and columns are resampled in two passes (12 taps instead of 36, weights computed once per pixel). The picture is the same (57-66 dB PSNR vs the single-pass result), 2.7-3.6x faster per frame. Falls back to the single-pass shader where float render targets are missing.
+* The finished video is written to the browser's private file storage (OPFS) instead of being held in memory twice, and deleted when the result is dismissed, cancelled or fails. Falls back to memory where OPFS writing is unavailable.
+
+## Background remover
+Photo size barely matters: 12 MP 11.2 s, 24 MP 11.2 s, 50 MP 11.2 s, 100 MP 10.3 s (peak 2.6-3.0 GB). About 8 s of that is the AI image encoder on one CPU thread; each click afterwards takes ~170 ms.
+
+## Corrupted files
+27 cases (truncated, header-only, zero-byte, zero-filled, garbage in the middle, random bytes, wrong extension, flipped header) on all three tools: no hangs, no crashes, a readable message or a finished result each time (`tests/qa/size-robustness.test.mjs`).
+
+## Not measured / ideas
+* Real GPUs, WebGPU Whisper, phones. Cross-origin isolation (a service-worker trick) could enable multi-threaded WASM, which would speed up both captions and the remover's encoder, but it changes how the page loads and needs separate testing.

@@ -3,201 +3,201 @@
     "from": "426x240",
     "to": "1704x960",
     "scale": 4,
-    "seconds": 3,
-    "framesPerSecond": 4.1,
-    "peakRssMb": 793,
+    "seconds": 1.5,
+    "framesPerSecond": 7.8,
+    "peakRssMb": 797,
     "outMB": 0.24,
-    "outBitrateKbps": 1913,
-    "at": "2026-12-05T13:37:37.554Z"
+    "outBitrateKbps": 1937,
+    "at": "2026-12-05T15:16:05.634Z"
   },
   "resolution-p360": {
     "from": "640x360",
     "to": "1920x1080",
     "scale": 3,
-    "seconds": 3.4,
-    "framesPerSecond": 3.5,
-    "peakRssMb": 867,
+    "seconds": 1.9,
+    "framesPerSecond": 6.4,
+    "peakRssMb": 872,
     "outMB": 0.31,
-    "outBitrateKbps": 2482,
-    "at": "2026-12-05T13:37:41.930Z"
+    "outBitrateKbps": 2479,
+    "at": "2026-12-05T15:16:08.407Z"
   },
   "resolution-p480": {
     "from": "854x480",
     "to": "2562x1440",
     "scale": 3,
-    "seconds": 5.6,
-    "framesPerSecond": 2.1,
-    "peakRssMb": 1031,
-    "outMB": 0.52,
-    "outBitrateKbps": 4168,
-    "at": "2026-12-05T13:37:48.668Z"
+    "seconds": 3.1,
+    "framesPerSecond": 3.9,
+    "peakRssMb": 1013,
+    "outMB": 0.53,
+    "outBitrateKbps": 4236,
+    "at": "2026-12-05T15:16:12.565Z"
   },
   "resolution-p720": {
     "from": "1280x720",
     "to": "2560x1440",
     "scale": 2,
-    "seconds": 3.4,
-    "framesPerSecond": 1.8,
-    "peakRssMb": 1014,
+    "seconds": 2,
+    "framesPerSecond": 3,
+    "peakRssMb": 1063,
     "outMB": 0.28,
-    "outBitrateKbps": 2264,
-    "at": "2026-12-05T13:37:53.173Z"
+    "outBitrateKbps": 2267,
+    "at": "2026-12-05T15:16:15.620Z"
   },
   "resolution-p1080": {
     "from": "1920x1080",
     "to": "3840x2160",
     "scale": 2,
-    "seconds": 4,
-    "framesPerSecond": 0.7,
-    "peakRssMb": 1314,
+    "seconds": 2.4,
+    "framesPerSecond": 1.2,
+    "peakRssMb": 1346,
     "outMB": 0.31,
-    "outBitrateKbps": 2499,
-    "at": "2026-12-05T13:37:58.423Z"
+    "outBitrateKbps": 2501,
+    "at": "2026-12-05T15:16:19.273Z"
   },
   "fps-24": {
     "framesIn": 48,
     "framesOut": 48,
-    "seconds": 5.2,
-    "at": "2026-12-05T13:38:04.877Z"
+    "seconds": 2,
+    "at": "2026-12-05T15:16:23.406Z"
   },
   "fps-25": {
     "framesIn": 50,
     "framesOut": 50,
-    "seconds": 5.7,
-    "at": "2026-12-05T13:38:10.747Z"
+    "seconds": 2.2,
+    "at": "2026-12-05T15:16:25.782Z"
   },
   "fps-30": {
     "framesIn": 60,
     "framesOut": 60,
-    "seconds": 6.8,
-    "at": "2026-12-05T13:38:17.768Z"
+    "seconds": 2.7,
+    "at": "2026-12-05T15:16:28.703Z"
   },
   "fps-60": {
     "framesIn": 120,
     "framesOut": 120,
-    "seconds": 12.2,
-    "at": "2026-12-05T13:38:30.199Z"
+    "seconds": 4.6,
+    "at": "2026-12-05T15:16:33.602Z"
   },
   "vfr": {
     "framesIn": 90,
     "framesOut": 90,
     "maxTimestampErrorMs": 0,
-    "at": "2026-12-05T13:38:40.096Z"
+    "at": "2026-12-05T15:16:37.457Z"
   },
   "start-offset": {
     "videoIn": 0,
     "videoOut": 0,
     "audioIn": 4.976009,
     "audioOut": 4.976009,
-    "at": "2026-12-05T13:38:58.430Z"
+    "at": "2026-12-05T15:16:44.569Z"
   },
   "rotation-90": {
     "sourceDisplay": "180x320",
     "outputDisplay": "720x1280",
     "outputRotationTag": 0,
     "psnr": 24.4,
-    "at": "2026-12-05T13:39:09.871Z"
+    "at": "2026-12-05T15:16:51.611Z"
   },
   "rotation-180": {
     "sourceDisplay": "320x180",
     "outputDisplay": "1280x720",
     "outputRotationTag": 0,
     "psnr": 24.4,
-    "at": "2026-12-05T13:39:19.690Z"
+    "at": "2026-12-05T15:16:58.366Z"
   },
   "rotation-270": {
     "sourceDisplay": "180x320",
     "outputDisplay": "720x1280",
     "outputRotationTag": 0,
-    "psnr": 24.4,
-    "at": "2026-12-05T13:39:29.883Z"
+    "psnr": 24.3,
+    "at": "2026-12-05T15:17:05.413Z"
   },
   "two-audio-tracks": {
     "tracksIn": 2,
     "tracksOut": 2,
-    "at": "2026-12-05T13:39:47.335Z"
+    "at": "2026-12-05T15:17:12.254Z"
   },
   "shape-cinema": {
     "phase": "done",
     "error": null,
-    "at": "2026-12-05T13:40:08.740Z"
+    "at": "2026-12-05T15:17:20.865Z"
   },
   "shape-square": {
     "phase": "done",
     "error": null,
-    "at": "2026-12-05T13:40:15.757Z"
+    "at": "2026-12-05T15:17:23.797Z"
   },
   "shape-tall": {
     "phase": "done",
     "error": null,
-    "at": "2026-12-05T13:40:23.288Z"
+    "at": "2026-12-05T15:17:26.646Z"
   },
   "shape-tiny64": {
     "phase": "done",
     "error": null,
-    "at": "2026-12-05T13:40:24.020Z"
+    "at": "2026-12-05T15:17:27.143Z"
   },
   "shape-tiny16": {
     "phase": "done",
     "error": null,
-    "at": "2026-12-05T13:40:24.435Z"
+    "at": "2026-12-05T15:17:27.561Z"
   },
   "color-bt601": {
     "psnr": 32.5,
     "bias": [
       -0.31,
       0.33,
-      -0.24
+      -0.2
     ],
     "outPixFmt": "yuvj420p",
     "outRange": "pc",
     "outSpace": "bt709",
-    "at": "2026-12-05T13:40:27.225Z"
+    "at": "2026-12-05T15:17:29.653Z"
   },
   "color-bt709": {
     "psnr": 32.9,
     "bias": [
-      -0.57,
-      0.39,
-      -0.34
+      -0.55,
+      0.38,
+      -0.31
     ],
     "outPixFmt": "yuvj420p",
     "outRange": "pc",
     "outSpace": "bt709",
-    "at": "2026-12-05T13:40:29.845Z"
+    "at": "2026-12-05T15:17:31.588Z"
   },
   "color-bt2020": {
     "psnr": 32.5,
     "bias": [
-      -0.43,
+      -0.39,
       0.54,
-      0.04
+      0.05
     ],
     "outPixFmt": "yuvj420p",
     "outRange": "pc",
     "outSpace": "bt709",
-    "at": "2026-12-05T13:40:32.436Z"
+    "at": "2026-12-05T15:17:33.561Z"
   },
   "stress-highBitrate": {
-    "seconds": 11.6,
-    "peakRssMb": 1221,
+    "seconds": 4.4,
+    "peakRssMb": 1240,
     "outMB": 1.22,
     "inMB": 1.14,
-    "at": "2026-12-05T13:40:44.700Z"
+    "at": "2026-12-05T15:17:38.653Z"
   },
   "stress-dark": {
-    "seconds": 5.6,
-    "peakRssMb": 1123,
+    "seconds": 2.2,
+    "peakRssMb": 1168,
     "outMB": 0.67,
     "inMB": 1.37,
-    "at": "2026-12-05T13:40:51.335Z"
+    "at": "2026-12-05T15:17:41.773Z"
   },
   "stress-motion": {
-    "seconds": 7.1,
-    "peakRssMb": 1114,
-    "outMB": 1.04,
+    "seconds": 2.5,
+    "peakRssMb": 1145,
+    "outMB": 1.05,
     "inMB": 0.24,
-    "at": "2026-12-05T13:40:59.273Z"
+    "at": "2026-12-05T15:17:45.111Z"
   },
   "av-sync": {
     "flashIn": [
@@ -220,7 +220,7 @@
       0,
       0
     ],
-    "at": "2026-12-05T13:41:08.796Z"
+    "at": "2026-12-05T15:17:49.282Z"
   },
   "cancel": {
     "framesAtCancel": 17,
@@ -228,18 +228,18 @@
     "of": 240,
     "glCreated": 1,
     "glDisposed": 1,
-    "at": "2026-12-05T13:41:21.252Z"
+    "at": "2026-12-05T15:17:57.789Z"
   },
   "leak-8-runs": {
     "rssMb": [
-      1257,
-      1262,
-      1272,
-      1288,
-      1297,
-      1301,
-      1304,
-      1302
+      1252,
+      1264,
+      1276,
+      1291,
+      1300,
+      1305,
+      1307,
+      1306
     ],
     "jsHeapMb": [
       10,
@@ -254,6 +254,6 @@
     "outstandingBlobUrls": 0,
     "glCreated": 8,
     "glDisposed": 8,
-    "at": "2026-12-05T13:43:49.614Z"
+    "at": "2026-12-05T15:19:02.960Z"
   }
 }

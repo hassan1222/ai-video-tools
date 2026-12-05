@@ -2,68 +2,68 @@
   "exif-orientation-6": {
     "exportSize": "480x640",
     "alphaAtLeftCat": 255,
-    "at": "2026-12-05T13:06:45.058Z"
+    "at": "2026-12-05T15:19:14.955Z"
   },
   "existing-alpha": {
     "alphaInTransparentRegion": 0,
     "alphaInsideSprite": 0,
-    "at": "2026-12-05T13:06:55.311Z"
+    "at": "2026-12-05T15:19:25.424Z"
   },
   "size-2x2": {
     "phase": "ready",
     "error": null,
-    "seconds": 9.8,
-    "at": "2026-12-05T13:27:50.964Z"
+    "seconds": 9.7,
+    "at": "2026-12-05T15:19:45.949Z"
   },
   "size-8x8": {
     "phase": "ready",
     "error": null,
     "seconds": 9.8,
-    "at": "2026-12-05T13:28:00.823Z"
+    "at": "2026-12-05T15:19:55.848Z"
   },
   "size-panorama 4000x100": {
     "phase": "ready",
     "error": null,
-    "seconds": 10.3,
-    "at": "2026-12-05T13:28:11.196Z"
+    "seconds": 9.4,
+    "at": "2026-12-05T15:20:05.338Z"
   },
   "size-tall 100x4000": {
     "phase": "ready",
     "error": null,
-    "seconds": 10.4,
-    "at": "2026-12-05T13:28:22.075Z"
+    "seconds": 9.7,
+    "at": "2026-12-05T15:20:15.493Z"
   },
   "huge-8K (33 MP)": {
     "phase": "ready",
     "error": null,
-    "openSeconds": 10.9,
-    "peakRssMb": 2531,
+    "openSeconds": 11.7,
+    "peakRssMb": 2550,
     "export": {
       "size": "7680x4320",
-      "exportSeconds": 2.7,
-      "peakRssMb": 2895,
+      "exportSeconds": 2.9,
+      "peakRssMb": 2900,
       "alphaAtObject": 255
     },
-    "at": "2026-12-05T13:07:54.245Z"
+    "at": "2026-12-05T15:20:32.083Z"
   },
   "huge-108 MP": {
     "phase": "error",
     "error": "This photo is very large (12000×9000, about 108 megapixels). The most this tool can open is about 100 megapixels. Please use a smaller version of the photo.",
-    "openSeconds": 1.9,
-    "peakRssMb": 1080,
+    "openSeconds": 6.1,
+    "peakRssMb": 1077,
     "export": null,
-    "at": "2026-12-05T13:07:56.232Z"
+    "at": "2026-12-05T15:20:38.289Z"
   },
   "fuzz-80-ops": {
     "operations": 80,
     "exportsChecked": 6,
     "consoleErrors": 0,
-    "at": "2026-12-05T13:09:01.209Z"
+    "at": "2026-12-05T15:21:40.009Z"
   },
   "size-1x1": {
     "phase": "ready",
     "error": null,
-    "seconds": 11.4,
-    "at": "2026-12-05T13:27:41.094Z"
+    "seconds": 10.3,
+    "at": "2026-12-05T15:19:36.197Z"
   }
 }

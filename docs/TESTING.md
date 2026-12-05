@@ -45,3 +45,5 @@ node tests/qa/report.mjs                            # builds docs/QA-REPORT.gene
 * **VMAF.** ffmpeg here has no libvmaf; PSNR and SSIM were used.
 * **Real hair/fur ground truth.** The remover benchmark uses drawn objects with exact masks. Real photos with hand-made mattes were not available.
 * **30–120 minute media.** Long-file behaviour is extrapolated from measured memory and speed, not run end to end.
+
+Large-file and corrupted-file measurements: see [PERFORMANCE.md](PERFORMANCE.md).

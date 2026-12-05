@@ -73,11 +73,14 @@ test('storage audit: after using all three tools nothing from the user\'s files 
   const { page } = await recorded('/captions/'); await workflow('captions', page);
   const p2 = (await recorded('/upscaler/')).page; await workflow('upscaler', p2);
   const p3 = (await recorded('/remover/')).page; await workflow('remover', p3);
+  // The upscaler keeps its finished video in private on-device storage (OPFS) while it is on screen. Leaving the result must delete it.
+  const during = await p2.evaluate(async () => { try { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('tmp-output'); let n = 0; for await (const _ of d.entries()) n++; return n; } catch { return 0; } });
+  await p2.click('#again'); await p2.waitForTimeout(800);
   const dump = await p3.evaluate(async (MARK) => {
     const out = { localStorage: Object.keys(localStorage), sessionStorage: Object.keys(sessionStorage), caches: {}, idb: [], opfs: [], serviceWorkers: (await navigator.serviceWorker?.getRegistrations?.() ?? []).length };
     for (const name of await caches.keys()) { const c = await caches.open(name); const keys = await c.keys(); out.caches[name] = keys.map((k) => k.url); }
     out.idb = ((await indexedDB.databases?.()) ?? []).map((d) => d.name);
-    try { const root = await navigator.storage.getDirectory(); for await (const [n] of root.entries()) out.opfs.push(n); } catch { /* unsupported */ }
+    try { const root = await navigator.storage.getDirectory(); for await (const [n] of root.entries()) out.opfs.push(n); out.opfsTmpFiles = 0; try { const d = await root.getDirectoryHandle('tmp-output'); for await (const _ of d.entries()) out.opfsTmpFiles++; } catch { /* none */ } } catch { /* unsupported */ }
     out.markerInStorage = JSON.stringify([out.localStorage, out.sessionStorage, out.idb, out.opfs]).includes(MARK) || JSON.stringify(out.caches).includes(MARK);
     const est = await navigator.storage.estimate(); out.usageMB = Math.round(est.usage / 1048576);
     return out;
@@ -85,7 +88,7 @@ test('storage audit: after using all three tools nothing from the user\'s files 
   const cacheUrls = Object.values(dump.caches).flat();
   t.diagnostic(`localStorage ${dump.localStorage.length} keys | caches ${JSON.stringify(Object.fromEntries(Object.entries(dump.caches).map(([k, v]) => [k, v.length])))} | IndexedDB ${dump.idb} | OPFS ${dump.opfs.length} | storage used ~${dump.usageMB} MB`);
   log('storage-audit', { ...dump, caches: Object.fromEntries(Object.entries(dump.caches).map(([k, v]) => [k, v.length])) });
-  assert.equal(dump.markerInStorage, false); assert.deepEqual(dump.localStorage, []); assert.deepEqual(dump.sessionStorage, []); assert.deepEqual(dump.opfs, []);
+  assert.equal(dump.markerInStorage, false); assert.deepEqual(dump.localStorage, []); assert.deepEqual(dump.sessionStorage, []); assert.ok(during >= 1, 'the result is held in on-device storage while shown'); assert.ok(dump.opfs.every((n) => n === 'tmp-output'), `unexpected OPFS entries: ${dump.opfs}`); assert.equal(dump.opfsTmpFiles, 0, 'the temporary video is deleted when the result is dismissed');
   assert.equal(dump.serviceWorkers, 0);
   assert.ok(cacheUrls.every((u) => /huggingface\.co|hf\.co/.test(new URL(u).hostname)), `unexpected cache entries: ${cacheUrls.filter((u) => !/huggingface|hf\.co/.test(u))}`);
 });

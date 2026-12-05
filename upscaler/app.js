@@ -169,7 +169,7 @@ async function start(file, supported, forcedScale) {
     state.origUrl = URL.createObjectURL(file);
     el.vb.src = state.origUrl;
   }
-  state.file = file; state.result = null;
+  state.result?.dispose?.(); state.file = file; state.result = null;
   resetCompare();
   show(el.start, false); show(el.work, true); show(el.done, false); show(el.box, true);
   el.app.classList.add('working');
@@ -192,6 +192,7 @@ async function start(file, supported, forcedScale) {
     el.bar.classList.remove('indeterminate'); setProgress(el.bar, 0);
     const job = (state.job = upscaleVideo(file, {
       scale: plan.scale,
+      disk: new URLSearchParams(location.search).get('disk') !== '0',   // '?disk=0' keeps the result in memory (benchmarks)
       onProgress: ({ progress, time, elapsed }) => {
         if (stale()) return;
         setProgress(el.bar, progress);
@@ -203,6 +204,7 @@ async function start(file, supported, forcedScale) {
     const result = await job.promise;
     if (stale()) return;
     state.result = result;
+    globalThis.__lastResult = { bytes: result.blob.size, stored: result.stored, seconds: result.seconds, width: result.width, height: result.height, codec: result.codec, duration: result.duration };
 
     el.status.textContent = 'Loading the before/after comparison…';
     let note = '';
@@ -216,7 +218,9 @@ async function start(file, supported, forcedScale) {
   } catch (err) {
     if (stale() || err?.name === 'AbortError') return;
     console.error(err);
-    showError(err instanceof MediaError ? err.message : `Something went wrong: ${err?.message || err}`);
+    showError(err instanceof MediaError ? err.message
+      : /decoder|decode|bitstream|corrupt|invalid data|malformed/i.test(String(err?.message || err)) ? 'This video seems to be damaged: it stops being readable partway through. Try another copy of it, or re-export it from the app that made it.'
+      : `Something went wrong: ${err?.message || err}`);
   }
 }
 
@@ -225,6 +229,7 @@ $('#cancel').onclick = () => $('#again').onclick();
 $('#again').onclick = () => {
   state.job?.cancel()?.catch?.(() => {}); state.runId++;
   resetCompare();
+  state.result?.dispose?.(); state.result = null;
   if (state.origUrl) { URL.revokeObjectURL(state.origUrl); state.origUrl = null; el.vb.removeAttribute('src'); }
   show(el.work, false); show(el.start, true); show(el.error, false);
   el.app.classList.remove('working');

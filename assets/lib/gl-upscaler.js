@@ -39,6 +39,58 @@ void main() {
   o = vec4(clamp(acc.rgb / wsum, 0.0, 1.0), 1.0);
 }`;
 
+// Fast path: Lanczos-3 is separable, so resample rows then columns (6 + 6 taps and 12 weight evaluations per pixel instead of
+// 36 taps and 72). The intermediate image is kept in 16-bit float so the result matches the single-pass version.
+const LZ_FN = `
+float lz(float x) {
+  x = abs(x);
+  if (x < 1e-4) return 1.0;
+  if (x >= 3.0) return 0.0;
+  float px = 3.14159265 * x;
+  return 3.0 * sin(px) * sin(px / 3.0) / (px * px);
+}`;
+const LANCZOS_H = `#version 300 es
+precision highp float;
+uniform sampler2D hSrc;
+uniform vec2 hSize;
+uniform float hOutW;
+out vec4 o;
+${LZ_FN}
+void main() {
+  float sx = (gl_FragCoord.x) / hOutW * hSize.x - 0.5;     // output column centre -> source x
+  float bx = floor(sx), fx = sx - bx;
+  int row = int(gl_FragCoord.y);                               // intermediate row r holds source row r
+  int hiX = int(hSize.x) - 1;
+  vec4 acc = vec4(0.0); float ws = 0.0;
+  for (int i = -2; i <= 3; i++) {
+    float w = lz(float(i) - fx);
+    acc += w * texelFetch(hSrc, ivec2(clamp(int(bx) + i, 0, hiX), row), 0);
+    ws += w;
+  }
+  o = acc / ws;
+}`;
+const LANCZOS_V = `#version 300 es
+precision highp float;
+uniform sampler2D vMid;
+uniform float vSrcH;
+uniform float vOutH;
+out vec4 o;
+${LZ_FN}
+void main() {
+  float oy = vOutH - gl_FragCoord.y;                           // top-left origin, pixel centre
+  float sy = oy / vOutH * vSrcH - 0.5;
+  float by = floor(sy), fy = sy - by;
+  int x = int(gl_FragCoord.x);
+  int hiY = int(vSrcH) - 1;
+  vec4 acc = vec4(0.0); float ws = 0.0;
+  for (int j = -2; j <= 3; j++) {
+    float w = lz(float(j) - fy);
+    acc += w * texelFetch(vMid, ivec2(x, clamp(int(by) + j, 0, hiY)), 0);
+    ws += w;
+  }
+  o = vec4(clamp(acc.rgb / ws, 0.0, 1.0), 1.0);
+}`;
+
 // Pass 2: unsharp mask whose result is clamped to the local min/max, which removes ringing halos.
 const SHARPEN = `#version 300 es
 precision highp float;
@@ -82,7 +134,7 @@ export function webglAvailable() {
 
 export class GLUpscaler {
   /** @param {number} width output width @param {number} height output height @param {number} sharpness 0..1 */
-  constructor(width, height, sharpness = 0.5) {
+  constructor(width, height, sharpness = 0.5, { separable = true } = {}) {
     this.width = width;
     this.height = height;
     this.sharpness = sharpness;
@@ -92,6 +144,10 @@ export class GLUpscaler {
     this.gl = gl;
     this.pLanczos = program(gl, LANCZOS);
     this.pSharpen = program(gl, SHARPEN);
+    // The fast path needs to render to float textures; where that is missing, use the single-pass shader.
+    this.separable = !!(separable && gl.getExtension('EXT_color_buffer_float'));
+    if (this.separable) { this.pH = program(gl, LANCZOS_H); this.pV = program(gl, LANCZOS_V); }
+    this.loc = {};
 
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -120,6 +176,27 @@ export class GLUpscaler {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
+  _ensureHTex(srcH) {
+    const gl = this.gl;
+    if (this.hTex && this.hH === srcH) return;
+    if (!this.hTex) {
+      this.hTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, this.hTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      this.fboH = gl.createFramebuffer();
+    }
+    gl.bindTexture(gl.TEXTURE_2D, this.hTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, this.width, srcH, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fboH);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.hTex, 0);
+    this.hH = srcH;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.srcTex);
+  }
+
   /**
    * Upscale one frame. `source` is any texImage2D source (VideoFrame, canvas, ImageBitmap...).
    * Returns the internal canvas, which is overwritten by the next call.
@@ -130,19 +207,43 @@ export class GLUpscaler {
     gl.bindTexture(gl.TEXTURE_2D, this.srcTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
 
-    gl.viewport(0, 0, this.width, this.height);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
-    gl.useProgram(this.pLanczos);
-    gl.uniform1i(gl.getUniformLocation(this.pLanczos, 'uSrc'), 0);
-    gl.uniform2f(gl.getUniformLocation(this.pLanczos, 'uSrcSize'), srcWidth, srcHeight);
-    gl.uniform2f(gl.getUniformLocation(this.pLanczos, 'uOutSize'), this.width, this.height);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const u = (pr, name) => (this.loc[name] ??= gl.getUniformLocation(pr, name));
+    if (this.separable) {
+      this._ensureHTex(srcHeight);
+      // pass A: resample columns (output width x source height) into the float intermediate
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.fboH);
+      gl.viewport(0, 0, this.width, srcHeight);
+      gl.useProgram(this.pH);
+      gl.uniform1i(u(this.pH, 'hSrc'), 0);
+      gl.uniform2f(u(this.pH, 'hSize'), srcWidth, srcHeight);
+      gl.uniform1f(u(this.pH, 'hOutW'), this.width);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      // pass B: resample rows into the 8-bit image that the sharpen pass reads
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
+      gl.viewport(0, 0, this.width, this.height);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, this.hTex);
+      gl.useProgram(this.pV);
+      gl.uniform1i(u(this.pV, 'vMid'), 1);
+      gl.uniform1f(u(this.pV, 'vSrcH'), srcHeight);
+      gl.uniform1f(u(this.pV, 'vOutH'), this.height);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.activeTexture(gl.TEXTURE0);
+    } else {
+      gl.viewport(0, 0, this.width, this.height);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
+      gl.useProgram(this.pLanczos);
+      gl.uniform1i(u(this.pLanczos, 'uSrc'), 0);
+      gl.uniform2f(u(this.pLanczos, 'uSrcSize'), srcWidth, srcHeight);
+      gl.uniform2f(u(this.pLanczos, 'uOutSize'), this.width, this.height);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.bindTexture(gl.TEXTURE_2D, this.midTex);
     gl.useProgram(this.pSharpen);
-    gl.uniform1i(gl.getUniformLocation(this.pSharpen, 'uTex'), 0);
-    gl.uniform1f(gl.getUniformLocation(this.pSharpen, 'uAmount'), this.sharpness);
+    gl.uniform1i(u(this.pSharpen, 'uTex'), 0);
+    gl.uniform1f(u(this.pSharpen, 'uAmount'), this.sharpness);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return this.canvas;
   }

@@ -42,54 +42,54 @@
       "Video Upscaler✓ should work",
       "Background Remover✓ should work"
     ],
-    "at": "2026-12-05T13:36:51.004Z"
+    "at": "2026-12-05T15:11:53.574Z"
   },
   "no-module-workers-/captions/": {
     "phase": "error",
     "message": "This browser can't run the AI worker (Module workers are not supported). Try the latest Chrome, Edge, Firefox or Safari.",
     "uncaught": [],
-    "at": "2026-12-05T13:36:51.587Z"
+    "at": "2026-12-05T15:11:54.181Z"
   },
   "no-module-workers-/remover/": {
     "phase": "error",
     "message": "This browser can't run the AI worker (Module workers are not supported). Try the latest Chrome, Edge, Firefox or Safari.",
     "uncaught": [],
-    "at": "2026-12-05T13:36:51.775Z"
+    "at": "2026-12-05T15:11:54.363Z"
   },
   "no-offscreencanvas": {
     "phase": "error",
-    "at": "2026-12-05T13:36:51.947Z"
+    "at": "2026-12-05T15:11:54.556Z"
   },
   "no-cache-storage": {
     "phase": "done",
     "error": null,
-    "at": "2026-12-05T13:36:52.316Z"
+    "at": "2026-12-05T15:11:54.937Z"
   },
   "device-iPhone 13": {
     "overflow": [],
-    "at": "2026-12-05T13:36:53.305Z"
+    "at": "2026-12-05T15:11:56.131Z"
   },
   "device-Pixel 7": {
     "overflow": [],
-    "at": "2026-12-05T13:36:54.321Z"
+    "at": "2026-12-05T15:11:57.141Z"
   },
   "device-iPad (gen 7)": {
     "overflow": [],
-    "at": "2026-12-05T13:36:55.229Z"
+    "at": "2026-12-05T15:11:58.116Z"
   },
   "cpu-throttle-upscaler": {
     "1": {
-      "seconds": 5.501,
+      "seconds": 2.499,
       "phase": "done"
     },
     "4": {
-      "seconds": 7.762,
+      "seconds": 3.416,
       "phase": "done"
     },
     "6": {
-      "seconds": 9.777,
+      "seconds": 4.759,
       "phase": "done"
     },
-    "at": "2026-12-05T13:37:18.719Z"
+    "at": "2026-12-05T15:12:09.181Z"
   }
 }
