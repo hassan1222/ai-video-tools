@@ -55,7 +55,7 @@ export function upscaleVideo(file, { scale, onProgress, sharpness, disk = true }
     const store = disk ? await openOutputTarget() : null;
     const output = new Output({ format: container === 'mp4' ? new Mp4OutputFormat() : new WebMOutputFormat(), target: store?.target ?? new BufferTarget() });
 
-    const gl = new GLUpscaler(plan.width, plan.height, sharpness ?? sharpnessFor(plan.scale));
+    const gl = new GLUpscaler(plan.width, plan.height, sharpness ?? sharpnessFor(plan.scale), { scale: plan.scale });
     const perf = (globalThis.__perf ??= { frames: 0, glCreated: 0, glDisposed: 0 });
     perf.glCreated++;
     try {

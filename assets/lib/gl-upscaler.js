@@ -111,6 +111,41 @@ void main() {
   o = vec4(clamp(c + (c - blur) * uAmount * 4.0, lo, up), 1.0);
 }`;
 
+// Pass 2 (v2): sharpening that knows how much the picture was enlarged. A 1-pixel unsharp mask (v1) does nothing on a 4x enlargement
+// because every edge is already ~4 px wide. Here the blur radius grows with the scale, so edges are really steepened, and the result is
+// held between the local minimum and maximum (plus a small allowance) so no bright or dark halos appear. Flat areas and noise are left alone
+// by a soft threshold on the detail strength.
+const SHARPEN2 = `#version 300 es
+precision highp float;
+uniform sampler2D uTex;
+uniform float uAmount;
+uniform int uRad;
+uniform float uSlack;
+out vec4 o;
+void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy);
+  ivec2 hi = textureSize(uTex, 0) - 1;
+  int r = uRad;
+  vec3 c  = texelFetch(uTex, p, 0).rgb;
+  vec3 n  = texelFetch(uTex, clamp(p + ivec2(0, r), ivec2(0), hi), 0).rgb;
+  vec3 s  = texelFetch(uTex, clamp(p + ivec2(0, -r), ivec2(0), hi), 0).rgb;
+  vec3 e  = texelFetch(uTex, clamp(p + ivec2(r, 0), ivec2(0), hi), 0).rgb;
+  vec3 w  = texelFetch(uTex, clamp(p + ivec2(-r, 0), ivec2(0), hi), 0).rgb;
+  vec3 ne = texelFetch(uTex, clamp(p + ivec2(r, r), ivec2(0), hi), 0).rgb;
+  vec3 nw = texelFetch(uTex, clamp(p + ivec2(-r, r), ivec2(0), hi), 0).rgb;
+  vec3 se = texelFetch(uTex, clamp(p + ivec2(r, -r), ivec2(0), hi), 0).rgb;
+  vec3 sw = texelFetch(uTex, clamp(p + ivec2(-r, -r), ivec2(0), hi), 0).rgb;
+  vec3 lo = min(min(min(min(n, s), min(e, w)), min(min(ne, nw), min(se, sw))), c);
+  vec3 up = max(max(max(max(n, s), max(e, w)), max(max(ne, nw), max(se, sw))), c);
+  vec3 blur = (c * 4.0 + (n + s + e + w) * 2.0 + (ne + nw + se + sw)) / 16.0;
+  vec3 d = c - blur;
+  float strength = dot(abs(d), vec3(0.333));
+  float gate = smoothstep(0.004, 0.03, strength);               // leave flat areas and fine noise alone
+  vec3 sharp = c + d * uAmount * gate;
+  vec3 slack = (up - lo) * uSlack;
+  o = vec4(clamp(sharp, lo - slack, up + slack), 1.0);
+}`;
+
 function compile(gl, type, src) {
   const sh = gl.createShader(type);
   gl.shaderSource(sh, src);
@@ -134,7 +169,8 @@ export function webglAvailable() {
 
 export class GLUpscaler {
   /** @param {number} width output width @param {number} height output height @param {number} sharpness 0..1 */
-  constructor(width, height, sharpness = 0.5, { separable = true } = {}) {
+  constructor(width, height, sharpness = 0.5, { separable = true, enhance = 2, scale = 2 } = {}) {
+    this.enhance = enhance; this.scale = scale;
     this.width = width;
     this.height = height;
     this.sharpness = sharpness;
@@ -143,7 +179,7 @@ export class GLUpscaler {
     if (!gl) throw new Error('WebGL2 is not available in this browser.');
     this.gl = gl;
     this.pLanczos = program(gl, LANCZOS);
-    this.pSharpen = program(gl, SHARPEN);
+    this.pSharpen = program(gl, enhance === 2 ? SHARPEN2 : SHARPEN);
     // The fast path needs to render to float textures; where that is missing, use the single-pass shader.
     this.separable = !!(separable && gl.getExtension('EXT_color_buffer_float'));
     if (this.separable) { this.pH = program(gl, LANCZOS_H); this.pV = program(gl, LANCZOS_V); }
@@ -244,6 +280,10 @@ export class GLUpscaler {
     gl.useProgram(this.pSharpen);
     gl.uniform1i(u(this.pSharpen, 'uTex'), 0);
     gl.uniform1f(u(this.pSharpen, 'uAmount'), this.sharpness);
+    if (this.enhance === 2) {
+      gl.uniform1i(u(this.pSharpen, 'uRad'), Math.max(1, Math.round(this.scale * 0.5)));
+      gl.uniform1f(u(this.pSharpen, 'uSlack'), 0.12);
+    }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return this.canvas;
   }

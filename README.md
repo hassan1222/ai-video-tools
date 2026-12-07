@@ -5,9 +5,9 @@ Three free tools that run **entirely in the browser** (no server, no upload):
 | Tool | Path | What it does |
 |---|---|---|
 | Auto Captions | `/captions/` | Drop a video/audio file → Whisper transcribes it → live editable captions → download SRT / VTT / TXT |
-| Video Upscaler | `/upscaler/` | Drop a video → best scale picked automatically → GPU upscale to Full HD/4K, audio kept → before/after video slider → download |
-| Burn-in Subtitles | `/subtitles/` | Drop a video (or your own .srt/.vtt) → captions written automatically → pick size/position/look and an animation (word highlight, pop-in words, fade) with live preview → burned into the picture, audio kept → download MP4 |
-| Background Remover | `/remover/` | Drop a photo → click the objects to keep (one or many) → everything else becomes transparent → download PNG |
+| Video Upscaler | `/upscaler/` | Drop a video → best scale picked automatically → GPU upscale to real 4K (3840×2160 where the source allows), sharpened for visible detail, audio kept → before/after video slider → download |
+| Burn-in Subtitles | `/subtitles/` | Drop a video (or your own .srt/.vtt) → captions written automatically → pick size/position/look and an animation (word-by-word highlight, whole-line highlight, pop-in words, fade) with live preview → burned into the picture, audio kept → download MP4 |
+| Background Remover | `/remover/` | Drop a photo → the background is removed automatically → click to bring objects back (or remove them), or use the Paint back / Erase brush for text and fine detail → download PNG |
 
 It is a static site: host the folder on GitHub Pages, Cloudflare Pages or anything else. Change the site name in
 `assets/lib/ui.js` (`SITE_NAME`).
@@ -74,3 +74,9 @@ Fixtures are generated with ffmpeg (plus one public-domain 11 s speech clip down
   and with point assertions, not against a hand-made ground-truth mask.
 - Speed numbers were measured on a CPU-only sandbox (software WebGL, software H.264). Real GPUs should be much faster
   but that has not been measured.
+
+## Notes on the latest changes
+- **Missed subtitles**: each 30 s window of speech that fails or comes back short is retried (a crashed worker is replaced), and stretches of audible speech with no subtitle are re-transcribed in small windows (`assets/lib/transcriber.js`, tests in `tests/unit/transcriber-recovery.test.js`). Verified on the reported 60 s video here: 19 cues, longest empty stretch 1.5 s. The original gap could not be reproduced without that user's GPU, so the fix is covered by simulated failures, not by their hardware.
+- **Whole-line highlight**: Animation → *Whole line* highlights the full caption at once (with a short pop-in), as an alternative to the word-by-word highlight.
+- **Upscaler**: the automatic plan now aims at 4K (the test-suite uses an `hd` plan to keep clips small), the sharpening is stronger and scales with the zoom factor. Before/after in *Fit* view looks alike by nature; the *Detail* view (default) magnifies the same crop.
+- **Remover**: an automatic first pass picks the main subject(s) (`assets/lib/auto-subject.js`); then you can add things back by clicking or painting. A colour-based edge refinement for text was tried and removed because it made small objects worse in the ground-truth benchmark. Text is therefore completed with the brush.

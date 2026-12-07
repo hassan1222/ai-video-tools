@@ -1,6 +1,7 @@
 import { renderChrome, $, acceptFiles, download, baseName, show, setProgress } from '../assets/lib/ui.js';
 import { Segmenter } from '../assets/lib/segmenter.js';
 import { Selection } from '../assets/lib/selection.js';
+import { AUTO_POINTS, chooseSubjects } from '../assets/lib/auto-subject.js';
 import { workingSize, applyAlpha, resizeAlpha, resizeRGBA, decontaminate } from '../assets/lib/mask.js';
 import { formatBytes } from '../assets/lib/upscale-plan.js';
 import { preflight, applyPreflight } from '../assets/lib/preflight.js';
@@ -10,13 +11,14 @@ renderChrome('remover');
 const el = {
   app: $('#app'), start: $('#start'), work: $('#work'), error: $('#error'), stage: $('#stage'), view: $('#view'), hint: $('#hint'),
   bar: $('#bar'), status: $('#status'), tools: $('#tools'), smaller: $('#smaller'), larger: $('#larger'), undo: $('#undo'), clear: $('#clear'),
+  preview: $('#preview'), mpick: $('#mode-pick'), madd: $('#mode-add'), merase: $('#mode-erase'), brush: $('#brush'), brushWrap: $('#brush-wrap'),
   preview: $('#preview'), summary: $('#summary'), save: $('#save'),
 };
 const ctx = el.view.getContext('2d');
 
 const MODEL_SIZE = 1024;          // SAM studies the picture at this size
 const DIM = 0.25;                 // how much of the un-kept area stays visible while picking
-const state = { file: null, bitmap: null, work: null, sel: null, runId: 0, busy: false, showCut: false };
+const state = { file: null, bitmap: null, work: null, sel: null, runId: 0, busy: false, showCut: false, mode: 'pick', auto: false };
 let segmenter = null;
 const phase = (p) => { el.app.dataset.phase = p; };
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -77,16 +79,19 @@ function render() {
 }
 
 function refreshUI() {
-  const n = state.sel?.size ?? 0;
-  show(el.tools, n > 0);
-  show(el.hint, n === 0 && el.app.dataset.phase === 'ready');
-  el.save.disabled = n === 0;
+  const n = state.sel?.size ?? 0, has = !!state.sel?.hasContent;
+  show(el.tools, has || el.app.dataset.phase === 'ready');
+  show(el.hint, !has && el.app.dataset.phase === 'ready');
+  el.save.disabled = !has;
   el.smaller.disabled = !state.sel?.canStep(-1);
   el.larger.disabled = !state.sel?.canStep(+1);
-  el.summary.textContent = n ? `✓ ${n} object${n > 1 ? 's' : ''} kept` : '';
+  el.summary.textContent = has ? (n ? `✓ ${n} object${n > 1 ? 's' : ''} kept` : '✓ Painted selection') : '';
+  el.smaller.disabled = el.smaller.disabled || !n; el.larger.disabled = el.larger.disabled || !n;
   if (el.app.dataset.phase === 'ready') {
     const notice = state.notice; state.notice = null;                       // show a failure message once, instead of overwriting it at once
-    setStatus(notice ? esc(notice) : n ? 'Click another object to add it, or click a kept object to remove it.' : 'Click an object to keep it. Everything else will be removed.');
+    const how = state.mode === 'pick' ? 'Click something to bring it back, or click a kept object to remove it. Use <b>Paint back</b> or <b>Erase</b> for fine touch-ups.'
+      : state.mode === 'add' ? 'Paint over anything you want back (text, thin parts, hair).' : 'Paint over anything you want removed.';
+    setStatus(notice ? esc(notice) : has ? (state.autoDone ? 'Background removed. ' : '') + how : 'Click an object to keep it. Everything else will be removed.');
   }
 }
 
@@ -122,7 +127,38 @@ async function pickAt(x, y) {
     if (runId === state.runId) { state.busy = false; el.stage.classList.remove('busy'); phase('ready'); refreshUI(); }
   }
 }
-el.view.addEventListener('pointerup', (e) => { if (e.button === 0 || e.pointerType !== 'mouse') pick(e); });
+el.view.addEventListener('pointerup', (e) => { if (state.mode === 'pick' && (e.button === 0 || e.pointerType !== 'mouse')) pick(e); });
+
+/* ---------- brush: paint back / erase ---------- */
+const brushRadius = () => (Math.max(state.work.width, state.work.height) * Number(el.brush.value)) / 400;
+let stroking = null;
+function dab(e) {
+  const [x, y] = canvasPoint(e), r = brushRadius(), prev = stroking.last;
+  const steps = prev ? Math.max(1, Math.ceil(Math.hypot(x - prev[0], y - prev[1]) / (r * 0.3))) : 1;
+  for (let i = 1; i <= steps; i++) state.sel.paint(state.mode, prev ? prev[0] + ((x - prev[0]) * i) / steps : x, prev ? prev[1] + ((y - prev[1]) * i) / steps : y, r);
+  stroking.last = [x, y];
+  render();
+}
+el.view.addEventListener('pointerdown', (e) => {
+  if (state.mode === 'pick' || state.busy || el.app.dataset.phase !== 'ready' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  e.preventDefault(); el.view.setPointerCapture?.(e.pointerId);
+  stroking = { last: null }; dab(e);
+});
+el.view.addEventListener('pointermove', (e) => { if (stroking) dab(e); });
+const endStroke = () => { if (!stroking) return; stroking = null; state.sel.endStroke(); render(); refreshUI(); };
+el.view.addEventListener('pointerup', endStroke); el.view.addEventListener('pointercancel', endStroke);
+
+function setMode(m) {
+  state.mode = m;
+  for (const [k, b] of [['pick', el.mpick], ['add', el.madd], ['erase', el.merase]]) b.setAttribute('aria-pressed', String(k === m));
+  show(el.brushWrap, m !== 'pick');
+  el.view.style.cursor = m === 'pick' ? '' : 'crosshair';
+  el.view.style.touchAction = m === 'pick' ? '' : 'none';
+  if (m !== 'pick' && !state.showCut) { state.showCut = true; el.preview.setAttribute('aria-pressed', 'true'); }
+  render(); refreshUI();
+}
+el.mpick.onclick = () => setMode('pick'); el.madd.onclick = () => setMode('add'); el.merase.onclick = () => setMode('erase');
+globalThis.__brush = (mode, x, y, r) => { state.sel.paint(mode, x, y, r); state.sel.endStroke(); render(); refreshUI(); };   // test hook
 
 // Keyboard: focus the picture, move the crosshair with the arrow keys (Shift = bigger steps), Enter or Space picks.
 const kb = { on: false, x: 0, y: 0 };
@@ -151,6 +187,29 @@ el.larger.onclick = change((s) => s.step(+1));
 el.preview.onclick = () => { state.showCut = !state.showCut; el.preview.setAttribute('aria-pressed', String(state.showCut)); render(); };
 window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && state.sel) { e.preventDefault(); el.undo.onclick(); } });
 
+/* ---------- automatic first pass: remove the background ---------- */
+async function autoRemove(stale) {
+  state.autoDone = false;
+  setStatus('Removing the background…', null);
+  const t0 = performance.now(), { work } = state, picks = [];
+  try {
+    for (const [fx, fy] of AUTO_POINTS) {
+      const res = await segmenter.segment([[fx * work.model.width, fy * work.model.height, 1]]);
+      if (stale()) return;
+      const G = 256 * 256;
+      picks.push({ x: fx * work.width, y: fy * work.height, candidates: [0, 1, 2].map((k) => res.masks.slice(k * G, (k + 1) * G)), scores: Array.from(res.scores), validW: res.reshaped.width / 4, validH: res.reshaped.height / 4 });
+    }
+    const chosen = chooseSubjects(picks);
+    for (const i of chosen) state.sel.add(picks[i]);
+  } catch (err) { console.error(err); }
+  T('auto remove background', t0);
+  state.autoDone = state.sel.size > 0;
+  state.showCut = state.autoDone;
+  el.preview.setAttribute('aria-pressed', String(state.showCut));
+  if (!state.autoDone) state.notice = "Couldn't spot a clear main subject. Click the object you want to keep.";
+  render();
+}
+
 /* ---------- loading a photo ---------- */
 async function start(file, supported) {
   const runId = ++state.runId;
@@ -169,7 +228,7 @@ async function start(file, supported) {
     bitmap.close?.();
     return showError(`This photo is very large (${bw}×${bh}, about ${mp} megapixels). The most this tool can open is about 100 megapixels. Please use a smaller version of the photo.`);
   }
-  state.file = file; state.bitmap = bitmap; state.busy = true; state.showCut = false;
+  state.file = file; state.bitmap = bitmap; state.busy = true; state.showCut = false; state.mode = 'pick'; state.autoDone = false;
   el.preview.setAttribute('aria-pressed', 'false');
   if (typeof OffscreenCanvas === 'undefined') { bitmap.close?.(); return showError("This browser is too old to edit photos here (it lacks OffscreenCanvas). Try the latest Chrome, Edge, Firefox or Safari."); }
   const ws = workingSize(bitmap.width, bitmap.height);
@@ -181,6 +240,8 @@ async function start(file, supported) {
   const model = { width: Math.max(1, Math.round(bitmap.width * k)), height: Math.max(1, Math.round(bitmap.height * k)) };
   state.work = { width: ws.width, height: ws.height, rgba: wd.data, model };
   state.sel = new Selection(ws.width, ws.height, wd.data);
+  for (const [k, b] of [['pick', el.mpick], ['add', el.madd], ['erase', el.merase]]) b.setAttribute('aria-pressed', String(k === 'pick'));
+  show(el.brushWrap, false); el.view.style.cursor = ''; el.view.style.touchAction = '';
   T('resize to working size', tPrep);
 
   el.view.width = ws.width; el.view.height = ws.height;
@@ -218,6 +279,8 @@ async function start(file, supported) {
     if (emb?.ms) (globalThis.__timing ??= []).push({ name: '  of which worker: preprocess (resize+normalise)', ms: Math.round(emb.ms.preprocess) }, { name: '  of which worker: encoder inference', ms: Math.round(emb.ms.encoder) });
     if (stale()) return;
     state.prepSeconds = (performance.now() - t0) / 1000;
+    await autoRemove(stale);
+    if (stale()) return;
     state.busy = false;
     phase('ready');
     refreshUI();
@@ -261,7 +324,7 @@ async function exportPng() {
   return blob;
 }
 el.save.onclick = async () => {
-  if (state.busy || !state.sel?.size) return;
+  if (state.busy || !state.sel?.hasContent) return;
   el.save.disabled = true; setStatus('Saving…', null);
   try { download(await exportPng(), `${baseName(state.file.name)}-cutout.png`); }
   finally { el.save.disabled = false; refreshUI(); }

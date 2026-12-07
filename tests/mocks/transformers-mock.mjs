@@ -15,7 +15,7 @@ export async function pipeline(task, model, opts = {}) {
   await sleep(B.loadMs ?? 10);
   const fn = async (audio, o = {}) => {
     calls++;
-    if (B.failOnCall && calls === B.failOnCall) throw new Error(B.failMessage ?? 'inference failed');
+    if ((B.failOnCall && calls === B.failOnCall) || (B.failFromCall && calls >= B.failFromCall)) throw new Error(B.failMessage ?? 'inference failed');
     await sleep(B.inferMs ?? 20);
     const dur = audio.length / 16000;
     if (B.loopText) return { chunks: [{ text: B.loopText, timestamp: [0, dur] }] };

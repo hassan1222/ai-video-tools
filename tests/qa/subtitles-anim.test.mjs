@@ -15,7 +15,7 @@ before(async () => { ctx = await start(); ({ page } = await openPage(ctx, '/subt
 after(() => ctx?.close());
 const log = (n, d) => record('subtitles-anim', n, d);
 const fresh = async () => { await page.goto(page.url()); await page.waitForSelector('#app[data-phase="idle"]'); };
-const ANIMS = ['none', 'highlight', 'pop', 'fade'];
+const ANIMS = ['none', 'highlight', 'line', 'pop', 'fade'];
 const W = 640, H = 360;
 const TEXT = 'One two three four five six';
 
@@ -35,6 +35,9 @@ test('look of each animation, frame by frame (cue 1.0 to 5.0 s)', async () => {
   assert.ok(hl.every((x) => x.yellow > 15 && x.white > 60), 'highlight: one yellow word and the other words stay white, all the time');
   for (let i = 1; i < hl.length; i++) assert.ok(hl[i].yellowCx > hl[i - 1].yellowCx - 2, `highlight moves right: ${hl.map((x) => Math.round(x.yellowCx))}`);
   assert.ok(hl.at(-1).yellowCx - hl[0].yellowCx > W * 0.25, 'highlight travels across the line');
+  const ln = rows.line;
+  assert.ok(ln.slice(1).every((x) => x.yellow > 100 && x.white < x.yellow * 0.15), `whole line: every word is highlighted at once (${ln.map((x) => `${x.yellow}/${x.white}`)})`);
+  assert.ok(Math.abs(ln[1].yellowCx - ln.at(-1).yellowCx) < W * 0.03, 'whole line: the highlight does not travel');
   const pop = rows.pop.map((x) => x.any);
   assert.ok(pop[0] < pop.at(-1) * 0.4, `pop: first word only at the start (${pop})`);
   for (let i = 1; i < pop.length; i++) assert.ok(pop[i] >= pop[i - 1] * 0.95, `pop: words accumulate (${pop})`);
@@ -114,6 +117,33 @@ test('live preview: the highlight moves while the video plays and when you jump 
   // changing the animation updates the preview straight away
   await page.click('.chips[data-key="anim"] .chip[data-v="none"]'); await seek(3); assert.equal((await yellow()).n, 0, 'no highlight with animation "None"');
   await page.click('.chips[data-key="anim"] .chip[data-v="highlight"]');
+});
+
+/* ---------- the video the user reported ("some of the subtitles got missed") ---------- */
+const REPORTED = process.env.REPORTED_VIDEO ?? '/mnt/user-data/uploads/56067588-fd59-4d35-a708-515a7cd6b232/UnthinkableX_Day5_Taiwan_Cut_Off-subtitled.mp4';
+test('reported video (60 s portrait talk): no stretch of speech is left without a subtitle, whole-line highlight', { skip: !existsSync(REPORTED) && 'video not available here' }, async (t) => {
+  await fresh();
+  const t0 = Date.now();
+  await page.setInputFiles('#file', REPORTED);
+  await page.waitForSelector('#app[data-phase="ready"], #app[data-phase="error"]', { timeout: 900_000 });
+  assert.equal(await page.getAttribute('#app', 'data-phase'), 'ready', await page.textContent('#status'));
+  const cues = await page.evaluate(() => __cues()), dur = info(REPORTED).dur;
+  const maxGap = Math.max(...cues.map((c, i) => c.start - (i ? cues[i - 1].end : 0)), dur - cues.at(-1).end);
+  t.diagnostic(`${cues.length} cues in ${round((Date.now() - t0) / 1000)} s; first ${round(cues[0].start)} s, last end ${round(cues.at(-1).end)} of ${round(dur)} s; longest empty stretch ${round(maxGap)} s`);
+  log('reported-video', { cues: cues.length, first: cues[0].start, lastEnd: cues.at(-1).end, dur, maxGap });
+  assert.ok(cues.length >= 10, `${cues.length} cues`);
+  assert.ok(cues[0].start < 6 && cues.at(-1).end > dur - 8, `covers the start and the end (${cues[0].start} .. ${cues.at(-1).end})`);
+  assert.ok(maxGap < 8, `longest stretch without a subtitle ${maxGap} s`);
+  await page.click('.chips[data-key="anim"] .chip[data-v="line"]');
+  await page.click('#create');
+  await page.waitForFunction(() => document.querySelector('#app').dataset.phase !== 'rendering', null, { timeout: 900_000 });
+  assert.equal(await page.getAttribute('#app', 'data-phase'), 'done');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#save')]); const out = join(OUT, 'reported-line.mp4'); await dl.saveAs(out);
+  const ov = info(out);
+  assert.equal(`${ov.w}x${ov.h}`, '1080x1920');
+  const miss = [];
+  for (const c of cues) { const tt = c.start + Math.min(0.6, (c.end - c.start) / 2); if (diffAt(out, REPORTED, tt, 1080, 1920) < 20) miss.push(`${round(tt)}s "${c.text.slice(0, 20)}"`); }
+  assert.deepEqual(miss, [], 'cues with no caption drawn in the exported video');
 });
 
 /* ---------- automatic subtitles on a long video, dynamic, whole length ---------- */

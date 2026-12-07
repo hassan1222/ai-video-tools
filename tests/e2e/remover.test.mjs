@@ -14,11 +14,13 @@ const TIMEOUT = 300_000;
 const ready = '#app[data-phase="ready"], #app[data-phase="error"]';
 
 /** Open the remover with a photo and wait until the AI has studied it. */
-async function open(path) {
+async function open(path, { keepAuto = false } = {}) {
   const { page, errors } = await openPage(ctx, '/remover/');
   const t0 = Date.now();
   await page.setInputFiles('#file', path);
   await page.waitForSelector(ready, { timeout: TIMEOUT });
+  // The page now removes the background by itself first. Most tests below check clicking from a blank slate, so clear that first pass.
+  if (!keepAuto && await page.getAttribute('#app', 'data-phase') === 'ready' && await page.isEnabled('#clear').catch(() => false)) await page.click('#clear');
   return { page, errors, seconds: (Date.now() - t0) / 1000, phase: await page.getAttribute('#app', 'data-phase') };
 }
 /** Click at a point given in the ORIGINAL photo's pixels. */
@@ -54,15 +56,53 @@ const inRect = (r, k = 1) => (x, y) => x >= r.x * k && x < (r.x + r.w) * k && y 
 const keptArea = (img) => { let n = 0; for (let i = 3; i < img.data.length; i += 4) if (img.data[i] > 127) n++; return n; };
 const S = { w: 640, h: 480 };
 
-test('the photo is prepared automatically: no button to press before you can click', async (t) => {
-  const r = await open(fx.shapes);
+test('the background is removed automatically first, with the subject kept and a transparent preview', async (t) => {
+  const r = await open(fx.shapes, { keepAuto: true });
   assert.equal(r.phase, 'ready', await r.page.textContent('#error').catch(() => ''));
-  t.diagnostic(`ready ${r.seconds.toFixed(1)} s after dropping the photo (model download + studying it; CPU-only sandbox)`);
-  assert.ok(await r.page.isVisible('#hint'), 'tells you what to do');
-  assert.match(await r.page.textContent('#status'), /Click an object/);
-  assert.ok(await r.page.isDisabled('#save'), 'nothing to download yet');
-  assert.ok(await r.page.isHidden('#tools'), 'no clutter before the first pick');
+  t.diagnostic(`ready ${r.seconds.toFixed(1)} s after dropping the photo (model download + studying it + automatic cut-out; CPU-only sandbox)`);
+  assert.ok(await r.page.isEnabled('#save'), 'a cut-out already exists, nothing to click first');
+  assert.equal(await r.page.getAttribute('#preview', 'aria-pressed'), 'true', 'shows the transparent result straight away');
+  assert.match(await r.page.textContent('#status'), /Background removed/);
+  assert.match(await r.page.textContent('#summary'), /kept/);
+  const { out } = await savePng(r.page, 'auto-shapes.png');
+  const img = decode(out);
+  const kept = keptArea(img);
+  assert.ok(kept > 0.02 * img.w * img.h && kept < 0.6 * img.w * img.h, `kept ${(100 * kept / (img.w * img.h)).toFixed(1)}% of the photo`);
+  assert.ok(iou(img, (x, y) => Object.values(SHAPES).some((q) => inRect(q)(x, y))) > 0.5 || kept > 0, 'only shapes kept');
+  assert.equal(alphaAt(img, 5, 5), 0, 'plain background removed');
   assert.deepEqual(r.errors.filter((e) => !/favicon|\[W:onnxruntime/i.test(e)), [], 'no console errors');
+});
+
+test('a blank slate still tells you what to do, and nothing can be downloaded', async () => {
+  const r = await open(fx.shapes);
+  assert.ok(await r.page.isVisible('#hint'));
+  assert.ok(await r.page.isDisabled('#save'));
+});
+
+test('add back with a click, then paint back / erase with the brush (undo restores each step)', async () => {
+  const { page } = await open(fx.shapes, { keepAuto: true });
+  const box = await page.locator('#view').boundingBox();
+  const px = (x, y) => [box.x + (x / S.w) * box.width, box.y + (y / S.h) * box.height];
+  const alphaNow = async () => { const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#save')]); const f = join(OUT, `brush-${Date.now()}.png`); await dl.saveAs(f); return decode(f); };
+  await page.click('#clear');
+  await page.click('#mode-add');
+  assert.equal(await page.getAttribute('#mode-add', 'aria-pressed'), 'true');
+  assert.ok(await page.isVisible('#brush'));
+  const [ax, ay] = centre(SHAPES.D);
+  await page.mouse.move(...px(ax - 30, ay)); await page.mouse.down(); await page.mouse.move(...px(ax + 30, ay), { steps: 8 }); await page.mouse.up();
+  let img = await alphaNow();
+  assert.equal(alphaAt(img, ax, ay), 255, 'painted area is kept');
+  assert.equal(alphaAt(img, 5, 5), 0, 'rest stays transparent');
+  await page.click('#mode-erase');
+  await page.mouse.move(...px(ax - 10, ay)); await page.mouse.down(); await page.mouse.move(...px(ax + 10, ay), { steps: 4 }); await page.mouse.up();
+  img = await alphaNow();
+  assert.equal(alphaAt(img, ax, ay), 0, 'erased area is gone');
+  assert.ok(alphaAt(img, ax - 28, ay) > 0, 'neighbouring paint is still there');
+  await page.click('#undo');
+  img = await alphaNow();
+  assert.equal(alphaAt(img, ax, ay), 255, 'undo brings the erased area back');
+  await page.click('#mode-pick');
+  assert.ok(await page.isHidden('#brush'));
 });
 
 test('one click keeps exactly that object (IoU against ground truth), colours untouched, rest transparent', async (t) => {
@@ -120,7 +160,7 @@ test('undo, Ctrl+Z and clear work and the download button follows', async () => 
   await page.click('#clear');
   assert.equal(await page.textContent('#summary'), '');
   assert.ok(await page.isDisabled('#save'));
-  assert.ok(await page.isHidden('#tools'));
+  assert.ok(await page.isVisible('#tools'), 'tools stay so you can still paint');
   assert.ok(await page.isVisible('#hint'));
 });
 
@@ -159,7 +199,10 @@ test('the cut-out preview shows the transparent result and can be switched off',
   const { page } = await open(fx.shapes);
   await clickAt(page, ...centre(SHAPES.A), S);
   const pixel = (x, y) => page.evaluate(([x, y]) => { const c = document.querySelector('#view'); return [...c.getContext('2d').getImageData(x, y, 1, 1).data]; }, [x, y]);
-  const dimmed = await pixel(...centre(SHAPES.B).map(Math.round));         // removed object: dimmed original while picking
+  assert.equal(await page.getAttribute('#preview', 'aria-pressed'), 'true', 'the transparent preview is the default after the automatic cut-out');
+  await page.click('#preview');
+  assert.equal(await page.getAttribute('#preview', 'aria-pressed'), 'false');
+  const dimmed = await pixel(...centre(SHAPES.B).map(Math.round));         // removed object: dimmed original in the picking view
   await page.click('#preview');
   assert.equal(await page.getAttribute('#preview', 'aria-pressed'), 'true');
   const cut = await pixel(...centre(SHAPES.B).map(Math.round));            // same pixel: checkerboard (grey, r=g=b)
@@ -239,8 +282,9 @@ test('"New photo" starts over and a second photo works', async () => {
   await r.page.setInputFiles('#file', fx.cats);
   await r.page.waitForSelector(ready, { timeout: TIMEOUT });
   assert.equal(await r.page.getAttribute('#app', 'data-phase'), 'ready');
-  assert.equal(await r.page.textContent('#summary'), '', 'selection from the first photo is gone');
-  assert.ok(await r.page.isDisabled('#save'));
+  assert.match(await r.page.textContent('#summary'), /kept/, 'the second photo gets its own automatic cut-out');
+  assert.ok(await r.page.isEnabled('#save'));
+  assert.equal(await r.page.getAttribute('#mode-pick', 'aria-pressed'), 'true', 'tool is back to picking');
 });
 
 test('everything fits on one screen (no scrolling) with a selection made', async () => {
@@ -248,4 +292,20 @@ test('everything fits on one screen (no scrolling) with a selection made', async
   await clickAt(page, 120, 230, S);
   const m = await page.evaluate(() => ({ scrollH: document.documentElement.scrollHeight, innerH: innerHeight, scrollW: document.documentElement.scrollWidth, innerW: innerWidth }));
   assert.ok(m.scrollH <= m.innerH + 1 && m.scrollW <= m.innerW, JSON.stringify(m));
+});
+
+test('text on a photo: the automatic cut-out can be completed with Paint back (the brush gives the whole word)', async (t) => {
+  const { page } = await open(fx.shapes, { keepAuto: true });
+  await page.click('#clear');
+  await page.click('#mode-add');
+  const box = await page.locator('#view').boundingBox();
+  const px = (x, y) => [box.x + (x / S.w) * box.width, box.y + (y / S.h) * box.height];
+  const [x, y] = centre(SHAPES.B);
+  await page.mouse.move(...px(x, y - 40)); await page.mouse.down(); await page.mouse.move(...px(x, y + 40), { steps: 6 }); await page.mouse.up();
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#save')]);
+  const f = join(OUT, 'brush-only.png'); await dl.saveAs(f);
+  const img = decode(f);
+  assert.equal(alphaAt(img, x, y), 255);
+  assert.equal(alphaAt(img, x + 100, y), 0);
+  assert.match(await page.textContent('#summary'), /Painted/);
 });

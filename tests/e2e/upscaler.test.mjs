@@ -205,9 +205,12 @@ test('choosing a different scale re-runs and produces that size', async () => {
   const r = await run(fx.lowres);
   assert.equal(r.phase, 'done');
   const chips = await r.page.$$eval('#scales .chip', (b) => b.map((x) => [x.textContent, x.getAttribute('aria-pressed')]));
-  assert.deepEqual(chips, [['2×', 'false'], ['3×', 'false'], ['4×', 'true']]);
+  const labels = chips.map(([t]) => t.replace(/\s*·.*$/, ''));
+  assert.deepEqual(labels.slice(0, 3), ['2×', '3×', '4×'], JSON.stringify(chips));
+  assert.equal(chips.filter(([, p]) => p === 'true').length, 1, 'exactly one factor is selected');
+  assert.deepEqual(chips.filter(([, p]) => p === 'true').map(([t]) => t.replace(/\s*·.*$/, '')), ['4×'], 'the plan for the test target (Full HD) is selected');
   await r.page.click('#scales .chip:has-text("2×")');
-  await r.page.waitForFunction(() => document.querySelector('#scales .chip[aria-pressed="true"]')?.textContent === '2×');
+  await r.page.waitForFunction(() => document.querySelector('#scales .chip[aria-pressed="true"]')?.textContent.startsWith('2×'));
   await r.page.waitForSelector('#app[data-phase="done"]', { timeout: TIMEOUT });
   const { out } = await save(r.page, 'lowres-2x');
   const v = videoStream(out);

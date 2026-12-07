@@ -56,6 +56,9 @@ export async function buildScenes() {
 
     await make('complex', 'red star on a busy high-frequency background', async (a) => { a.fillStyle = '#556'; a.fillRect(0, 0, W, H); for (let i = 0; i < 9000; i++) { a.fillStyle = `hsl(${rnd() * 360},60%,${30 + rnd() * 40}%)`; a.fillRect(rnd() * W, rnd() * H, 4 + rnd() * 6, 4 + rnd() * 6); } }, [{ name: 'star', click: [320, 250], draw: (x) => {
       x.fillStyle = '#c8203f'; x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 70 : 150, t = -Math.PI / 2 + (i * Math.PI) / 5; x.lineTo(320 + Math.cos(t) * r, 250 + Math.sin(t) * r); } x.closePath(); x.fill(); } }]);
+    await make('text', 'big bold word and a thin-stroke line of text, drawn over a photo (fine detail)', async (a) => cover(a, await img('city-streets.jpg')), [{ name: 'words', click: (() => { const m = new OffscreenCanvas(10, 10).getContext('2d'); m.font = '900 120px Arial, Helvetica, sans-serif'; return [Math.round(70 + m.measureText('SA').width + 14), 190]; })(), thr: 100, draw: (x) => {
+      x.fillStyle = '#f2f2f2'; x.font = '900 120px Arial, Helvetica, sans-serif'; x.textBaseline = 'middle'; x.fillText('SALE', 70, 190);
+      x.fillStyle = '#ffd400'; x.font = '700 44px Arial, Helvetica, sans-serif'; x.fillText('Up to 70% off today', 70, 300); } }]);
     return out;
   }, { W, H });
   await ctx.close();

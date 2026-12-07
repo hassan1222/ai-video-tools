@@ -72,6 +72,7 @@ test('keyboard: every interactive control in a working page can be reached with 
 });
 test('keyboard: the background remover can be operated WITHOUT a mouse (select an object, then undo)', async () => {
   const { page } = await openPage(ctx, '/remover/'); await page.setInputFiles('#file', scenes.find((s) => s.name === 'two').file); await page.waitForSelector('#app[data-phase="ready"]', { timeout: 30_000 });
+  await page.focus('#clear'); await page.keyboard.press('Enter');          // the automatic cut-out is cleared with the keyboard too
   await page.focus('#view');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'view', 'the picture area must be focusable');
   for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowRight');

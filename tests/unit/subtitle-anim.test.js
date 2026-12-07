@@ -35,6 +35,8 @@ test('frameState: highlight marks exactly one word at a time, pop reveals words 
   assert.equal(prev, 4, 'all words are shown by the end');
   const f0 = frameState('fade', tm, 0, 4), f1 = frameState('fade', tm, 2, 4), f2 = frameState('fade', tm, 3.99, 4);
   assert.ok(f0.alpha < 0.1 && f1.alpha === 1 && f2.alpha < 0.2);
+  const ln = frameState('line', tm, 2, 4); assert.ok(ln.words.every((w) => w.hi && w.visible), 'whole line: every word is highlighted at once');
+  assert.ok(frameState('line', tm, 0, 4).words[0].scale < 1 && frameState('line', tm, 2, 4).words[0].scale === 1, 'whole line: settles in with a small bounce');
   assert.ok(frameState('none', tm, 1, 4).words.every((w) => w.visible && !w.hi && w.scale === 1));
 });
 
@@ -51,5 +53,8 @@ test('drawCaption: every animation draws, none throws, and nothing is drawn when
   assert.deepEqual(p.calls.filter((x) => x[0] === 'fill').map((x) => x[1]), ['one']);
   const hl = fakeCtx(); drawCaption(hl, 'one two three', 640, 360, { ...DEFAULT_STYLE, anim: 'highlight' }, 0.01, 6);
   const fills = hl.calls.filter((x) => x[0] === 'fill'); assert.deepEqual(fills.map((x) => x[1]), ['one', 'two', 'three']); assert.notEqual(fills[0][2], fills[1][2], 'the spoken word has its own colour');
+  const wl = fakeCtx(); drawCaption(wl, 'one two three', 640, 360, { ...DEFAULT_STYLE, anim: 'line' }, 1, 6);
+  const wf = wl.calls.filter((x) => x[0] === 'fill'); assert.equal(wf.length, 3); assert.ok(wf.every((x) => x[2] === wf[0][2]) && wf[0][2] !== '#fff', 'whole line: one highlight colour for all words');
+  const rl = fakeCtx(); drawCaption(rl, 'مرحبا بالعالم', 640, 360, { ...DEFAULT_STYLE, anim: 'line' }, 1, 6); assert.equal(rl.calls.filter((x) => x[0] === 'fill').length, 1, 'right-to-left text is drawn as one line, in the highlight colour');
   const st = fakeCtx(); drawCaption(st, 'one two three', 640, 360, { ...DEFAULT_STYLE, anim: 'highlight' }); assert.equal(st.calls.filter((x) => x[0] === 'fill').length, 1, 'without a time the caption is drawn as one static line');
 });

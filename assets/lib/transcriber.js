@@ -1,11 +1,13 @@
 // Main-thread wrapper around the Whisper worker plus the chunk loop that turns audio into live segments.
 import { createWorker } from './worker.js';
-import { planChunks, speechGain, applyGain, trimToSpeech, clampToSpeech, WHISPER_SAMPLE_RATE } from './audio-chunks.js';
+import { planChunks, speechGain, applyGain, trimToSpeech, clampToSpeech, speechRuns, uncoveredSpeech, WHISPER_SAMPLE_RATE } from './audio-chunks.js';
 import { whisperChunksToSegments } from './captions-format.js';
 
 class WhisperWorker {
-  constructor(workerUrl) {
+  constructor(workerUrl, factory = createWorker) {
     this.workerUrl = workerUrl;
+    this.factory = factory;
+    this.crashed = false;
     this.nextId = 1;
     this.pending = new Map();
     this.ready = null;
@@ -16,7 +18,8 @@ class WhisperWorker {
   }
 
   _spawn() {
-    this.worker = createWorker(this.workerUrl);
+    this.worker = this.factory(this.workerUrl);
+    this.crashed = false;
     this.worker.onmessage = ({ data }) => {
       if (data.type === 'download') this.onDownload?.(data);
       else if (data.type === 'ready') { this.device = data.device; this.model = data.model; this._ready?.resolve(data); }
@@ -28,6 +31,7 @@ class WhisperWorker {
       }
     };
     this.worker.onerror = (e) => {
+      this.crashed = true;
       const err = new Error(e.message || 'The AI worker crashed.');
       this._ready?.reject(err);
       this.pending.forEach((p) => p.reject(err));
@@ -49,8 +53,17 @@ class WhisperWorker {
     return this.ready;
   }
 
+  /** Replace a crashed worker with a fresh one and load the model again. */
+  revive(options = {}) {
+    try { this.worker.terminate(); } catch { /* already gone */ }
+    this.pending.forEach((p) => p.reject(new Error('The AI worker was restarted.'))); this.pending.clear();
+    this.failed = false; this.ready = null; this._spawn();
+    return this.load(options);
+  }
+
   _run(audio, opts) {
     const id = this.nextId++;
+    if (this.crashed) return Promise.reject(new Error('The AI worker crashed.'));
     return new Promise((resolve, reject) => {
       this.pending.set(id, { resolve, reject });
       this.worker.postMessage({ type: 'run', id, audio, ...opts }, [audio.buffer]);
@@ -76,11 +89,12 @@ export function defaultWorkerCount(nav = globalThis.navigator) {
 }
 
 export class Transcriber {
-  constructor(workerUrl, { maxWorkers = defaultWorkerCount(), minParallelSec = 45 } = {}) {
+  constructor(workerUrl, { maxWorkers = defaultWorkerCount(), minParallelSec = 45, workerFactory = createWorker } = {}) {
     this.workerUrl = workerUrl;
+    this.workerFactory = workerFactory;
     this.maxWorkers = maxWorkers;
     this.minParallelSec = minParallelSec;
-    this.main = new WhisperWorker(workerUrl);
+    this.main = new WhisperWorker(workerUrl, workerFactory);
     this.lastLoad = {};
     this.workersUsed = 1;
   }
@@ -107,26 +121,58 @@ export class Transcriber {
     const speechSec = jobs.reduce((n, j) => n + (j.speech ? (j.speech.end - j.speech.start) / WHISPER_SAMPLE_RATE : 0), 0);
     const todo = jobs.filter((j) => j.speech).length;
 
-    let next = 0, emitted = 0, firstError = null;
+    let emitted = 0, firstError = null;
     const flush = () => {      // report progress and the finished prefix of the audio, in order
-      let doneEnd = 0; for (const j of jobs) if (j.done) doneEnd = Math.max(doneEnd, j.c.end);
       while (emitted < jobs.length && jobs[emitted].done) emitted++;
       const out = []; for (let i = 0; i < emitted; i++) out.push(...jobs[i].segs);
       if (emitted > 0 || jobs.every((j) => j.done)) onSegments?.(out);
       onProgress?.(Math.min(1, jobs.filter((j) => j.done).reduce((n, j) => n + (j.c.end - j.c.start), 0) / total));
     };
-    const work = async (w) => {
+    const sr = WHISPER_SAMPLE_RATE;
+    /** Transcribe one stretch of audio (absolute sample range) and return segments in absolute seconds, clamped to the real speech inside it. */
+    const transcribeRange = async (w, from, to, speechFrom, speechTo) => {
+      const slice = samples.slice(from, to); // copy: it gets transferred to the worker
+      const raw = await w._run(slice, { language, task });
+      return clampToSpeech(whisperChunksToSegments(raw, from / sr, (to - from) / sr), speechFrom / sr, speechTo / sr);
+    };
+    /** The AI sometimes stops early inside a long window (music, a pause) and silently skips the rest. Find loud stretches nobody captioned and transcribe those again as short windows. */
+    const fillGaps = async (w, j) => {
+      const sp = j.speech, found = uncoveredSpeech(speechRuns(samples, sp.speechStart, sp.speechEnd).map(([a, b]) => [a / sr, b / sr]), j.segs);
+      let budget = 12;      // seconds of extra work per window at most: music or noise that is loud but not speech must not make long files crawl
+      const holes = found.sort((x, y) => (y[1] - y[0]) - (x[1] - x[0])).filter(([a, b]) => (budget -= b - a) >= 0);
+      for (const [a, b] of holes) {
+        for (let from = a; from < b - 0.4; from += 10) {
+          const to = Math.min(b, from + 10), s0 = Math.max(0, Math.floor((from - 1) * sr)), s1 = Math.min(samples.length, Math.floor((to + 1) * sr));
+          const part = await transcribeRange(w, s0, s1, Math.floor(from * sr), Math.floor(to * sr));
+          j.segs.push(...part); j.refilled = (j.refilled ?? 0) + part.length;
+        }
+      }
+      j.segs.sort((x, y) => x.start - y.start);
+    };
+    // A queue instead of a fixed assignment: when a worker fails on a window (out of memory, crash), the window goes back and another worker
+    // does it. Nothing is skipped silently: after three failed attempts the error is reported.
+    const queue = jobs.map((_, i) => i); let inflight = 0, wake = null;
+    const idle = () => new Promise((r) => { wake = r; setTimeout(r, 150); });
+    const work = async (w, isMain) => {
       for (;;) {
         if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-        const idx = next++; if (idx >= jobs.length) return;
-        const j = jobs[idx];
-        if (j.speech) {
-          const slice = samples.slice(j.speech.start, j.speech.end); // copy: it gets transferred to the worker
-          const raw = await w._run(slice, { language, task });
-          j.segs = clampToSpeech(whisperChunksToSegments(raw, j.speech.start / WHISPER_SAMPLE_RATE, (j.speech.end - j.speech.start) / WHISPER_SAMPLE_RATE),
-            j.speech.speechStart / WHISPER_SAMPLE_RATE, j.speech.speechEnd / WHISPER_SAMPLE_RATE);
-        }
-        j.done = true; flush();
+        const idx = queue.shift();
+        if (idx === undefined) { if (inflight === 0) return; await idle(); continue; }
+        const j = jobs[idx]; inflight++;
+        try {
+          if (j.speech) {
+            j.segs = await transcribeRange(w, j.speech.start, j.speech.end, j.speech.speechStart, j.speech.speechEnd);
+            if (this.fillGaps !== false) await fillGaps(w, j);
+          }
+          j.done = true; flush();
+        } catch (e) {
+          if (e?.name === 'AbortError' || signal?.aborted) throw e;
+          j.tries = (j.tries ?? 0) + 1; j.segs = [];
+          if (j.tries >= 3) throw e;
+          queue.push(idx);                                    // someone else (or this worker, once revived) tries again
+          if (w.crashed) { if (isMain) await w.revive(this.lastLoad).catch(() => {}); else { w.dead = true; } }
+        } finally { inflight--; wake?.(); }
+        if (w.dead) return;
       }
     };
 
@@ -134,13 +180,13 @@ export class Transcriber {
     const wantHelpers = this.main.device === 'wasm' && todo >= 3 && speechSec >= this.minParallelSec ? Math.min(this.maxWorkers, todo) - 1 : 0;
     const helperRuns = [];
     for (let i = 0; i < wantHelpers; i++) {
-      const h = new WhisperWorker(this.workerUrl); helpers.push(h);
+      const h = new WhisperWorker(this.workerUrl, this.workerFactory); helpers.push(h);
       // The model is already in the browser cache after the first worker loaded it, so helpers start quickly; they join in as soon as they are ready.
-      helperRuns.push(h.load(this.lastLoad).then(() => work(h)).catch((e) => { if (e?.name === 'AbortError') throw e; /* a helper that fails to start just means less parallelism */ }));
+      helperRuns.push(h.load(this.lastLoad).then(() => work(h, false)).catch((e) => { if (e?.name === 'AbortError') throw e; /* a helper that fails to start just means less parallelism */ }));
     }
     this.workersUsed = 1 + wantHelpers;
     try {
-      await Promise.all([work(this.main), ...helperRuns]);
+      await Promise.all([work(this.main, true), ...helperRuns]);
     } catch (e) { firstError = e; }
     finally { for (const h of helpers) h.terminate(); }
     if (firstError) throw firstError;

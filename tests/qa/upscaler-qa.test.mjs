@@ -8,6 +8,7 @@ import { start, openPage, ffprobe, decodeErrors, chromeCompare, OUT } from '../e
 import { measure, record, round } from '../bench/harness.mjs';
 import { upscalerFixtures } from './upscaler-fixtures.mjs';
 import { ff, QA } from './fixtures.mjs';
+globalThis.__planTarget = 'hd';   // same target the pages under test use (keeps the test clips small and fast)
 import { planUpscale } from '../../assets/lib/upscale-plan.js';
 
 const PROFILE = fileURLToPath(new URL('../.profile', import.meta.url));
@@ -61,11 +62,12 @@ test('4K input: friendly "nothing to upscale" message', async () => {
   const r = await upscale(fx.k4, { download: false });
   assert.equal(r.phase, 'error'); assert.match(r.error, /4K/i);
 });
-test('3000x1688 input (below 4K but 2x would exceed it): message is accurate, not "already 4K"', async (t) => {
-  const r = await upscale(fx.large3000, { download: false });
-  t.diagnostic(`message: ${r.error}`);
-  assert.equal(r.phase, 'error');
-  assert.doesNotMatch(r.error, /already 4K or larger/i, 'the video is 3000 px wide: telling the user it is already 4K is wrong');
+test('3000x1688 input (below 4K, 2x would exceed it): upscaled by the fitting factor up to 4K, no misleading message', async (t) => {
+  const r = await upscale(fx.large3000);
+  assert.equal(r.phase, 'done', r.error ?? '');
+  const v = vs(r.out);
+  t.diagnostic(`3000x1688 -> ${v.width}x${v.height}`);
+  assert.ok(v.width >= 3000 && v.width <= 3840 && v.height <= 2160, `${v.width}x${v.height}`);
 });
 
 // ---------- 2. frame rates and timestamps ----------

@@ -17,6 +17,7 @@ for (const sc of scenes) {
   await page.setInputFiles('#file', sc.file);
   await page.waitForSelector('#app[data-phase="ready"], #app[data-phase="error"]', { timeout: 300000 });
   if (await page.getAttribute('#app', 'data-phase') === 'error') { console.log(sc.name, 'ERROR', await page.textContent('#error')); continue; }
+  if (await page.isEnabled('#clear').catch(() => false)) await page.click('#clear');      // start from a blank slate: this measures clicks
   const box = await page.locator('#view').boundingBox();
   const union = new Uint8Array(W * H);
   for (const o of sc.objects) {

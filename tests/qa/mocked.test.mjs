@@ -48,11 +48,17 @@ test('captions: a failed model download shows a clear message and RETRY WORKS wi
   await swap({});                                                   // the network comes back
   assert.equal(await drop(page, cap.mp4, CAP_END), 'done', 'a second attempt must not reuse the failed load');
 });
-test('captions: inference crashing mid-file ends with a clear message and the next file works', async () => {
+test('captions: one failed window is retried and the file still completes (nothing silently missing)', async () => {
   await mock({ failOnCall: 2, failMessage: 'out of memory' }); const { page } = await openPage(ctx, '/captions/');
-  assert.equal(await drop(page, cap.pause, CAP_END), 'error');           // 2 speech windows -> 2nd call fails
+  assert.equal(await drop(page, cap.pause, CAP_END), 'done');
+  assert.ok((await cuesText(page)).split(' | ').length >= 2, 'both windows have captions');
+});
+test('captions: inference that keeps crashing mid-file ends with a clear message and the next file works', async () => {
+  await mock({ failFromCall: 2, failMessage: 'out of memory' }); const { page } = await openPage(ctx, '/captions/');
+  assert.equal(await drop(page, cap.pause, CAP_END), 'error');           // 2 speech windows -> every call from the 2nd fails
   assert.match(await page.textContent('#error'), /went wrong|out of memory/i);
-  assert.equal(await drop(page, cap.mp4, CAP_END), 'done');
+  await swap({});                                                          // the model is fine again; a new page loads it fresh
+  assert.equal(await drop((await openPage(ctx, '/captions/')).page, cap.mp4, CAP_END), 'done');
 });
 test('captions: a repetition loop from the model is collapsed to one copy in the UI', async () => {
   await mock({ loopText: " I'm just going to say, ".repeat(25) }); const { page } = await openPage(ctx, '/captions/');
@@ -96,6 +102,7 @@ async function rmClick(page, fx, fy) { const b = await page.locator('#view').bou
 test('remover: whole flow with the mock - select, toggle, undo, size steps, export', async () => {
   await mock({}); const { page, errors } = await openPage(ctx, '/remover/');
   assert.equal(await drop(page, rmScene().file, RM_END), 'ready');
+  await page.click('#clear');                                              // start from a blank slate (the page removes the background by itself first)
   await rmClick(page, 170 / 640, 330 / 480); assert.equal(await page.textContent('#summary'), '✓ 1 object kept');
   await rmClick(page, 470 / 640, 320 / 480); assert.equal(await page.textContent('#summary'), '✓ 2 objects kept');
   await rmClick(page, 170 / 640, 330 / 480); assert.equal(await page.textContent('#summary'), '✓ 1 object kept');   // toggles off
@@ -108,8 +115,9 @@ test('remover: failed model download -> clear message -> retry works', async () 
   await swap({}); assert.equal(await drop(page, rmScene().file, RM_END), 'ready');
 });
 test('remover: a segmentation failure mid-session is reported and the user can carry on', async () => {
-  await mock({ failSamOnCall: 2, failSamMessage: 'decoder exploded' }); const { page } = await openPage(ctx, '/remover/');
+  await mock({ failSamOnCall: 15, failSamMessage: 'decoder exploded' }); const { page } = await openPage(ctx, '/remover/');   // calls 1-13 are the automatic first pass
   assert.equal(await drop(page, rmScene().file, RM_END), 'ready');
+  await page.click('#clear');
   await rmClick(page, 170 / 640, 330 / 480); assert.equal(await page.textContent('#summary'), '✓ 1 object kept');
   await rmClick(page, 470 / 640, 320 / 480);                              // 2nd decoder call fails
   assert.match(await page.textContent('#status'), /decoder exploded|Couldn't select/); assert.equal(await page.textContent('#summary'), '✓ 1 object kept', 'earlier selection is intact');

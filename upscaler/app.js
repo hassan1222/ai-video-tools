@@ -148,7 +148,8 @@ el.va.addEventListener('ended', () => { el.vb.pause(); el.pp.textContent = '▶'
 function renderScales(plan, onPick) {
   el.scales.replaceChildren(...plan.options.map((s) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'chip'; b.textContent = `${s}×`;
+    b.type = 'button'; b.className = 'chip'; b.textContent = Number.isInteger(s) ? `${s}×` : `${Math.round(s * 10) / 10}×`;
+    if (s === plan.options.at(-1) && plan.options.length > 1) { b.textContent += ' · max'; b.title = 'The biggest size that fits in 4K'; }
     b.setAttribute('aria-pressed', String(s === plan.scale));
     b.addEventListener('click', () => s !== plan.scale && onPick(s));
     return b;

@@ -81,7 +81,7 @@ for (const name of ['iPhone 13', 'Pixel 7', 'iPad (gen 7)']) {
       const overflow = [];
       for (const [path, file, end] of [['/captions/', cap.mp4, '#app[data-phase="done"]'], ['/remover/', scenes.find((s) => s.name === 'two').file, '#app[data-phase="ready"]']]) {
         const p = await c.newPage(); await p.goto(ctx.url + path); await p.setInputFiles('#file', file); await p.waitForSelector(end, { timeout: 60_000 });
-        if (path === '/remover/') { const b = await p.locator('#view').boundingBox(); await p.touchscreen.tap(b.x + b.width * 0.27, b.y + b.height * 0.69); await p.waitForFunction(() => document.querySelector('#summary').textContent.includes('1 object'), null, { timeout: 15_000 }); }
+        if (path === '/remover/') { await p.click('#clear'); const b = await p.locator('#view').boundingBox(); await p.touchscreen.tap(b.x + b.width * 0.27, b.y + b.height * 0.69); await p.waitForFunction(() => document.querySelector('#summary').textContent.includes('1 object'), null, { timeout: 15_000 }); }
         const m = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth })); if (m.sw > m.iw + 1) overflow.push(`${path} ${m.sw}>${m.iw}`);
         await p.close();
       }

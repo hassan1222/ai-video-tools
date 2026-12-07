@@ -6,7 +6,7 @@ export const FONT_STACK = 'system-ui, "Segoe UI", Roboto, "Helvetica Neue", "Not
 export const SIZES = { small: 0.045, medium: 0.06, large: 0.08 };       // font size as a fraction of the reference height
 export const POSITIONS = ['bottom', 'middle', 'top'];
 export const LOOKS = ['outline', 'yellow', 'box'];
-export const ANIMS = ['none', 'highlight', 'pop', 'fade'];
+export const ANIMS = ['none', 'highlight', 'line', 'pop', 'fade'];
 export const DEFAULT_STYLE = { size: 'medium', position: 'bottom', look: 'outline', anim: 'highlight' };
 export const HIGHLIGHT = { outline: '#ffd400', box: '#ffd400', yellow: '#43e0ff' };   // colour of the word being spoken, per look
 
@@ -89,6 +89,7 @@ export function frameState(anim, timings, t, dur) {
   if (anim === 'fade') { const a = clamp01(t / 0.2), b = clamp01((dur - t) / 0.15); alpha = Math.min(a, b); rise = (1 - a) * 0.3; }
   const words = timings.map((w, i) => {
     if (anim === 'highlight') { const hi = t >= w.start && (t < w.end || i === timings.length - 1); return { visible: true, hi, scale: hi ? 1 + 0.12 * clamp01((t - w.start) / 0.08) : 1 }; }
+    if (anim === 'line') return { visible: true, hi: true, scale: 0.88 + 0.12 * easeOutBack(clamp01(t / 0.18)) };   // the whole text lights up at once and settles with a small bounce
     if (anim === 'pop') { const age = t - w.start; return { visible: age >= 0, hi: false, scale: age >= 0 && age < 0.2 ? 0.55 + 0.45 * easeOutBack(age / 0.2) : 1 }; }
     return { visible: true, hi: false, scale: 1 };
   });
@@ -122,7 +123,8 @@ export function drawCaption(ctx, text, w, h, style = DEFAULT_STYLE, t = null, du
   const { L, words } = layoutWithWords(ctx, text, w, h, style);
   if (!L.lines.length) return;
   let anim = t == null ? 'none' : (style.anim ?? 'none');
-  if (isRtl(text)) anim = anim === 'pop' ? 'fade' : anim === 'highlight' ? 'none' : anim;       // joined scripts cannot be split into separately animated words
+  const rtl = isRtl(text);
+  if (rtl) anim = anim === 'pop' ? 'fade' : anim === 'highlight' ? 'none' : anim;       // joined scripts cannot be split into separately animated words (the whole-line colour change still works)
   const st = anim === 'none' ? null : frameState(anim, wordTimings(words.map((x) => x.text), dur ?? 1), t, dur ?? 1);
   if (st && st.alpha <= 0) return;
   ctx.save();
@@ -131,7 +133,7 @@ export function drawCaption(ctx, text, w, h, style = DEFAULT_STYLE, t = null, du
   if (st) { ctx.globalAlpha = st.alpha; ctx.translate(0, L.px * st.rise); }
   const box = style.look === 'box';
   const base = box ? '#fff' : style.look === 'yellow' ? '#ffe14a' : '#fff';
-  const perWord = st && (anim === 'highlight' || anim === 'pop');
+  const perWord = st && !rtl && (anim === 'highlight' || anim === 'pop' || anim === 'line');
   if (box) {
     ctx.fillStyle = 'rgba(0,0,0,0.68)';
     L.boxes.forEach((b, li) => {
@@ -140,7 +142,7 @@ export function drawCaption(ctx, text, w, h, style = DEFAULT_STYLE, t = null, du
     });
   } else { ctx.strokeStyle = '#000'; ctx.lineWidth = Math.max(2, L.px * 0.16); }
   if (!perWord) {
-    ctx.fillStyle = base;
+    ctx.fillStyle = anim === 'line' ? HIGHLIGHT[style.look] ?? HIGHLIGHT.outline : base;
     L.lines.forEach((line, i) => {
       ctx.direction = isRtl(line) ? 'rtl' : 'ltr';
       if (!box) ctx.strokeText(line, L.x, L.baselines[i]);

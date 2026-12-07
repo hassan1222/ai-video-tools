@@ -16,21 +16,37 @@ function fits(width, height, scale) {
   return Math.max(o.width, o.height) <= MAX_LONG_SIDE + 2 && Math.min(o.width, o.height) <= MAX_SHORT_SIDE + 2;
 }
 
-/** Scales (from 2x, 3x, 4x) that stay within 4K for this source. */
+export const MAX_SCALE = 8;         // beyond this a picture is mostly guesswork; very small sources stop here
+export const MIN_FIT_SCALE = 1.1;   // smaller gains are not worth re-encoding
+
+/** The biggest scale that still fits inside 4K UHD (3840x2160, or 2160x3840 for portrait). Not a whole number in general: 1280x720 -> 3, 854x480 -> 4.5. */
+export function fitScale(width, height) {
+  let s = Math.min(MAX_LONG_SIDE / Math.max(width, height), MAX_SHORT_SIDE / Math.min(width, height), MAX_SCALE);
+  s = Math.floor(s * 100 + 1e-6) / 100;
+  while (s >= MIN_FIT_SCALE && !fits(width, height, s)) s = Math.round((s - 0.01) * 100) / 100;
+  return s >= MIN_FIT_SCALE ? s : null;
+}
+
+/** Scales that stay within 4K for this source: 2x, 3x, 4x where they fit, plus the largest one that fits ("4K"). */
 export function availableScales(width, height) {
-  return SCALES.filter((s) => fits(width, height, s));
+  const out = SCALES.filter((s) => fits(width, height, s));
+  const max = fitScale(width, height);
+  if (max && !out.includes(max) && max > (out.at(-1) ?? 0)) out.push(max);
+  return out;
 }
 
 /**
- * Pick the scale automatically: the smallest one that reaches Full HD on the short side,
- * or 2x for sources that are already HD, never exceeding 4K. Returns null if nothing fits (already 4K+).
+ * Pick the scale automatically. By default the biggest that fits in 4K: people who pick an upscaler want 4K, and a 720p video that
+ * stops at 1440p looks like a half-hearted result. `target: 'hd'` (used by the test-suite to keep clips small and fast) aims for
+ * Full HD instead. Returns null if nothing fits (already 4K or larger).
  */
-export function chooseScale(width, height) {
+export function chooseScale(width, height, { target = globalThis.__planTarget ?? '4k' } = {}) {
   const options = availableScales(width, height);
   if (!options.length) return null;
+  if (target !== 'hd') return options.at(-1);
+  const whole = options.filter((s) => SCALES.includes(s));
   const short = Math.min(width, height);
-  const reach = options.find((s) => short * s >= TARGET_SHORT_SIDE);
-  return reach ?? options[options.length - 1];
+  return (whole.find((s) => short * s >= TARGET_SHORT_SIDE) ?? whole.at(-1)) ?? options.at(-1);
 }
 
 export function planUpscale(width, height, scale) {
@@ -40,8 +56,8 @@ export function planUpscale(width, height, scale) {
   return { ok: true, scale: chosen, options, ...outputSize(width, height, chosen) };
 }
 
-/** Light sharpening that grows with the scale factor (more upscaling = softer source = more help needed). */
-export const sharpnessFor = (scale) => ({ 2: 0.45, 3: 0.6, 4: 0.75 }[scale] ?? 0.5);
+/** Sharpening that grows with the scale factor (more upscaling = softer source = more help needed). The sharpen radius follows the scale too (see GLUpscaler). */
+export const sharpnessFor = (scale) => (scale <= 2 ? 0.8 : scale <= 3 ? 0.75 : scale <= 4 ? 1.0 : scale <= 5 ? 1.2 : 1.4);   // measured on real photos shrunk and enlarged again (tests/bench/upscale-enhance.mjs)
 
 export function qualityLabel(width, height) {
   const long = Math.max(width, height);

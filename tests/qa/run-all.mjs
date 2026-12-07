@@ -13,7 +13,7 @@ const SUITES = {
   unit: ['node', '--test', 'tests/unit/*.test.js'],
   mocked: T('tests/qa/mocked.test.mjs'),
   csp: T('tests/qa/csp.test.mjs'),
-  e2e: ['node', '--test', '--test-concurrency=1', '--test-timeout=900000', 'tests/e2e/captions.test.mjs', 'tests/e2e/upscaler.test.mjs', 'tests/e2e/remover.test.mjs'],
+  e2e: ['node', '--test', '--test-concurrency=1', '--test-timeout=900000', 'tests/e2e/captions.test.mjs', 'tests/e2e/upscaler.test.mjs', 'tests/e2e/remover.test.mjs', 'tests/e2e/upscaler-4k.test.mjs'],
   'captions-qa': T('tests/qa/captions-qa.test.mjs'),
   'upscaler-qa': T('tests/qa/upscaler-qa.test.mjs'),
   'remover-qa': T('tests/qa/remover-qa.test.mjs'),

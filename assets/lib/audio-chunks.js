@@ -147,3 +147,38 @@ export function applyGain(samples, g) {
     samples[i] = v > 1 ? 1 : v < -1 ? -1 : v;
   }
 }
+
+/**
+ * Stretches of [start, end) that are loud enough to be speech, in sample indexes. Stretches closer than `mergeGap` seconds are joined,
+ * ones shorter than `minSec` are dropped.
+ */
+export function speechRuns(samples, start = 0, end = samples.length, { threshold = 0.008, frameSec = 0.05, mergeGap = 0.6, minSec = 0.3, sampleRate = WHISPER_SAMPLE_RATE } = {}) {
+  const frame = Math.max(1, Math.floor(frameSec * sampleRate)), gap = Math.floor(mergeGap * sampleRate), runs = [];
+  for (let f = start; f < end; f += frame) {
+    if (rms(samples, f, Math.min(end, f + frame)) < threshold) continue;
+    const e = Math.min(end, f + frame), last = runs[runs.length - 1];
+    if (last && f - last[1] <= gap) last[1] = e; else runs.push([f, e]);
+  }
+  return runs.filter(([a, b]) => b - a >= minSec * sampleRate);
+}
+
+/**
+ * Parts of the speech runs that no caption covers (all in seconds). A caption "covers" its own time span plus `slack` on both sides.
+ * Only holes of at least `minSec` are reported: those are where the AI skipped speech.
+ */
+export function uncoveredSpeech(runsSec, segments, { slack = 0.4, minSec = 2 } = {}) {
+  const cov = segments.map((s) => [s.start - slack, s.end + slack]).sort((a, b) => a[0] - b[0]);
+  const holes = [];
+  for (const [a, b] of runsSec) {
+    let cur = a;
+    for (const [cs, ce] of cov) {
+      if (ce <= cur) continue;
+      if (cs >= b) break;
+      if (cs > cur) holes.push([cur, Math.min(cs, b)]);
+      cur = Math.max(cur, ce);
+      if (cur >= b) break;
+    }
+    if (cur < b) holes.push([cur, b]);
+  }
+  return holes.filter(([a, b]) => b - a >= minSec);
+}
