@@ -137,12 +137,16 @@ export class Transcriber {
     };
     /** The AI sometimes stops early inside a long window (music, a pause) and silently skips the rest. Find loud stretches nobody captioned and transcribe those again as short windows. */
     const fillGaps = async (w, j) => {
+      // A caption that is empty, or stretches over many seconds with only a word or two, is the AI skimming over speech: treat its time as uncaptioned.
+      const words = (t) => (String(t).match(/\S+/g) ?? []).length;
+      let skimmed = 0;
+      j.segs = j.segs.filter((s) => { const bad = words(s.text) === 0 || (s.end - s.start > 6 && words(s.text) / (s.end - s.start) < 0.9); if (bad) skimmed += s.end - s.start; return !bad; });
       const sp = j.speech, found = uncoveredSpeech(speechRuns(samples, sp.speechStart, sp.speechEnd).map(([a, b]) => [a / sr, b / sr]), j.segs);
-      let budget = 12;      // seconds of extra work per window at most: music or noise that is loud but not speech must not make long files crawl
+      let budget = 12 + skimmed;      // seconds of extra work per window at most: music or noise that is loud but not speech must not make long files crawl
       const holes = found.sort((x, y) => (y[1] - y[0]) - (x[1] - x[0])).filter(([a, b]) => (budget -= b - a) >= 0);
       for (const [a, b] of holes) {
-        for (let from = a; from < b - 0.4; from += 10) {
-          const to = Math.min(b, from + 10), s0 = Math.max(0, Math.floor((from - 1) * sr)), s1 = Math.min(samples.length, Math.floor((to + 1) * sr));
+        for (let from = a; from < b - 0.4; from += 8) {
+          const to = Math.min(b, from + 8), s0 = Math.max(0, Math.floor((from - 1) * sr)), s1 = Math.min(samples.length, Math.floor((to + 1) * sr));
           const part = await transcribeRange(w, s0, s1, Math.floor(from * sr), Math.floor(to * sr));
           j.segs.push(...part); j.refilled = (j.refilled ?? 0) + part.length;
         }

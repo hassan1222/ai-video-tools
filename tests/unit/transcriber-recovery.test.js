@@ -18,7 +18,7 @@ test('speechRuns and uncoveredSpeech find stretches nobody captioned', () => {
 });
 
 /** A fake AI worker. One caption per speech burst. `stopAfter`: a window longer than 15 s is only transcribed up to that many seconds (the AI giving up early). */
-function fakeFactory({ stopAfter = Infinity, crash = () => false } = {}) {
+function fakeFactory({ stopAfter = Infinity, crash = () => false, sparse = false } = {}) {
   let calls = 0; const made = [];
   const factory = () => {
     const w = { onmessage: null, onerror: null, terminated: false, runs: 0,
@@ -30,7 +30,8 @@ function fakeFactory({ stopAfter = Infinity, crash = () => false } = {}) {
           if (crash(n, made.indexOf(w))) { w.onerror({ message: 'out of memory' }); return; }
           const a = msg.audio, runs = speechRuns(a, 0, a.length, { mergeGap: 0.6 }).map(([s, e]) => [s / SR, e / SR]);
           const dur = a.length / SR, chunks = runs.filter(([s]) => dur <= 15 || s < stopAfter).map(([s, e]) => ({ text: `word${Math.round(s * 10)}`, timestamp: [s, e] }));
-          w.onmessage({ data: { type: 'result', id: msg.id, chunks } });
+          // sparse: a long window comes back as ONE caption stretching over all of it, with a single word (what a skimming model does)
+          w.onmessage({ data: { type: 'result', id: msg.id, chunks: sparse && dur > 15 ? [{ text: ' hello', timestamp: [0, dur] }] : chunks } });
         }, 0);
       },
       terminate() { w.terminated = true; } };
@@ -73,4 +74,12 @@ test('extra work for skipped speech is limited (loud non-speech must not make lo
   const tr = new Transcriber('x', { maxWorkers: 1, workerFactory: factory }); await tr.load({});
   await tr.transcribe(audio(30, [[1, 3], [5, 7], [9, 11], [13, 15], [17, 19], [21, 23], [25, 27]]));
   assert.ok(made.reduce((n, w) => n + w.runs, 0) <= 8, `${made.reduce((n, w) => n + w.runs, 0)} runs`);
+});
+
+test('one long caption with a single word over 25 s is not trusted: that speech is transcribed again', async () => {
+  const bursts = [[1, 3], [5, 7], [9, 11], [13, 15], [17, 19], [21, 23], [25, 27]];
+  const { factory } = fakeFactory({ sparse: true });
+  const tr = new Transcriber('x', { maxWorkers: 1, workerFactory: factory }); await tr.load({});
+  const segs = await tr.transcribe(audio(30, bursts));
+  assert.deepEqual(starts(segs), bursts.map(([s]) => s));
 });
