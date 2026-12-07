@@ -1,4 +1,4 @@
-# Publishes the static site (index.html, captions/, upscaler/, remover/, assets/) to GitHub Pages.
+# Publishes the static site (index.html, captions/, upscaler/, remover/, subtitles/, diagnostics/, assets/) to GitHub Pages.
 # One-time setup in the repo: Settings -> Pages -> Source: "GitHub Actions".
 name: Deploy site to GitHub Pages
 
@@ -27,7 +27,7 @@ jobs:
       - name: Collect the site files (no tests, no dev files)
         run: |
           mkdir _site
-          cp -r index.html assets captions upscaler remover _site/
+          cp -r index.html assets captions upscaler remover subtitles diagnostics _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
