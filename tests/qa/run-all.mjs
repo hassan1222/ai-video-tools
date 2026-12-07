@@ -21,6 +21,7 @@ const SUITES = {
   a11y: T('tests/qa/a11y.test.mjs'),
   'subtitles-qa': T('tests/qa/subtitles-qa.test.mjs'),
   'subtitles-robust': T('tests/qa/subtitles-robust.test.mjs'),
+  'subtitles-anim': T('tests/qa/subtitles-anim.test.mjs'),
   compat: T('tests/qa/compat.test.mjs'),
   visual: T('tests/qa/visual.test.mjs'),
 };

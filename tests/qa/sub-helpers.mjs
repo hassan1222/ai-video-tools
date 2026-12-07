@@ -53,7 +53,7 @@ export async function burn(page, { video, cues, style = {}, name = 'out', wait =
   await page.setInputFiles('#file', video);
   await page.waitForSelector('#app[data-phase="ready"], #app[data-phase="error"]', { timeout: 60_000 });
   if ((await page.getAttribute('#app', 'data-phase')) === 'error') return { phase: 'error', message: (await page.textContent('#error')).trim() };
-  for (const [k, v] of Object.entries({ size: 'medium', position: 'bottom', look: 'outline', ...style })) await page.click(`.chips[data-key="${k}"] .chip[data-v="${v}"]`);
+  for (const [k, v] of Object.entries({ size: 'medium', position: 'bottom', look: 'outline', anim: 'none', ...style })) await page.click(`.chips[data-key="${k}"] .chip[data-v="${v}"]`);
   const t0 = Date.now();
   await page.click('#create');
   await page.waitForFunction(() => document.querySelector('#app').dataset.phase !== 'rendering', null, { timeout: wait });   // click() sets 'rendering' synchronously
@@ -64,3 +64,25 @@ export async function burn(page, { video, cues, style = {}, name = 'out', wait =
   return { phase, out, seconds: (Date.now() - t0) / 1000, text: (await page.textContent('#done-text')).trim(), filename: dl.suggestedFilename() };
 }
 export const resetPage = async (page) => { if (await page.isVisible('#again')) await page.click('#again'); };
+
+/** RGB frame at time t (seconds): accurate seek, so this also works on very long files. */
+export function rgbAt(file, t, w, h) {
+  const buf = execFileSync('ffmpeg', ['-v', 'error', '-ss', String(t), '-i', file, '-frames:v', '1', '-vf', 'format=rgb24', '-f', 'rawvideo', '-'], { maxBuffer: 1 << 28 });
+  if (buf.length !== w * h * 3) throw new Error(`frame at ${t}s of ${file}: got ${buf.length} bytes, expected ${w * h * 3}`);
+  return new Uint8Array(buf.buffer, buf.byteOffset, buf.length);
+}
+/** Where is the caption? Counts on the part of the picture below yFrom (fraction of the height); yellow = the highlighted word (#ffd400). */
+export function ink(rgbBuf, w, h, yFrom = 0.55) {
+  let yellow = 0, white = 0, sx = 0;
+  for (let y = Math.floor(h * yFrom); y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 3, r = rgbBuf[i], g = rgbBuf[i + 1], b = rgbBuf[i + 2];
+    if (r > 200 && g > 160 && b < 90) { yellow++; sx += x; } else if (r > 235 && g > 235 && b > 235) white++;
+  }
+  return { yellow, white, yellowCx: yellow ? sx / yellow : null, any: yellow + white };
+}
+/** number of pixels that differ clearly from the source frame at the same time (a caption is there) */
+export function diffAt(out, src, t, w, h, yFrom = 0.4) {
+  const a = rgbAt(out, t, w, h), b = rgbAt(src, t, w, h); let n = 0;
+  for (let y = Math.floor(h * yFrom); y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 3; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 200) n++; }
+  return n;
+}

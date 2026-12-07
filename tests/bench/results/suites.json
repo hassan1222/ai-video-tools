@@ -27,25 +27,25 @@
     "tests": 29,
     "pass": 29,
     "fail": 0,
-    "seconds": 128,
+    "seconds": 133,
     "failed": [],
-    "at": "2026-12-05T18:15:19.653Z"
+    "at": "2026-12-07T06:50:41.002Z"
   },
   "a11y": {
     "tests": 20,
     "pass": 20,
     "fail": 0,
-    "seconds": 25,
+    "seconds": 28,
     "failed": [],
-    "at": "2026-12-05T18:17:49.726Z"
+    "at": "2026-12-07T06:47:49.198Z"
   },
   "visual": {
     "tests": 42,
     "pass": 42,
     "fail": 0,
-    "seconds": 15,
+    "seconds": 57,
     "failed": [],
-    "at": "2026-12-05T18:18:05.213Z"
+    "at": "2026-12-07T07:01:54.164Z"
   },
   "captions-qa": {
     "tests": 38,
@@ -60,59 +60,59 @@
     "at": "2026-12-05T12:46:15.216Z"
   },
   "unit": {
-    "tests": 142,
-    "pass": 142,
+    "tests": 146,
+    "pass": 146,
     "fail": 0,
-    "seconds": 5,
+    "seconds": 6,
     "failed": [],
-    "at": "2026-12-05T18:17:25.004Z"
+    "at": "2026-12-07T06:46:50.826Z"
   },
   "mocked": {
     "tests": 14,
     "pass": 14,
     "fail": 0,
-    "seconds": 18,
+    "seconds": 23,
     "failed": [],
-    "at": "2026-12-05T18:00:56.701Z"
+    "at": "2026-12-07T06:47:13.689Z"
   },
   "csp": {
     "tests": 7,
     "pass": 7,
     "fail": 0,
-    "seconds": 7,
+    "seconds": 8,
     "failed": [],
-    "at": "2026-12-05T18:15:42.241Z"
+    "at": "2026-12-07T06:47:21.451Z"
   },
   "e2e": {
     "tests": 44,
     "pass": 44,
     "fail": 0,
-    "seconds": 320,
+    "seconds": 352,
     "failed": [],
-    "at": "2026-12-05T18:06:23.865Z"
+    "at": "2026-12-07T06:57:57.326Z"
   },
   "compat": {
     "tests": 11,
     "pass": 11,
     "fail": 0,
-    "seconds": 16,
+    "seconds": 21,
     "failed": [],
-    "at": "2026-12-05T18:18:21.427Z"
+    "at": "2026-12-07T06:48:28.356Z"
   },
   "subtitles-qa": {
     "tests": 32,
     "pass": 32,
     "fail": 0,
-    "seconds": 43,
+    "seconds": 45,
     "failed": [],
-    "at": "2026-12-05T18:10:09.251Z"
+    "at": "2026-12-07T06:51:25.524Z"
   },
   "subtitles-robust": {
     "tests": 14,
     "pass": 14,
     "fail": 0,
-    "seconds": 33,
+    "seconds": 40,
     "failed": [],
-    "at": "2026-12-05T18:18:54.596Z"
+    "at": "2026-12-07T06:52:05.398Z"
   }
 }

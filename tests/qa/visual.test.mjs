@@ -22,6 +22,7 @@ after(() => ctx?.close());
 afterEach(async () => { for (const p of ctx.context.pages()) await p.close().catch(() => {}); });
 
 async function compare(page, name) {
+  await page.waitForLoadState('networkidle').catch(() => {}); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(600);   // let the async capability check and fonts settle
   const buf = await page.screenshot({ animations: 'disabled' }), file = join(BASE, `${name}.png`);
   if (!existsSync(file) || process.env.UPDATE_BASELINE === '1') { writeFileSync(file, buf); return { created: true, diff: 0 }; }
   const a = PNG.sync.read(readFileSync(file)), b = PNG.sync.read(buf);

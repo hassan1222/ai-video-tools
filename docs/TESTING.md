@@ -34,6 +34,8 @@ node tests/qa/report.mjs                            # builds docs/QA-REPORT.gene
 ## Burn-in subtitles
 `tests/unit/subtitle-*.test.js` (parser, layout, properties), `tests/qa/subtitles-qa.test.mjs` (frame-accurate timing, untouched frames ~70 dB PSNR, positions/sizes/looks, 12 video kinds, cue edge cases, scripts, flow) and `tests/qa/subtitles-robust.test.mjs` (real AI path, silent video, 9 corruption kinds, bad subtitle files, storage cleanup, speed matrix). Run with `node tests/qa/run-all.mjs subtitles-qa subtitles-robust`.
 
+Animated captions: `tests/unit/subtitle-anim.test.js` (word timing properties, animation states, drawing) and `tests/qa/subtitles-anim.test.mjs` (the look of each animation frame by frame, captions present on every cue and absent in gaps across the WHOLE video for small 320x240, medium 720p and the 900 MB 10-minute 1080p file, all looks x positions, live preview while playing, AI transcription of a 3 minute video, damaged videos with every animation).
+
 ## What this sandbox could NOT test
 
 * **Other browsers.** Only Chromium is available here (Firefox/WebKit downloads are blocked). Safari, iPhone, Firefox and Android were **not tested**.

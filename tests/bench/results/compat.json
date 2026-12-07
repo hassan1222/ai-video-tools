@@ -43,54 +43,54 @@
       "Background Remover✓ should work",
       "Burn-in Subtitles! works, with limitsRunning on the CPU on one thread: expect about 0.7x real time (a 10 minute video takes roughly 7 minutes)."
     ],
-    "at": "2026-12-05T18:18:06.159Z"
+    "at": "2026-12-07T06:48:09.915Z"
   },
   "no-module-workers-/captions/": {
     "phase": "error",
     "message": "This browser can't run the AI worker (Module workers are not supported). Try the latest Chrome, Edge, Firefox or Safari.",
     "uncaught": [],
-    "at": "2026-12-05T18:18:06.660Z"
+    "at": "2026-12-07T06:48:10.553Z"
   },
   "no-module-workers-/remover/": {
     "phase": "error",
     "message": "This browser can't run the AI worker (Module workers are not supported). Try the latest Chrome, Edge, Firefox or Safari.",
     "uncaught": [],
-    "at": "2026-12-05T18:18:06.829Z"
+    "at": "2026-12-07T06:48:10.767Z"
   },
   "no-offscreencanvas": {
     "phase": "error",
-    "at": "2026-12-05T18:18:07.017Z"
+    "at": "2026-12-07T06:48:10.966Z"
   },
   "no-cache-storage": {
     "phase": "done",
     "error": null,
-    "at": "2026-12-05T18:18:07.408Z"
+    "at": "2026-12-07T06:48:11.351Z"
   },
   "device-iPhone 13": {
     "overflow": [],
-    "at": "2026-12-05T18:18:08.314Z"
+    "at": "2026-12-07T06:48:12.440Z"
   },
   "device-Pixel 7": {
     "overflow": [],
-    "at": "2026-12-05T18:18:09.249Z"
+    "at": "2026-12-07T06:48:13.327Z"
   },
   "device-iPad (gen 7)": {
     "overflow": [],
-    "at": "2026-12-05T18:18:10.175Z"
+    "at": "2026-12-07T06:48:14.255Z"
   },
   "cpu-throttle-upscaler": {
     "1": {
-      "seconds": 2.009,
+      "seconds": 2.464,
       "phase": "done"
     },
     "4": {
-      "seconds": 3.99,
+      "seconds": 4.524,
       "phase": "done"
     },
     "6": {
-      "seconds": 4.764,
+      "seconds": 6.602,
       "phase": "done"
     },
-    "at": "2026-12-05T18:18:21.369Z"
+    "at": "2026-12-07T06:48:28.284Z"
   }
 }

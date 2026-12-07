@@ -38,8 +38,9 @@ export function burnSubtitles(file, cues, style = DEFAULT_STYLE, { onProgress, d
           process: (sample) => {
             perf.frames++;
             ctx.drawImage(sample.toCanvasImageSource(), 0, 0, width, height);
-            const cue = activeCue(cues, sample.timestamp + sample.duration / 2);    // the caption that is on screen for most of this frame
-            if (cue) drawCaption(ctx, cue.text, width, height, style);
+            const at = sample.timestamp + sample.duration / 2;
+            const cue = activeCue(cues, at);                                          // the caption that is on screen for most of this frame
+            if (cue) drawCaption(ctx, cue.text, width, height, style, at - cue.start, cue.end - cue.start);
             return new VideoSample(new VideoFrame(canvas, { timestamp: sample.microsecondTimestamp, duration: sample.microsecondDuration }));
           },
         },

@@ -40,6 +40,8 @@ Measured with a 30 fps video and one caption per second (tests/qa/subtitles-robu
 | 1920x1080 | 10 s | 2.3 s | ~131 fps |
 | 3840x2160 | 3 s | 3.5 s | ~26 fps |
 
+Animated captions (word highlight / pop / fade) cost no measurable extra time. Word timings are shared out across each line by word length (the AI model gives line timings, not exact word timings), so the highlight is smooth and close, not frame-exact per word. Large file: the 10 minute 1080p 12 Mbit video (~900 MB) with 60 cues and word highlight took 152 s (3.9x real time) on this CPU-only sandbox; a 3 minute video was transcribed in 38 s (56 cues, longest gap without subtitles 5 s) and burned in correctly.
+
 Automatic captions for an 11 s speech clip took 8.5 s (WER 0). Corrupted videos end in under 0.4 s with a plain-language message and leave no temporary files.
 
 ## Corrupted files

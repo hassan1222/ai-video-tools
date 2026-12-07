@@ -6,7 +6,9 @@ export const FONT_STACK = 'system-ui, "Segoe UI", Roboto, "Helvetica Neue", "Not
 export const SIZES = { small: 0.045, medium: 0.06, large: 0.08 };       // font size as a fraction of the reference height
 export const POSITIONS = ['bottom', 'middle', 'top'];
 export const LOOKS = ['outline', 'yellow', 'box'];
-export const DEFAULT_STYLE = { size: 'medium', position: 'bottom', look: 'outline' };
+export const ANIMS = ['none', 'highlight', 'pop', 'fade'];
+export const DEFAULT_STYLE = { size: 'medium', position: 'bottom', look: 'outline', anim: 'highlight' };
+export const HIGHLIGHT = { outline: '#ffd400', box: '#ffd400', yellow: '#43e0ff' };   // colour of the word being spoken, per look
 
 /** Font size in px for a frame. Reference = the shorter of the height and 3/4 of the width, so portrait video is not tiny and wide video not huge. */
 export function fontPx(w, h, size = 'medium') {
@@ -58,27 +60,103 @@ export function layoutCaption(measureAt, text, w, h, style = DEFAULT_STYLE) {
   return { px, lines, lineHeight, x: w / 2, baselines, boxes, top, blockH };
 }
 
-/** Draw the caption. `ctx` is a 2D context of a w x h canvas. Draws nothing for empty text. */
-export function drawCaption(ctx, text, w, h, style = DEFAULT_STYLE) {
-  if (!text || !text.trim()) return;
+const isSpace = (ch) => /\s/.test(ch);
+/** Words of one laid-out line with their character positions: [{ text, from, to }] (UTF-16 offsets into the line). Scripts without spaces: one word per character. */
+export function wordSpans(line) {
+  const out = [];
+  if (NO_SPACE_SCRIPT.test(line)) { let i = 0; for (const ch of line) { if (!isSpace(ch)) out.push({ text: ch, from: i, to: i + ch.length }); i += ch.length; } return out; }
+  for (const m of line.matchAll(/\S+/g)) out.push({ text: m[0], from: m.index, to: m.index + m[0].length });
+  return out;
+}
+
+/**
+ * When each word is spoken, relative to the start of the cue. Words are not timed individually by the AI, so the cue's time is shared
+ * out by word length, with a little extra after a comma and more after a full stop. Always covers 0..duration without gaps.
+ */
+export function wordTimings(words, duration) {
+  if (!words.length) return [];
+  const d = Math.max(0.001, Number(duration) || 0.001);
+  const wt = words.map((w) => Math.max(1, Array.from(w).length) + (/[.!?…。！？]["')\]]?$/.test(w) ? 3 : /[,;:，、]["')\]]?$/.test(w) ? 1.5 : 0));
+  const sum = wt.reduce((a, b) => a + b, 0); let t = 0;
+  return wt.map((x, i) => { const start = t; t = i === wt.length - 1 ? d : t + d * x / sum; return { start, end: t }; });
+}
+
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const easeOutBack = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+/** What every word looks like at time t (seconds into the cue). Pure, so the animation can be unit-tested. */
+export function frameState(anim, timings, t, dur) {
+  let alpha = 1, rise = 0;
+  if (anim === 'fade') { const a = clamp01(t / 0.2), b = clamp01((dur - t) / 0.15); alpha = Math.min(a, b); rise = (1 - a) * 0.3; }
+  const words = timings.map((w, i) => {
+    if (anim === 'highlight') { const hi = t >= w.start && (t < w.end || i === timings.length - 1); return { visible: true, hi, scale: hi ? 1 + 0.12 * clamp01((t - w.start) / 0.08) : 1 }; }
+    if (anim === 'pop') { const age = t - w.start; return { visible: age >= 0, hi: false, scale: age >= 0 && age < 0.2 ? 0.55 + 0.45 * easeOutBack(age / 0.2) : 1 }; }
+    return { visible: true, hi: false, scale: 1 };
+  });
+  return { alpha, rise, words };
+}
+
+const layouts = new Map();
+/** Layout plus the position of every word, cached per text and size (the same caption is drawn for many frames). */
+function layoutWithWords(ctx, text, w, h, style) {
+  const key = `${w}x${h}|${style.size}|${style.position}|${text}`;
+  let hit = layouts.get(key); if (hit) return hit;
   const measureAt = (px, t) => { ctx.font = `700 ${px}px ${FONT_STACK}`; return ctx.measureText(t).width; };
   const L = layoutCaption(measureAt, text, w, h, style);
+  const words = [];
+  L.lines.forEach((line, li) => {
+    const lw = measureAt(L.px, line), x0 = L.x - lw / 2;
+    for (const sp of wordSpans(line)) { const before = measureAt(L.px, line.slice(0, sp.from)), ww = measureAt(L.px, sp.text); words.push({ text: sp.text, line: li, cx: x0 + before + ww / 2 }); }
+  });
+  hit = { L, words };
+  if (layouts.size > 400) layouts.clear();
+  layouts.set(key, hit);
+  return hit;
+}
+
+/**
+ * Draw the caption. `ctx` is a 2D context of a w x h canvas. Draws nothing for empty text.
+ * `t` / `dur`: seconds into the cue and the cue's length, used by the animations (style.anim). Without them the caption is drawn static.
+ */
+export function drawCaption(ctx, text, w, h, style = DEFAULT_STYLE, t = null, dur = null) {
+  if (!text || !text.trim()) return;
+  const { L, words } = layoutWithWords(ctx, text, w, h, style);
   if (!L.lines.length) return;
+  let anim = t == null ? 'none' : (style.anim ?? 'none');
+  if (isRtl(text)) anim = anim === 'pop' ? 'fade' : anim === 'highlight' ? 'none' : anim;       // joined scripts cannot be split into separately animated words
+  const st = anim === 'none' ? null : frameState(anim, wordTimings(words.map((x) => x.text), dur ?? 1), t, dur ?? 1);
+  if (st && st.alpha <= 0) return;
   ctx.save();
   ctx.font = `700 ${L.px}px ${FONT_STACK}`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.miterLimit = 2;
-  if (style.look === 'box') {
+  if (st) { ctx.globalAlpha = st.alpha; ctx.translate(0, L.px * st.rise); }
+  const box = style.look === 'box';
+  const base = box ? '#fff' : style.look === 'yellow' ? '#ffe14a' : '#fff';
+  const perWord = st && (anim === 'highlight' || anim === 'pop');
+  if (box) {
     ctx.fillStyle = 'rgba(0,0,0,0.68)';
-    for (const b of L.boxes) { const r = Math.round(L.px * 0.2); ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, r); ctx.fill(); }
-    ctx.fillStyle = '#fff';
+    L.boxes.forEach((b, li) => {
+      if (perWord && anim === 'pop' && !words.some((x, i) => x.line === li && st.words[i].visible)) return;   // a line's box appears with its first word
+      const r = Math.round(L.px * 0.2); ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, r); ctx.fill();
+    });
+  } else { ctx.strokeStyle = '#000'; ctx.lineWidth = Math.max(2, L.px * 0.16); }
+  if (!perWord) {
+    ctx.fillStyle = base;
+    L.lines.forEach((line, i) => {
+      ctx.direction = isRtl(line) ? 'rtl' : 'ltr';
+      if (!box) ctx.strokeText(line, L.x, L.baselines[i]);
+      ctx.fillText(line, L.x, L.baselines[i]);
+    });
   } else {
-    ctx.fillStyle = style.look === 'yellow' ? '#ffe14a' : '#fff';
-    ctx.strokeStyle = '#000'; ctx.lineWidth = Math.max(2, L.px * 0.16);
+    const draw = (stroke) => words.forEach((wd, i) => {
+      const s = st.words[i]; if (!s.visible) return;
+      const y = L.baselines[wd.line];
+      ctx.save(); ctx.translate(wd.cx, y - L.px * 0.3); ctx.scale(s.scale, s.scale);
+      if (stroke) ctx.strokeText(wd.text, 0, L.px * 0.3);
+      else { ctx.fillStyle = s.hi ? HIGHLIGHT[style.look] ?? HIGHLIGHT.outline : base; ctx.fillText(wd.text, 0, L.px * 0.3); }
+      ctx.restore();
+    });
+    if (!box) draw(true);      // all outlines first, so a neighbour's outline never covers a letter
+    draw(false);
   }
-  L.lines.forEach((line, i) => {
-    ctx.direction = isRtl(line) ? 'rtl' : 'ltr';
-    if (style.look !== 'box') ctx.strokeText(line, L.x, L.baselines[i]);
-    ctx.fillText(line, L.x, L.baselines[i]);
-  });
   ctx.restore();
 }

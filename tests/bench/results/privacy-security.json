@@ -1,10 +1,10 @@
 {
   "network-captions": {
-    "requests": 21,
+    "requests": 23,
     "hosts": {
       "127.0.0.1": 2,
       "cdn.jsdelivr.net": 3,
-      "huggingface.co": 14,
+      "huggingface.co": 16,
       "us.aws.cdn.hf.co": 2
     },
     "methods": [
@@ -13,20 +13,16 @@
     "bodySendingCalls": 0,
     "unexpectedHosts": [],
     "leaksOfFilename": 0,
-    "at": "2026-12-05T18:13:20.421Z"
+    "at": "2026-12-07T06:48:37.552Z"
   },
   "network-upscaler": {
-    "requests": 1,
-    "hosts": {
-      "blob": 1
-    },
-    "methods": [
-      "GET"
-    ],
+    "requests": 0,
+    "hosts": {},
+    "methods": [],
     "bodySendingCalls": 0,
     "unexpectedHosts": [],
     "leaksOfFilename": 0,
-    "at": "2026-12-05T18:13:23.084Z"
+    "at": "2026-12-07T06:48:40.238Z"
   },
   "network-remover": {
     "requests": 12,
@@ -42,7 +38,7 @@
     "bodySendingCalls": 0,
     "unexpectedHosts": [],
     "leaksOfFilename": 0,
-    "at": "2026-12-05T18:13:33.988Z"
+    "at": "2026-12-07T06:48:51.656Z"
   },
   "storage-audit": {
     "localStorage": [],
@@ -58,134 +54,134 @@
     "opfsTmpFiles": 0,
     "markerInStorage": false,
     "usageMB": 89,
-    "at": "2026-12-05T18:13:56.339Z"
+    "at": "2026-12-07T06:49:14.479Z"
   },
   "xss-captions": {
     "suggestedFilename": "a_txt.4pm.srt",
-    "at": "2026-12-05T18:14:24.414Z"
+    "at": "2026-12-07T06:49:41.484Z"
   },
   "xss-upscaler": {
     "suggestedFilename": "a_txt.4pm-720p.mp4",
-    "at": "2026-12-05T18:14:35.980Z"
+    "at": "2026-12-07T06:49:54.334Z"
   },
   "malformed-captions-zero_bytes": {
     "phase": "error",
     "message": "This file couldn't be read. Is it a video or audio file? Try MP4, MOV, WebM, MP3 or WAV.",
     "crashed": false,
     "uncaught": [],
-    "at": "2026-12-05T18:15:15.608Z"
+    "at": "2026-12-07T06:50:35.641Z"
   },
   "malformed-captions-random_bytes_mp4": {
     "phase": "error",
     "message": "This file couldn't be read. Is it a video or audio file? Try MP4, MOV, WebM, MP3 or WAV.",
     "crashed": false,
     "uncaught": [],
-    "at": "2026-12-05T18:15:15.868Z"
+    "at": "2026-12-07T06:50:35.901Z"
   },
   "malformed-captions-random_bytes_wav": {
     "phase": "error",
     "message": "This file couldn't be read. Is it a video or audio file? Try MP4, MOV, WebM, MP3 or WAV.",
     "crashed": false,
     "uncaught": [],
-    "at": "2026-12-05T18:15:16.112Z"
+    "at": "2026-12-07T06:50:36.119Z"
   },
   "malformed-captions-truncated_MP4_30_": {
     "phase": "error",
     "message": "This file couldn't be read. Is it a video or audio file? Try MP4, MOV, WebM, MP3 or WAV.",
     "crashed": false,
     "uncaught": [],
-    "at": "2026-12-05T18:15:16.356Z"
+    "at": "2026-12-07T06:50:36.336Z"
   },
   "malformed-captions-truncated_MP4_moov_missing_": {
     "phase": "error",
     "message": "This file couldn't be read. Is it a video or audio file? Try MP4, MOV, WebM, MP3 or WAV.",
     "crashed": false,
     "uncaught": [],
-    "at": "2026-12-05T18:15:16.650Z"
+    "at": "2026-12-07T06:50:36.583Z"
   },
   "malformed-captions-text_file_named_mp4": {
     "phase": "error",
     "message": "This file couldn't be read. Is it a video or audio file? Try MP4, MOV, WebM, MP3 or WAV.",
     "crashed": false,
     "uncaught": [],
-    "at": "2026-12-05T18:15:16.900Z"
+    "at": "2026-12-07T06:50:36.820Z"
   },
   "malformed-upscaler-zero_bytes": {
     "phase": "error",
     "message": "This doesn't look like a video file. Try MP4, MOV or WebM.",
     "crashed": false,
     "uncaught": [],
-    "at": "2026-12-05T18:15:17.093Z"
+    "at": "2026-12-07T06:50:37.010Z"
   },
   "malformed-upscaler-random_bytes_mp4": {
     "phase": "error",
     "message": "This doesn't look like a video file. Try MP4, MOV or WebM.",
     "crashed": false,
     "uncaught": [],
-    "at": "2026-12-05T18:15:17.304Z"
+    "at": "2026-12-07T06:50:37.217Z"
   },
   "malformed-upscaler-random_bytes_wav": {
     "phase": "error",
     "message": "This doesn't look like a video file. Try MP4, MOV or WebM.",
     "crashed": false,
     "uncaught": [],
-    "at": "2026-12-05T18:15:17.486Z"
+    "at": "2026-12-07T06:50:37.447Z"
   },
   "malformed-upscaler-truncated_MP4_30_": {
     "phase": "error",
     "message": "This doesn't look like a video file. Try MP4, MOV or WebM.",
     "crashed": false,
     "uncaught": [],
-    "at": "2026-12-05T18:15:17.665Z"
+    "at": "2026-12-07T06:50:37.635Z"
   },
   "malformed-upscaler-truncated_MP4_moov_missing_": {
     "phase": "error",
     "message": "This doesn't look like a video file. Try MP4, MOV or WebM.",
     "crashed": false,
     "uncaught": [],
-    "at": "2026-12-05T18:15:17.849Z"
+    "at": "2026-12-07T06:50:37.850Z"
   },
   "malformed-upscaler-text_file_named_mp4": {
     "phase": "error",
     "message": "This doesn't look like a video file. Try MP4, MOV or WebM.",
     "crashed": false,
     "uncaught": [],
-    "at": "2026-12-05T18:15:18.049Z"
+    "at": "2026-12-07T06:50:38.065Z"
   },
   "malformed-remover-zero_bytes": {
     "phase": "error",
     "message": "This image couldn't be opened (it may be damaged, too large for this device, or not a JPG, PNG or WebP).",
     "crashed": false,
     "uncaught": [],
-    "at": "2026-12-05T18:15:18.215Z"
+    "at": "2026-12-07T06:50:38.235Z"
   },
   "malformed-remover-random_bytes_png": {
     "phase": "error",
     "message": "This image couldn't be opened (it may be damaged, too large for this device, or not a JPG, PNG or WebP).",
     "crashed": false,
     "uncaught": [],
-    "at": "2026-12-05T18:15:18.361Z"
+    "at": "2026-12-07T06:50:38.453Z"
   },
   "malformed-remover-truncated_JPEG_30_": {
     "phase": "error",
     "message": "This image couldn't be opened (it may be damaged, too large for this device, or not a JPG, PNG or WebP).",
     "crashed": false,
     "uncaught": [],
-    "at": "2026-12-05T18:15:18.543Z"
+    "at": "2026-12-07T06:50:38.639Z"
   },
   "malformed-remover-PNG_claiming_60000x60000": {
     "phase": "error",
     "message": "This image couldn't be opened (it may be damaged, too large for this device, or not a JPG, PNG or WebP).",
     "crashed": false,
     "uncaught": [],
-    "at": "2026-12-05T18:15:18.716Z"
+    "at": "2026-12-07T06:50:38.814Z"
   },
   "malformed-remover-text_file_named_jpg": {
     "phase": "error",
     "message": "This image couldn't be opened (it may be damaged, too large for this device, or not a JPG, PNG or WebP).",
     "crashed": false,
     "uncaught": [],
-    "at": "2026-12-05T18:15:18.871Z"
+    "at": "2026-12-07T06:50:39.001Z"
   },
   "npm-audit": {
     "production": {
@@ -204,7 +200,7 @@
       "critical": 0,
       "total": 3
     },
-    "at": "2026-12-05T18:15:19.577Z"
+    "at": "2026-12-07T06:50:40.923Z"
   },
   "licences": {
     "libraries": {
@@ -216,16 +212,16 @@
       "Whisper tiny/base (OpenAI)": "MIT",
       "SlimSAM-77 (Xenova/slimsam-77-uniform)": "Apache-2.0"
     },
-    "at": "2026-12-05T18:15:19.579Z"
+    "at": "2026-12-07T06:50:40.925Z"
   },
   "external-urls": {
     "urls": [
       "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1"
     ],
-    "at": "2026-12-05T18:15:19.581Z"
+    "at": "2026-12-07T06:50:40.929Z"
   },
   "xss-remover": {
     "suggestedFilename": "a_txt.4pm-cutout.png",
-    "at": "2026-12-05T18:15:15.158Z"
+    "at": "2026-12-07T06:50:35.136Z"
   }
 }

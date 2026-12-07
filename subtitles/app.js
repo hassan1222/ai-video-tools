@@ -20,6 +20,7 @@ const el = { app: $('#app'), start: $('#start'), work: $('#work'), error: $('#er
 
 const state = { file: null, cues: [], imported: null, runId: 0, abort: null, job: null, url: null, resultUrl: null, result: null, style: { ...DEFAULT_STYLE }, lastPaint: '' };
 let transcriber = null;
+globalThis.__cues = () => state.cues.map((c) => ({ start: c.start, end: c.end, text: c.text }));   // read-only view for tests
 const phase = (p) => { el.app.dataset.phase = p; };
 const usable = () => state.cues.filter((c) => c.text.trim());
 
@@ -56,11 +57,12 @@ function sizePreview() {
 function paint() {
   if (el.app.dataset.phase === 'done') { if (state.lastPaint !== 'done') { ovCtx.clearRect(0, 0, el.ov.width, el.ov.height); state.lastPaint = 'done'; } return; }
   const c = activeCue(state.cues, el.video.currentTime);
-  const key = `${c ? state.cues.indexOf(c) + c.text : ''}|${state.style.size}${state.style.position}${state.style.look}|${el.ov.width}`;
+  const animated = c && state.style.anim !== 'none';
+  const key = `${c ? state.cues.indexOf(c) + c.text : ''}|${state.style.size}${state.style.position}${state.style.look}${state.style.anim}|${el.ov.width}|${animated ? Math.floor((el.video.currentTime - c.start) * 60) : ''}`;
   if (key === state.lastPaint) return;
   state.lastPaint = key;
   ovCtx.clearRect(0, 0, el.ov.width, el.ov.height);
-  if (c) drawCaption(ovCtx, c.text, el.ov.width, el.ov.height, state.style);
+  if (c) drawCaption(ovCtx, c.text, el.ov.width, el.ov.height, state.style, el.video.currentTime - c.start, c.end - c.start);
   const now = c ? state.cues.indexOf(c) : -1;
   el.cues.querySelectorAll('li.now').forEach((li) => li.classList.remove('now'));
   const li = now >= 0 ? el.cues.querySelector(`li[data-i="${now}"]`) : null;
