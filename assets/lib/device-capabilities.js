@@ -20,7 +20,7 @@ export async function detectCapabilities(env = globalThis) {
   if (c.webcodecs.videoDecoder) c.decode = await codecSupport(env.VideoDecoder, { h264: { codec: 'avc1.640028' }, vp9: { codec: 'vp09.00.10.08' }, av1: { codec: 'av01.0.04M.08' }, hevc: { codec: 'hvc1.1.6.L93.B0' } });
   let simd = false; try { simd = env.WebAssembly?.validate(SIMD_PROBE) ?? false; } catch { /* no wasm */ }
   c.wasm = { supported: has('WebAssembly'), simd, threads: has('SharedArrayBuffer') && !!env.crossOriginIsolated };
-  c.workers = { worker: has('Worker'), moduleWorker: (() => { let url; try { let ok = false; url = env.URL.createObjectURL(new env.Blob([''], { type: 'text/javascript' })); const w = new env.Worker(url, { get type() { ok = true; return 'classic'; } }); w.terminate(); return ok; } catch { return false; } finally { if (url) env.URL.revokeObjectURL(url); } })() };
+  c.workers = { worker: has('Worker'), moduleWorker: (() => { try { let ok = false; const w = new env.Worker(new URL('./probe-worker.js', import.meta.url).href, { get type() { ok = true; return 'classic'; } }); w.addEventListener?.('error', (e) => e.preventDefault?.()); w.onerror = (e) => { e?.preventDefault?.(); }; const t = setTimeout(() => w.terminate(), 400); t?.unref?.(); return ok; } catch { return false; } })() };
   c.canvas = { offscreen: has('OffscreenCanvas'), imageBitmap: has('createImageBitmap') };
   c.storage = { cacheStorage: has('caches'), indexedDB: has('indexedDB') };
   try { const e = await nav.storage?.estimate?.(); c.storage.quotaMB = e?.quota ? Math.round(e.quota / 1048576) : null; c.storage.usageMB = e?.usage ? Math.round(e.usage / 1048576) : 0; } catch { /* ignore */ }

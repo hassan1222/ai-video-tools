@@ -15,7 +15,8 @@
     "qa:setup": "node tests/qa/setup-data.mjs",
     "bench:compare": "node tests/bench/compare.mjs",
     "qa": "node tests/qa/run-all.mjs",
-    "bench:lighthouse": "node tests/bench/lighthouse.mjs"
+    "bench:lighthouse": "node tests/bench/lighthouse.mjs",
+    "test:matrix": "node tests/matrix/run.mjs --engines chromium,firefox,webkit --tag full-all && node tests/matrix/report.mjs"
   },
   "devDependencies": {
     "@huggingface/transformers": "3.5.1",

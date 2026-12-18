@@ -1,7 +1,7 @@
 import { renderChrome, $, acceptFiles, download, baseName, show, setProgress } from '../assets/lib/ui.js';
 import { probeVideo, upscaleVideo } from '../assets/lib/video-upscale.js';
 import { planUpscale, qualityLabel, formatDuration, formatBytes, etaSeconds, noUpscaleMessage } from '../assets/lib/upscale-plan.js';
-import { MediaError } from '../assets/lib/audio-extract.js';
+import { MediaError, looksLikeMedia } from '../assets/lib/audio-extract.js';
 import { preflight, applyPreflight } from '../assets/lib/preflight.js';
 
 renderChrome('upscaler');
@@ -168,7 +168,8 @@ async function start(file, supported, forcedScale) {
   if (state.file !== file) {
     if (state.origUrl) URL.revokeObjectURL(state.origUrl);
     state.origUrl = URL.createObjectURL(file);
-    el.vb.src = state.origUrl;
+    // only point the player at data that looks like media (some browser media back-ends crash on anything else)
+    if (looksLikeMedia(new Uint8Array(await file.slice(0, 200).arrayBuffer()))) el.vb.src = state.origUrl; else el.vb.removeAttribute('src');
   }
   state.result?.dispose?.(); state.file = file; state.result = null;
   resetCompare();

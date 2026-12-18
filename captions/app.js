@@ -1,6 +1,6 @@
 import { renderChrome, $, acceptFiles, download, baseName, show, setProgress } from '../assets/lib/ui.js';
 import { preflight, applyPreflight } from '../assets/lib/preflight.js';
-import { extractAudio, MediaError } from '../assets/lib/audio-extract.js';
+import { extractAudio, MediaError, looksLikeMedia } from '../assets/lib/audio-extract.js';
 import { Transcriber } from '../assets/lib/transcriber.js';
 import { buildCues, activeCue, srtTime, toSrt, toVtt, toTxt } from '../assets/lib/captions-format.js';
 import { parseSubtitles } from '../assets/lib/subtitle-parse.js';
@@ -84,6 +84,12 @@ function sizePreview() {
   state.lastPaint = '';
   paint();
 }
+/** Scroll only the caption list (never the page) so the active line stays visible without fighting the user's scrolling. */
+function keepInView(li) {
+  const box = el.cues; if (!box || box.scrollHeight <= box.clientHeight) return;
+  const top = li.offsetTop, bottom = top + li.offsetHeight;
+  if (top < box.scrollTop) box.scrollTop = top; else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
+}
 function paint() {
   if (el.app.dataset.phase === 'done') { if (state.lastPaint !== 'done') { ovCtx.clearRect(0, 0, el.ov.width, el.ov.height); state.lastPaint = 'done'; } return; }
   const c = activeCue(state.cues, el.video.currentTime);
@@ -95,13 +101,20 @@ function paint() {
   ovCtx.clearRect(0, 0, el.ov.width, el.ov.height);
   if (c) drawCaption(ovCtx, c.text, el.ov.width, el.ov.height, state.style, el.video.currentTime - c.start, c.end - c.start);
   const now = c ? state.cues.indexOf(c) : -1;
+  if (now === state.nowIdx && (now < 0 || state.nowEl?.isConnected)) return;      // the list only changes when the active line changes (no DOM work on every frame)
+  state.nowIdx = now;
   el.cues.querySelectorAll('li.now').forEach((li) => li.classList.remove('now'));
-  const li = now >= 0 ? el.cues.querySelector(`li[data-i="${now}"]`) : null;
-  if (li) { li.classList.add('now'); if (!el.video.paused && !li.contains(document.activeElement)) li.scrollIntoView({ block: 'nearest' }); }
+  const li = now >= 0 ? el.cues.querySelector(`li[data-i="${now}"]`) : null; state.nowEl = li;
+  if (li) { li.classList.add('now'); if (!el.video.paused && !li.contains(document.activeElement)) keepInView(li); }
 }
 el.video.addEventListener('loadedmetadata', sizePreview);
 ['timeupdate', 'seeked', 'play', 'pause', 'loadeddata'].forEach((e) => el.video.addEventListener(e, paint));
-(function loop() { if (!el.video.paused) paint(); requestAnimationFrame(loop); })();
+/* While the finger or wheel is scrolling the page, or the preview is off screen, the word-by-word animation is not redrawn every frame:
+   the page stays smooth to scroll, and the caption still updates a few times a second through the video's own events. */
+let scrolling = false, scrollTimer = 0, onScreen = true;
+addEventListener('scroll', () => { scrolling = true; clearTimeout(scrollTimer); scrollTimer = setTimeout(() => { scrolling = false; }, 160); }, { passive: true });
+try { new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; }).observe(el.video); } catch { /* old browsers: always draw */ }
+(function loop() { if (!el.video.paused && !scrolling && onScreen) paint(); requestAnimationFrame(loop); })();
 
 el.styles.addEventListener('click', (e) => {
   const b = e.target.closest('.chip'); if (!b) return;
@@ -168,7 +181,10 @@ async function start(file, supported) {
   if (state.resultUrl) { URL.revokeObjectURL(state.resultUrl); state.resultUrl = null; }
   state.file = file; state.cues = state.imported ? state.imported.map((c) => ({ ...c })) : [];
   if (state.url) URL.revokeObjectURL(state.url);
-  state.url = URL.createObjectURL(file); setVideo(state.url);
+  state.url = URL.createObjectURL(file);
+  // Only point the player at data that looks like media: some browser media back-ends crash on anything else.
+  if (looksLikeMedia(new Uint8Array(await file.slice(0, 200).arrayBuffer()))) setVideo(state.url); else { el.video.removeAttribute('src'); el.video.load(); }
+  if (stale()) return;
   el.title.textContent = file.name; state.lastPaint = '';
   show(el.start, false); show(el.work, true); show(el.done, false); show(el.actions, true); show(el.cancel, false);
   el.app.classList.add('working'); renderCues(); el.create.disabled = true; applyBurnAvailability();

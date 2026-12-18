@@ -143,7 +143,7 @@ body.dragging .drop { background: var(--s2); }
 .drop.disabled { opacity: .55; cursor: not-allowed; } .drop.disabled:hover { border-color: var(--ln); }
 .opts { display: flex; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-top: 18px; color: var(--mu); font-size: 14px; align-items: center; }
 .opts label { display: inline-flex; align-items: center; gap: 8px; }
-.opts input[type=checkbox] { accent-color: var(--acl); width: 16px; height: 16px; }
+.opts input[type=checkbox] { accent-color: var(--acl); width: 24px; height: 24px; }
 .badges { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
 .badge { padding: 7px 13px; border: 1px solid var(--ln); border-radius: 999px; font: 500 12px "JetBrains Mono", monospace; letter-spacing: .04em; text-transform: uppercase; color: var(--mu); }
 .note { color: var(--mu); font-size: 14px; margin: 14px 0 0; }
@@ -330,3 +330,5 @@ pre { white-space: pre-wrap; word-break: break-word; background: var(--s1); bord
   .hin { gap: 4px; padding: 0 12px; } nav.main a, .navbtn { padding: 10px 8px; } .wm { font-size: 13px; letter-spacing: -.03em; } .brand { gap: 8px; }
   .searchbtn, .themebtn { width: 36px; height: 36px; }
 }
+.cues { position: relative; }
+.opts label, .start label:has(input[type="checkbox"]) { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; }
