@@ -102,11 +102,11 @@ async function rmClick(page, fx, fy) { const b = await page.locator('#view').bou
 test('remover: whole flow with the mock - select, toggle, undo, size steps, export', async () => {
   await mock({}); const { page, errors } = await openPage(ctx, '/remover/');
   assert.equal(await drop(page, rmScene().file, RM_END), 'ready');
-  await page.click('#clear');                                              // start from a blank slate (the page removes the background by itself first)
+  await page.click('#fix-toggle'); await page.click('#clear');             // start from a blank slate (the page removes the background by itself first)
   await rmClick(page, 170 / 640, 330 / 480); assert.equal(await page.textContent('#summary'), '✓ 1 object kept');
   await rmClick(page, 470 / 640, 320 / 480); assert.equal(await page.textContent('#summary'), '✓ 2 objects kept');
-  await rmClick(page, 170 / 640, 330 / 480); assert.equal(await page.textContent('#summary'), '✓ 1 object kept');   // toggles off
-  await page.click('#larger'); await page.click('#smaller'); await page.click('#undo'); assert.equal(await page.textContent('#summary'), '');
+  await page.click('#mode-erase'); await rmClick(page, 170 / 640, 330 / 480); assert.equal(await page.textContent('#summary'), '✓ 1 object kept');   // Remove: tapping a kept object takes it out
+  await page.click('#undo'); assert.equal(await page.textContent('#summary'), '');
   assert.deepEqual(errors.filter((e) => !/favicon/.test(e)), []);
 });
 test('remover: failed model download -> clear message -> retry works', async () => {
@@ -117,7 +117,7 @@ test('remover: failed model download -> clear message -> retry works', async () 
 test('remover: a segmentation failure mid-session is reported and the user can carry on', async () => {
   await mock({ failSamOnCall: 15, failSamMessage: 'decoder exploded' }); const { page } = await openPage(ctx, '/remover/');   // calls 1-13 are the automatic first pass
   assert.equal(await drop(page, rmScene().file, RM_END), 'ready');
-  await page.click('#clear');
+  await page.click('#fix-toggle'); await page.click('#clear');
   await rmClick(page, 170 / 640, 330 / 480); assert.equal(await page.textContent('#summary'), '✓ 1 object kept');
   await rmClick(page, 470 / 640, 320 / 480);                              // 2nd decoder call fails
   assert.match(await page.textContent('#status'), /decoder exploded|Couldn't select/); assert.equal(await page.textContent('#summary'), '✓ 1 object kept', 'earlier selection is intact');

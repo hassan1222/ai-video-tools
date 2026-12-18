@@ -15,8 +15,8 @@
 <body data-page="remover" data-base="../" data-pending>
   <main class="wrap tool" id="app" data-phase="idle">
     <section class="start" id="start">
-      <h1>Remove the background, keep what you pick</h1>
-      <p class="sub">Drop a photo. The background is removed automatically, then add back anything you want.</p>
+      <h1>Remove the background from a photo</h1>
+      <p class="sub">Drop a photo. The background is removed for you, and you download a PNG with a clear background.</p>
       <div id="error" class="error" role="alert" hidden></div>
       <label class="drop" id="zone" tabindex="0">
         <span class="pick">Choose a photo</span>
@@ -25,41 +25,45 @@
         <input type="file" id="file" accept="image/*">
       </label>
       <p class="note" id="note" hidden></p>
-      <div class="badges"><span class="badge">Pick one or many objects</span><span class="badge">No upload</span><span class="badge">Transparent PNG</span></div>
+      <div class="badges"><span class="badge">No upload</span><span class="badge">No sign-up</span><span class="badge">Free</span></div>
     </section>
 
     <section id="work" hidden>
-      <div class="stage" id="stage">
-        <canvas id="view" tabindex="0" role="application" aria-label="Your photo. Click an object to keep it, or use the arrow keys to move a crosshair and press Enter."></canvas>
-        <div class="hint" id="hint">Click an object to keep it</div>
-      </div>
-      <div class="panel">
-        <div class="bar indeterminate" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
-        <p class="status" id="status" role="status"></p>
-        <div class="toolbar" id="tools" hidden>
-          <span class="group" role="group" aria-label="Size of the last pick">
-            <button class="chip" id="smaller" type="button" title="Select less of the last object (e.g. just the face)">− Smaller</button>
-            <button class="chip" id="larger" type="button" title="Select more of the last object (e.g. the whole animal)">+ Larger</button>
-          </span>
-          <span class="group" role="group" aria-label="Tool">
-            <button class="chip" id="mode-pick" type="button" aria-pressed="true" title="Click an object to add it back, or a kept object to remove it">Pick object</button>
-            <button class="chip" id="mode-add" type="button" aria-pressed="false" title="Paint over anything you want back">Paint back</button>
-            <button class="chip" id="mode-erase" type="button" aria-pressed="false" title="Paint over anything you want gone">Erase</button>
-            <label class="chip" id="brush-wrap" hidden>Brush <input id="brush" type="range" min="1" max="30" value="8" aria-label="Brush size"></label>
-          </span>
-          <span class="group">
-            <button class="chip" id="undo" type="button" title="Undo (Ctrl+Z)">Undo</button>
-            <button class="chip" id="clear" type="button">Clear</button>
-            <button class="chip" id="preview" type="button" aria-pressed="false" title="See the transparent result">Preview cut-out</button>
-          </span>
+      <div class="rm">
+        <div class="stage" id="stage">
+          <canvas id="view" tabindex="0" role="application" aria-label="Your photo. If nothing was picked automatically, click the object to keep, or use the arrow keys to move a crosshair and press Enter."></canvas>
+          <div class="cmp" id="cmp" hidden>
+            <span class="cmp-tag cmp-l mo">Before</span><span class="cmp-tag cmp-r mo">After</span>
+            <div class="cmp-line"></div>
+            <div class="cmp-knob" id="knob" role="slider" tabindex="0" aria-label="Before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div>
+          </div>
+          <div class="hint" id="hint">Click or paint what you want to keep</div>
         </div>
-        <div class="done">
-          <span class="ok" id="summary"></span>
-          <span class="actions">
+        <aside class="rm-side">
+          <div class="rm-head">
+            <h2 id="result-title" hidden>Background removed</h2>
+            <p class="ok" id="summary"></p>
+          </div>
+          <div class="bar indeterminate" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
+          <p class="status" id="status" role="status"></p>
+          <div class="rm-btns">
             <button class="btn big" id="save" type="button" disabled>⬇ Download PNG</button>
             <button class="btn secondary" id="again" type="button">New photo</button>
-          </span>
-        </div>
+          </div>
+          <button class="linkbtn fixlink" id="fix-toggle" type="button" aria-expanded="false" aria-controls="tools" hidden>Fix the edges</button>
+          <div class="fixcard" id="tools" hidden>
+            <div class="seg" role="group" aria-label="What to do">
+              <button class="chip" id="mode-add" type="button" aria-pressed="true" title="Paint over anything you want back (text, thin parts, hair)">Add back</button>
+              <button class="chip" id="mode-erase" type="button" aria-pressed="false" title="Paint over anything you want gone">Remove</button>
+            </div>
+            <label class="brush" id="brush-wrap">Brush size <input id="brush" type="range" min="1" max="30" value="8" aria-label="Brush size"></label>
+            <div class="fixrow">
+              <button class="chip" id="undo" type="button" title="Undo (Ctrl+Z)">Undo</button>
+              <button class="chip" id="clear" type="button">Start over</button>
+              <button class="btn secondary" id="fix-done" type="button">Done</button>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
   </main>

@@ -24,7 +24,7 @@ async function open(file) {
   let crashed = false; page.on('crash', () => { crashed = true; });
   const m = await measure(page, PROFILE, async () => { await page.setInputFiles('#file', file); await page.waitForSelector('#app[data-phase="ready"], #app[data-phase="error"]', { timeout: 600_000 }); });
   // The page removes the background by itself first; these tests measure clicks from a blank slate.
-  if (await page.getAttribute('#app', 'data-phase').catch(() => '') === 'ready' && await page.isEnabled('#clear').catch(() => false)) await page.click('#clear');
+  if (await page.getAttribute('#app', 'data-phase').catch(() => '') === 'ready' && await page.isVisible('#fix-toggle').catch(() => false)) { await page.click('#fix-toggle'); await page.click('#clear'); }
   return { page, errors, seconds: m.ms / 1000, peakRssMb: m.peakRssMb, crashed: () => crashed, phase: await page.getAttribute('#app', 'data-phase').catch(() => 'crashed') };
 }
 async function clickFrac(page, fx, fy) { const b = await page.locator('#view').boundingBox(); await page.mouse.click(b.x + fx * b.width, b.y + fy * b.height); await page.waitForSelector('#app[data-phase="ready"]'); }
@@ -111,7 +111,7 @@ for (const [vw, vh, dpr] of [[1280, 720, 1], [390, 780, 3], [1920, 1080, 1.5], [
     const cdp = await ctx.context.newCDPSession(page);
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: vw, height: vh, deviceScaleFactor: dpr, mobile: false });
     await page.setInputFiles('#file', scene('two').file); await page.waitForSelector('#app[data-phase="ready"]', { timeout: 300_000 });
-    await page.click('#clear');
+    await page.click('#fix-toggle'); await page.click('#clear');
     const left = scene('two').objects[0].click;
     await clickFrac(page, left[0] / W, left[1] / H);
     const o = decode(await savePng(page, `qa-map-${vw}.png`));
@@ -122,25 +122,24 @@ for (const [vw, vh, dpr] of [[1280, 720, 1], [390, 780, 3], [1920, 1080, 1.5], [
 }
 
 // ---------- seeded random-operation fuzz ----------
-test('fuzz: 80 random clicks / undo / clear / size / preview / Ctrl+Z keep the UI consistent and exports valid', async (t) => {
+test('fuzz: 80 random clicks / undo / clear / mode switches / Ctrl+Z keep the UI consistent and exports valid', async (t) => {
   const { page, errors } = await openPage(ctx, '/remover/');
   await page.setInputFiles('#file', scene('two').file); await page.waitForSelector('#app[data-phase="ready"]', { timeout: 300_000 });
-  await page.click('#clear');
+  await page.click('#fix-toggle'); await page.click('#clear');
   let seed = 20260101; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
   const count = async () => Number(/(\d+) object/.exec(await page.textContent('#summary'))?.[1] ?? 0);
-  const log2 = []; let exports = 0;
+  const log2 = []; let exports = 0, erasing = false;
   for (let i = 0; i < 80; i++) {
     const before = await count(), r = rnd(); let op;
-    if (r < 0.45) { op = 'click'; const p = rnd() < 0.6 ? scene('two').objects[Math.floor(rnd() * 2)].click.map((v, k) => v + (rnd() - 0.5) * (k ? 120 : 60)) : [rnd() * W, rnd() * H]; await clickFrac(page, Math.min(1, Math.max(0, p[0] / W)), Math.min(1, Math.max(0, p[1] / H))); const c = await count(); assert.ok(c === before + 1 || c === before - 1, `click: ${before} -> ${c}`); }
+    if (r < 0.45) { op = 'click'; const p = rnd() < 0.6 ? scene('two').objects[Math.floor(rnd() * 2)].click.map((v, k) => v + (rnd() - 0.5) * (k ? 120 : 60)) : [rnd() * W, rnd() * H]; await clickFrac(page, Math.min(1, Math.max(0, p[0] / W)), Math.min(1, Math.max(0, p[1] / H))); const c = await count(); assert.ok(erasing ? (c === before || c === before - 1) : (c === before || c === before + 1), `click: ${before} -> ${c}`); }
     else if (r < 0.6) { op = 'undo'; if (await page.isVisible('#undo')) { await page.click('#undo'); assert.equal(await count(), Math.max(0, before - 1)); } }
     else if (r < 0.68) { op = 'ctrl+z'; await page.keyboard.press('ControlOrMeta+z'); assert.equal(await count(), Math.max(0, before - 1)); }
     else if (r < 0.74) { op = 'clear'; if (await page.isVisible('#clear')) { await page.click('#clear'); assert.equal(await count(), 0); } }
-    else if (r < 0.84) { op = 'smaller'; if (await page.isVisible('#smaller') && await page.isEnabled('#smaller')) { await page.click('#smaller'); assert.equal(await count(), before); } }
-    else if (r < 0.94) { op = 'larger'; if (await page.isVisible('#larger') && await page.isEnabled('#larger')) { await page.click('#larger'); assert.equal(await count(), before); } }
-    else { op = 'preview'; if (await page.isVisible('#preview')) await page.click('#preview'); }
+    else if (r < 0.9) { op = 'switch-mode'; erasing = !erasing; await page.click(erasing ? '#mode-erase' : '#mode-add'); assert.equal(await count(), before); }
+    else { op = 'close-open'; await page.click('#fix-done'); assert.ok(await page.isVisible('#knob') || before === 0); await page.click('#fix-toggle'); erasing = false; assert.equal(await count(), before); }
     const c = await count(); log2.push(`${op}:${c}`);
     assert.equal(await page.isDisabled('#save'), c === 0, `save button vs ${c} objects after ${op}`);
-    assert.ok(await page.isVisible('#tools'), 'the toolbar stays available (you can always paint back)');
+    assert.ok(await page.isVisible('#tools'), 'the edge tools stay open (you can always paint back)');
     if (i % 10 === 9 && c > 0) { const o = decode(await savePng(page, 'qa-fuzz.png')); exports++; let kept = 0; for (let k = 3; k < o.data.length; k += 4) if (o.data[k] > 127) kept++; assert.ok(kept > 100, `export after ${op} has ${kept} kept pixels with ${c} objects`); assert.deepEqual([o.w, o.h], [W, H]); }
   }
   t.diagnostic(`80 operations, ${exports} exports checked. Last 12: ${log2.slice(-12).join(' ')}`);
