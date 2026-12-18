@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { letterbox, iou, nms, decode, toInput, SIZE } from '../../assets/lib/face-detect.js';
-import { buildTracks, dropFlicker, boxAt, grow } from '../../assets/lib/face-track.js';
+import { buildTracks, dropFlicker, boxAt, coverAt, grow } from '../../assets/lib/face-track.js';
 
 test('letterbox fits a wide and a tall image into the square', () => {
   assert.deepEqual(letterbox(1280, 640), { scale: 0.5, dw: 640, dh: 320 });
@@ -37,6 +37,10 @@ test('a person who leaves and comes back after a long gap is a new track; one-of
 test('boxAt moves smoothly between sightings and holds a little after the last one', () => {
   const k = { first: 0, last: 1, samples: [{ t: 0, x: 0, y: 0, w: 10, h: 10 }, { t: 1, x: 100, y: 0, w: 10, h: 10 }] };
   assert.equal(boxAt(k, 0.5).x, 50); assert.equal(boxAt(k, 1.3).x, 100); assert.equal(boxAt(k, 2), null); assert.equal(boxAt(k, -1), null);
+});
+test('coverAt joins the moving box with both sightings so nothing between them is left uncovered', () => {
+  const k = { first: 0, last: 1, samples: [{ t: 0, x: 0, y: 0, w: 10, h: 10 }, { t: 1, x: 100, y: 0, w: 10, h: 10 }] };
+  const c = coverAt(k, 0.5); assert.deepEqual([c.x, c.w], [0, 110]); assert.equal(coverAt(k, 1.2).x, 100); assert.equal(coverAt(k, 3), null);
 });
 test('grow stays inside the picture', () => {
   const g = grow({ x: 2, y: 2, w: 40, h: 40 }, 50, 50); assert.ok(g.x >= 0 && g.y >= 0 && g.x + g.w <= 50 && g.y + g.h <= 50);

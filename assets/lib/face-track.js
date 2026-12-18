@@ -45,8 +45,18 @@ export function boxAt(track, t, hold = 0.4) {
   return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, w: a.w + (b.w - a.w) * f, h: a.h + (b.h - a.h) * f };
 }
 
+/** The area to hide at time t: the smooth position joined with the two sightings around it, so a head that turns or moves between looks is still covered. */
+export function coverAt(track, t, hold = 0.4) {
+  const m = boxAt(track, t, hold); if (!m) return null;
+  const s = track.samples; if (t <= s[0].t || t >= s[s.length - 1].t) return m;
+  let lo = 0, hi = s.length - 1;
+  while (hi - lo > 1) { const k = (lo + hi) >> 1; if (s[k].t <= t) lo = k; else hi = k; }
+  const parts = [m, s[lo], s[hi]], x = Math.min(...parts.map((p) => p.x)), y = Math.min(...parts.map((p) => p.y));
+  return { x, y, w: Math.max(...parts.map((p) => p.x + p.w)) - x, h: Math.max(...parts.map((p) => p.y + p.h)) - y };
+}
+
 /** Make a box a bit bigger so the whole head (and a moving face) is covered. */
-export function grow(b, w, h, by = 0.3) {
+export function grow(b, w, h, by = 0.4) {
   const dx = b.w * by, dy = b.h * by * 1.2;
   const x = Math.max(0, b.x - dx), y = Math.max(0, b.y - dy), x2 = Math.min(w, b.x + b.w + dx), y2 = Math.min(h, b.y + b.h + dy);
   return { x, y, w: x2 - x, h: y2 - y };

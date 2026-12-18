@@ -1,6 +1,6 @@
 import { renderChrome, $, acceptFiles, download, baseName, show, setProgress } from '../assets/lib/ui.js';
 import { FaceFinder } from '../assets/lib/face-engine.js';
-import { buildTracks, dropFlicker, boxAt, grow } from '../assets/lib/face-track.js';
+import { buildTracks, dropFlicker, coverAt, grow } from '../assets/lib/face-track.js';
 import { hide } from '../assets/lib/face-blur-draw.js';
 import { openVideo, scanFrames, frameAt, blurVideo } from '../assets/lib/blur-video.js';
 import { MediaError } from '../assets/lib/audio-extract.js';
@@ -22,7 +22,7 @@ function showError(msg) { el.error.textContent = msg; show(el.error, true); show
 const style = () => ({ mode: state.mode, strength: Number(el.strength.value) });
 
 /* ---- drawing ---- */
-const visible = (t) => state.tracks.map((k) => ({ k, b: state.kind === 'image' ? k.samples[0] : boxAt(k, t) })).filter((x) => x.b);
+const visible = (t) => state.tracks.map((k) => ({ k, b: state.kind === 'image' ? k.samples[0] : coverAt(k, t) })).filter((x) => x.b);
 function applyHides(c, w, h, t, sx = 1) {
   for (const { k, b } of visible(t)) if (state.sel.has(k.id)) hide(c, grow({ x: b.x * sx, y: b.y * sx, w: b.w * sx, h: b.h * sx }, w, h), style());
 }
@@ -157,7 +157,7 @@ el.save.onclick = async () => {
   const runId = ++state.runId; const stale = () => runId !== state.runId;
   state.vel.pause(); show(el.result, false); show(el.cancel, true); el.app.dataset.phase = 'working'; setStatus('Blurring the faces… <b>0%</b>', 0);
   const chosen = state.tracks.filter((k) => state.sel.has(k.id)), st = style();
-  const job = (state.job = blurVideo(state.file, (c, t, w, h) => { for (const k of chosen) { const b = boxAt(k, t); if (b) hide(c, grow(b, w, h), st); } }, {
+  const job = (state.job = blurVideo(state.file, (c, t, w, h) => { for (const k of chosen) { const b = coverAt(k, t); if (b) hide(c, grow(b, w, h), st); } }, {
     disk: new URLSearchParams(location.search).get('disk') !== '0',
     onProgress: ({ progress, elapsed }) => { if (stale()) return; const eta = etaSeconds(elapsed, progress); setStatus(`Blurring the faces… <b>${Math.round(progress * 100)}%</b>${eta != null ? ` · about ${formatDuration(eta)} left` : ''}`, progress); } }));
   el.cancel.onclick = () => { state.runId++; job.cancel(); show(el.cancel, false); show(el.result, true); el.app.dataset.phase = 'ready'; setStatus(''); el.bar.hidden = true; };
