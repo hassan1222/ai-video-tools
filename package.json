@@ -21,12 +21,13 @@
   },
   "devDependencies": {
     "@huggingface/transformers": "3.5.1",
+    "@jitsi/rnnoise-wasm": "0.2.1",
     "astro": "^5.18.2",
     "axe-core": "^4.14.1",
     "fast-check": "^4.11.0",
     "lighthouse": "^13.7.0",
     "mediabunny": "1.66.4",
-    "@jitsi/rnnoise-wasm": "0.2.1",
+    "onnxruntime-web": "1.22.0",
     "pixelmatch": "^8.0.0",
     "playwright": "^1.63.0",
     "pngjs": "^7.0.0"

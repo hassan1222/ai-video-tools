@@ -135,8 +135,31 @@ export const GUIDES = {
 };
 for (const g of Object.values(GUIDES)) if (!g.faq.some((f) => f[0] === free[0]) && !g.faq.some((f) => /free/i.test(f[0]))) g.faq.unshift(free);
 
+GUIDES.blur = {
+  answer: 'Face Blur finds every face in a photo or video and hides the ones you choose. All faces are blurred automatically first. Then you click any face to show it again, or add one the finder missed. You download the photo or video with the chosen faces blurred, pixelated or covered. Your file never leaves your device.',
+  steps: [
+    ['Add a photo or video', 'Drop a JPG, PNG, WebP, MP4, MOV or WebM file, or choose one.'],
+    ['Wait while faces are found', 'A small face finder (under 1 MB) runs on your device. For a video, it looks through the whole video and follows each person.'],
+    ['Choose who to hide', 'Every face starts hidden. Click a face in the picture, or its picture in the list, to hide or show it. Use Hide all or Hide none for a quick start.'],
+    ['Add a face that was missed', 'On a photo, drag a box over the face to add it.'],
+    ['Pick the style', 'Choose Blur, Pixels or Solid, and set how strong it is. The preview updates at once.'],
+    ['Download', 'Save the photo, or create the new video. A video keeps its sound.'],
+  ],
+  good: ['Photos and videos with several people, where only some should be hidden', 'Sharing a crowd scene, a classroom, an event or a street video', 'Hiding children, bystanders or customers before you post'],
+  limits: ['No finder is perfect. Look at the preview, and check every part of a video before you share it.', 'Faces that are very small, turned away, covered or in heavy shadow can be missed. On a photo you can add them by hand.', 'In a video, a face is followed from sighting to sighting, so someone moving very fast may need extra care.', 'Video needs a recent Chrome or Edge. Photos work in every modern browser.'],
+  faq: [
+    ['Is Face Blur free?', 'Yes. There is no sign-up, no watermark and no limit on files.'],
+    ['Is my photo or video uploaded?', 'No. Faces are found and blurred inside your browser, on your device. Nothing is sent to a server.'],
+    ['Can I blur only some of the faces?', 'Yes. All faces start hidden. Click a face to show it again, or use Hide none and click only the ones to hide.'],
+    ['Can it find faces that were missed?', 'On a photo, drag a box over the face to add it. On a video, check the preview and lower the risk by using a clearer or larger copy.'],
+    ['Does it work on video?', 'Yes, in recent Chrome and Edge. It follows each person through the video, and the sound is kept.'],
+    ['Is a blurred face safe to share?', 'Strong blur or Solid hides a face well. Light blur on a large face can sometimes be partly reversed. Use a higher strength or Solid for anything sensitive, and check the result.'],
+  ],
+  related: ['remover', 'upscaler'],
+};
+
 export const HOME_FAQ = [
-  ['What is All Free AI Tools?', 'It is a set of free AI tools for video, images and audio that run entirely in your web browser. You can write captions, upscale video to 4K, remove a photo background, remove noise from a voice, cut a recording down to the speech, enhance a voice and turn audio into text.'],
+  ['What is All Free AI Tools?', 'It is a set of free AI tools for video, images and audio that run entirely in your web browser. You can write captions, upscale video to 4K, remove a photo background, blur faces in photos and videos, remove noise from a voice, cut a recording down to the speech, enhance a voice and turn audio into text.'],
   ['Are the tools really free?', 'Yes. There is no sign-up, no watermark and no limit on how many files you use.'],
   ['Are my files uploaded?', 'No. Every tool processes your file on your own device inside the browser. Your videos, photos and recordings are not sent to a server.'],
   ['Do I need to install anything?', 'No. Open the page and drop a file. Some tools download a small AI model the first time, then keep it in your browser.'],

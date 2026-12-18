@@ -175,8 +175,12 @@ test('the vendored RNNoise file is exactly the pinned npm version', () => {
   const a = readFileSync(join(ROOT, 'assets/vendor/rnnoise-sync.js')), b = readFileSync(join(ROOT, 'node_modules/@jitsi/rnnoise-wasm/dist/rnnoise-sync.js'));
   assert.ok(a.equals(b), 'assets/vendor/rnnoise-sync.js differs from the pinned @jitsi/rnnoise-wasm');
 });
+test('the shipped face model is the MIT-licensed YuNet file and stays small', () => {
+  const m = readFileSync(join(ROOT, 'assets/models/yunet.onnx')); assert.equal(m.length, 232589);
+  assert.match(readFileSync(join(ROOT, 'assets/models/LICENSE-yunet.txt'), 'utf8'), /MIT/);
+});
 test('every external URL the site loads is pinned to an exact version', () => {
-  const files = ['assets/workers/whisper.worker.js', 'assets/workers/sam.worker.js', 'assets/lib/ui.js']; const found = [];
+  const files = ['assets/workers/whisper.worker.js', 'assets/workers/sam.worker.js', 'assets/workers/face.worker.js', 'assets/lib/ui.js']; const found = [];
   for (const f of files) for (const m of readFileSync(join(ROOT, f), 'utf8').matchAll(/https:\/\/[^\s'"`)]+/g)) found.push(m[0]);
   const jsd = found.filter((u) => u.includes('jsdelivr')); log('external-urls', { urls: [...new Set(found)] });
   assert.ok(jsd.length > 0); jsd.forEach((u) => assert.match(u, /@\d+\.\d+\.\d+/, `unpinned: ${u}`));

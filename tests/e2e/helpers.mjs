@@ -32,6 +32,13 @@ export async function start({ webgpu = false, profile = null, cdn = true, args: 
     const ext = file.slice(file.lastIndexOf('.'));
     route.fulfill({ body: readFileSync(file), contentType: MIME[ext] ?? 'application/octet-stream', headers: { 'access-control-allow-origin': '*' } });
   });
+  // the face finder's runtime is pinned on the CDN too; serve the same version from node_modules
+  const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+  if (cdn) await context.route(`${ORT_CDN}**`, (route) => {
+    const file = NM(`onnxruntime-web/dist/${route.request().url().slice(ORT_CDN.length).split('?')[0]}`);
+    if (!existsSync(file)) return route.fulfill({ status: 404, body: `missing ${file}` });
+    route.fulfill({ body: readFileSync(file), contentType: MIME[file.slice(file.lastIndexOf('.'))] ?? 'application/octet-stream', headers: { 'access-control-allow-origin': '*' } });
+  });
   return { server, context, url: server.url, async close() { await context.close(); await server.close(); } };
 }
 

@@ -1,0 +1,3 @@
+YuNet face detector (face_detection_yunet_2023mar.onnx)
+Copyright (c) Shiqi Yu and the YuNet authors; distributed through the OpenCV Zoo (opencv/opencv_zoo).
+Released under the MIT licence: permission is granted, free of charge, to use, copy, modify, merge, publish, distribute, sublicense and sell copies, provided the copyright notice and this permission notice are kept. The software is provided "as is", without warranty of any kind.

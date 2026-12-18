@@ -3,7 +3,7 @@ import { T, assert, outcome, blocked, drop, noErrors, VIEWPORTS } from './lib.mj
 import { build } from './fixtures.mjs';
 
 const F = build();
-const PAGES = { home: '/', captions: '/captions/', upscaler: '/upscaler/', remover: '/remover/', noise: '/noise-remover/', extractor: '/speech-extractor/', enhancer: '/speech-enhancer/', audiotext: '/audio-to-text/', privacy: '/privacy/', diagnostics: '/diagnostics/' };
+const PAGES = { home: '/', captions: '/captions/', upscaler: '/upscaler/', remover: '/remover/', noise: '/noise-remover/', extractor: '/speech-extractor/', enhancer: '/speech-enhancer/', audiotext: '/audio-to-text/', faceblur: '/face-blur/', privacy: '/privacy/', diagnostics: '/diagnostics/' };
 
 // ---- page loads: 6 pages x 2 themes ----
 for (const [name, path] of Object.entries(PAGES)) for (const scheme of ['light', 'dark']) {
@@ -23,9 +23,9 @@ T('simple', 'pages', 'brand fonts are really loaded', async (c) => {
   const n = await p.evaluate(async () => { const r = await Promise.all(['800 20px Archivo', '400 16px "Inter Tight"', '400 12px "JetBrains Mono"'].map((f) => document.fonts.load(f))); return r.map((x) => x.length); });
   assert.ok(n.every((x) => x > 0), `font faces found: ${n}`);
 });
-T('simple', 'pages', 'home lists the seven working tools as links and the unfinished ones as non-links', async (c) => {
+T('simple', 'pages', 'home lists the eight working tools as links and the unfinished ones as non-links', async (c) => {
   const p = await c.open('/');
-  assert.equal(await p.locator('ul#tools a.trow').count(), 7);
+  assert.equal(await p.locator('ul#tools a.trow').count(), 8);
   assert.ok(await p.locator('.trow.soon').count() >= 2);
   assert.equal(await p.locator('.trow.soon a').count(), 0);
 });
