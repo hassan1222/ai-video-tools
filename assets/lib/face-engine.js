@@ -8,7 +8,7 @@ export class FaceFinder {
     this.worker.onmessage = ({ data }) => {
       const key = data.type === 'ready' ? 'init' : data.id ?? 'init', p = this.pending.get(key);
       if (!p) return; this.pending.delete(key);
-      if (data.type === 'error') p.fail(new Error(data.message)); else p.ok(data.faces ?? true);
+      if (data.type === 'error') p.fail(new Error(data.message)); else p.ok(data.faces ?? data.embedding ?? true);
     };
     this.worker.onerror = (e) => { for (const p of this.pending.values()) p.fail(new Error(e.message || 'The face finder could not start.')); this.pending.clear(); };
     this.worker.postMessage({ type: 'init' });
@@ -19,6 +19,13 @@ export class FaceFinder {
     const bitmap = source instanceof ImageBitmap ? source : await createImageBitmap(source);
     const id = this.next++;
     return new Promise((ok, fail) => { this.pending.set(id, { ok, fail }); this.worker.postMessage({ type: 'detect', id, bitmap, threshold }, [bitmap]); });
+  }
+  /** Fingerprint of one face. `kps` = its 5 landmarks (10 numbers) in the source's pixels. */
+  async embed(source, kps) {
+    await this.ready;
+    const bitmap = source instanceof ImageBitmap ? source : await createImageBitmap(source);
+    const id = this.next++;
+    return new Promise((ok, fail) => { this.pending.set(id, { ok, fail }); this.worker.postMessage({ type: 'embed', id, bitmap, kps }, [bitmap]); });
   }
   terminate() { this.worker.terminate(); }
 }

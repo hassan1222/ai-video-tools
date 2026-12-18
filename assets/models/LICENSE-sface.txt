@@ -1,0 +1,3 @@
+SFace face recognition model (face_recognition_sface_2021dec, int8 build)
+Copyright (c) the SFace authors (Zhong et al., "SFace: Sigmoid-Constrained Hypersphere Loss for Robust Face Recognition"); distributed through the OpenCV Zoo (opencv/opencv_zoo).
+Released under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). The software is provided "as is", without warranty of any kind.

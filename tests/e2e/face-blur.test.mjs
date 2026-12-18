@@ -7,11 +7,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { start, openPage, OUT } from './helpers.mjs';
 
-let ctx, dir, movie;
+let ctx, dir, movie, twice;
 before(async () => {
   ctx = await start({ profile: join(OUT, 'profile-face') });
   dir = mkdtempSync(join(tmpdir(), 'face-'));
   movie = join(dir, 'pan.mp4');
+  twice = join(dir, 'twice.mp4');    // the same woman twice, with an empty scene between
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-loop', '1', '-framerate', '15', '-t', '3', '-i', 'tests/fixtures/faces/portrait.jpg', '-f', 'lavfi', '-t', '3', '-i', 'color=c=gray:s=360x450:r=15', '-loop', '1', '-framerate', '15', '-t', '3', '-i', 'tests/fixtures/faces/portrait.jpg',
+    '-filter_complex', '[0][1][2]concat=n=3:v=1:a=0,format=yuv420p[v]', '-map', '[v]', '-c:v', 'libx264', twice]);
   execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-loop', '1', '-framerate', '15', '-t', '4', '-i', 'tests/fixtures/faces/three.jpg', '-vf', "crop=700:450:'t*60':0,format=yuv420p", '-c:v', 'libx264', movie]);
 });
 after(() => ctx?.close());
@@ -78,4 +81,20 @@ test('video: follows people, lets you choose, and exports a video with the sound
   const diff = (x, y, w, h) => Number(execFileSync('python3', ['-c', `from PIL import Image,ImageChops,ImageStat;a=Image.open('${join(dir, 'a.png')}').convert('L').crop((${x},${y},${x + w},${y + h}));b=Image.open('${join(dir, 'b.png')}').convert('L').crop((${x},${y},${x + w},${y + h}));print(ImageStat.Stat(ImageChops.difference(a,b)).mean[0])`]).toString());
   const left = diff(60, 170, 90, 120), middle = diff(400, 190, 60, 80), [hi, lo] = [Math.max(left, middle), Math.min(left, middle)];
   assert.ok(hi > 6 && lo < 2.5, `one face hidden and one left sharp: left ${left}, middle ${middle}`);
+});
+
+test('video: the same person in two scenes is listed once, and one click hides or shows both appearances', { timeout: 300_000 }, async () => {
+  const { page, errors } = await openPage(ctx, '/face-blur/');
+  await page.setInputFiles('#file', twice); await page.waitForSelector(READY, { timeout: 180_000 });
+  assert.equal(await page.isVisible('#error'), false, await page.textContent('#error'));
+  const st = await page.evaluate(() => ({ tracks: globalThis.__faceblur.tracks.length, groups: globalThis.__faceblur.groups.length }));
+  assert.equal(st.tracks, 2); assert.equal(st.groups, 1);
+  assert.equal(await page.locator('#faces .fbtn').count(), 1);
+  assert.match(await page.textContent('#title'), /1 person found/);
+  await page.click('#faces .fbtn');                                     // show this person: both tracks are switched off
+  assert.equal(await page.evaluate(() => globalThis.__faceblur.sel.size), 0);
+  await page.click('#group');                                           // ungroup: two entries, one per scene
+  assert.equal(await page.locator('#faces .fbtn').count(), 2);
+  await page.click('#faces .fbtn >> nth=0'); assert.equal(await page.evaluate(() => globalThis.__faceblur.sel.size), 1);
+  assert.deepEqual(errors.filter((e) => !/favicon/.test(e)), []);
 });

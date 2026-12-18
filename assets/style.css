@@ -433,3 +433,5 @@ ul.facelist { list-style: none; margin: 0; padding: 0; display: grid; grid-templ
 .fbtn[aria-pressed="true"] { border-color: var(--ac); } .fbtn[aria-pressed="true"] .tick { background: var(--ac); border-color: var(--ac); box-shadow: inset 0 0 0 3px var(--bg); }
 .fbtn:focus-visible { outline: 2px solid var(--acl); outline-offset: 2px; }
 .err { color: var(--err); }
+.fbtn[aria-pressed="mixed"] { border-color: var(--acl); border-style: dashed; } .fbtn[aria-pressed="mixed"] .tick { border-color: var(--acl); box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 9px var(--ac); }
+#grouprow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

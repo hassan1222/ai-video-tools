@@ -15,7 +15,8 @@ for (const file of process.argv.slice(2)) {
   const scan = (Date.now() - t0) / 1000;
   if (await page.isVisible('#error')) { console.log(file, 'ERROR', await page.textContent('#error')); continue; }
   const people = await page.evaluate(() => globalThis.__faceblur.tracks.map((k) => ({ from: +k.first.toFixed(1), to: +k.last.toFixed(1), n: k.samples.length })));
-  console.log(`${file.split('/').pop()}: ${dur.toFixed(0)} s video, scan ${scan.toFixed(0)} s (${(dur / scan).toFixed(1)}x real time), ${people.length} people`, JSON.stringify(people.slice(0, 12)));
+  const groups = await page.evaluate(() => globalThis.__faceblur.groups.map((g) => g.ids.length));
+  console.log(`${file.split('/').pop()}: ${dur.toFixed(0)} s video, scan ${scan.toFixed(0)} s (${(dur / scan).toFixed(1)}x real time), ${people.length} tracks -> ${groups.length} groups (tracks per group: ${groups.slice(0, 20)})`, JSON.stringify(people.slice(0, 12)));
   const t1 = Date.now();
   const [d] = await Promise.all([page.waitForEvent('download', { timeout: 0 }), page.click('#save')]);
   const out = await d.path(); const exp = (Date.now() - t1) / 1000;

@@ -179,6 +179,10 @@ test('the shipped face model is the MIT-licensed YuNet file and stays small', ()
   const m = readFileSync(join(ROOT, 'assets/models/yunet.onnx')); assert.equal(m.length, 232589);
   assert.match(readFileSync(join(ROOT, 'assets/models/LICENSE-yunet.txt'), 'utf8'), /MIT/);
 });
+test('the shipped face-matching model is the Apache-2.0 SFace file', () => {
+  const m = readFileSync(join(ROOT, 'assets/models/sface-int8.onnx')); assert.equal(m.length, 9896933);
+  assert.match(readFileSync(join(ROOT, 'assets/models/LICENSE-sface.txt'), 'utf8'), /Apache/);
+});
 test('every external URL the site loads is pinned to an exact version', () => {
   const files = ['assets/workers/whisper.worker.js', 'assets/workers/sam.worker.js', 'assets/workers/face.worker.js', 'assets/lib/ui.js']; const found = [];
   for (const f of files) for (const m of readFileSync(join(ROOT, f), 'utf8').matchAll(/https:\/\/[^\s'"`)]+/g)) found.push(m[0]);

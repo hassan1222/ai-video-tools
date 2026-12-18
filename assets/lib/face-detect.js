@@ -34,17 +34,18 @@ export function nms(boxes, threshold = 0.3) {
 export function decode(out, { scale, width, height, threshold = 0.6, nmsThreshold = 0.3 }) {
   const found = [];
   for (const s of STRIDES) {
-    const cls = out[`cls_${s}`], obj = out[`obj_${s}`], bbox = out[`bbox_${s}`], cols = SIZE / s, count = cols * cols;
+    const cls = out[`cls_${s}`], obj = out[`obj_${s}`], bbox = out[`bbox_${s}`], kps = out[`kps_${s}`], cols = SIZE / s, count = cols * cols;
     for (let i = 0; i < count; i++) {
       const c = Math.min(1, Math.max(0, cls[i])), o = Math.min(1, Math.max(0, obj[i])), score = Math.sqrt(c * o);
       if (score < threshold) continue;
       const r = Math.floor(i / cols), col = i % cols;
       const cx = (col + bbox[i * 4]) * s, cy = (r + bbox[i * 4 + 1]) * s, w = Math.exp(bbox[i * 4 + 2]) * s, h = Math.exp(bbox[i * 4 + 3]) * s;
-      found.push({ x: (cx - w / 2) / scale, y: (cy - h / 2) / scale, w: w / scale, h: h / scale, score });
+      const marks = kps ? Array.from({ length: 10 }, (_, j) => ((j % 2 ? r : col) + kps[i * 10 + j]) * s / scale) : null;   // right eye, left eye, nose, right and left mouth corner (x, y pairs)
+      found.push({ x: (cx - w / 2) / scale, y: (cy - h / 2) / scale, w: w / scale, h: h / scale, score, kps: marks });
     }
   }
   return nms(found, nmsThreshold).map((b) => {
     const x = Math.max(0, b.x), y = Math.max(0, b.y), x2 = Math.min(width, b.x + b.w), y2 = Math.min(height, b.y + b.h);
-    return { x, y, w: x2 - x, h: y2 - y, score: b.score };
+    return { x, y, w: x2 - x, h: y2 - y, score: b.score, kps: b.kps };
   }).filter((b) => b.w >= 4 && b.h >= 4);
 }

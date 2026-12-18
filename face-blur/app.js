@@ -1,16 +1,17 @@
 import { renderChrome, $, acceptFiles, download, baseName, show, setProgress } from '../assets/lib/ui.js';
 import { FaceFinder } from '../assets/lib/face-engine.js';
-import { buildTracks, dropFlicker, coverAt, grow } from '../assets/lib/face-track.js';
+import { buildTracks, dropFlicker, coverAt, grow, groupTracks, rangesOf } from '../assets/lib/face-track.js';
+import { meanEmbedding } from '../assets/lib/face-align.js';
 import { hide } from '../assets/lib/face-blur-draw.js';
 import { openVideo, scanFrames, frameAt, blurVideo } from '../assets/lib/blur-video.js';
 import { MediaError } from '../assets/lib/audio-extract.js';
 import { formatBytes, formatDuration, etaSeconds } from '../assets/lib/upscale-plan.js';
 
 renderChrome('blur');
-const el = Object.fromEntries(['app', 'start', 'work', 'error', 'note', 'bar', 'status', 'title', 'summary', 'cancel', 'result', 'view', 'faces', 'count', 'all', 'none', 'strength', 'save', 'again', 'zone', 'file', 'file-line', 'vctl', 'play', 'seek', 'time', 'hint'].map((k) => [k, document.getElementById(k)]));
+const el = Object.fromEntries(['app', 'start', 'work', 'error', 'note', 'bar', 'status', 'title', 'summary', 'cancel', 'result', 'view', 'faces', 'count', 'all', 'none', 'strength', 'save', 'again', 'zone', 'file', 'file-line', 'vctl', 'play', 'seek', 'time', 'hint', 'group', 'grouprow'].map((k) => [k, document.getElementById(k)]));
 const ctx = el.view.getContext('2d');
 const clock = (s) => { s = Math.max(0, Math.floor(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-const state = { kind: null, file: null, tracks: [], sel: new Set(), mode: 'blur', runId: 0, abort: null, job: null, base: null, video: null, vel: null, url: null, t: 0, finder: null, nextManual: 1 };
+const state = { kind: null, file: null, tracks: [], sel: new Set(), mode: 'blur', runId: 0, abort: null, job: null, base: null, video: null, vel: null, url: null, t: 0, finder: null, nextManual: 1, groups: [], groupOn: true };
 globalThis.__faceblur = state;   // test hook
 
 const finder = () => (state.finder ??= new FaceFinder());
@@ -39,14 +40,23 @@ function paint() {
   }
   ctx.setLineDash([]);
 }
+const units = () => (state.kind === 'video' && state.groupOn && state.groups.length ? state.groups : state.tracks.map((k) => ({ ids: [k.id], thumb: k.thumb, samples: k.samples, manual: k.manual })));
+const unitOf = (id) => units().find((u) => u.ids.includes(id));
+const ranges = (u) => { const r = rangesOf(u.samples).map(([a, b]) => `${clock(a)}–${clock(Math.max(b, a + 1))}`); return r.length > 2 ? `${r.slice(0, 2).join(', ')} +${r.length - 2} more` : r.join(', '); };
 function refreshList() {
-  el.faces.innerHTML = state.tracks.map((k, i) => `<li><button type="button" class="fbtn" data-id="${k.id}" aria-pressed="${state.sel.has(k.id)}"><canvas width="48" height="48" aria-hidden="true"></canvas><span><b>Face ${i + 1}</b><small class="mo">${state.kind === 'video' ? `${clock(k.first)}–${clock(k.last)}` : (k.manual ? 'added by you' : 'found')}</small></span><i class="tick" aria-hidden="true"></i></button></li>`).join('');
-  el.faces.querySelectorAll('button').forEach((b, i) => { const c = b.querySelector('canvas'), t = state.tracks[i]; if (t.thumb) c.getContext('2d').drawImage(t.thumb, 0, 0, 48, 48); });
-  const n = state.sel.size; el.count.textContent = state.tracks.length ? `${n} of ${state.tracks.length}` : '';
+  const us = units(), pressed = (u) => { const n = u.ids.filter((id) => state.sel.has(id)).length; return n === u.ids.length ? 'true' : n ? 'mixed' : 'false'; };
+  el.faces.innerHTML = us.map((u, i) => `<li><button type="button" class="fbtn" data-i="${i}" aria-pressed="${pressed(u)}"><canvas width="48" height="48" aria-hidden="true"></canvas><span><b>${state.kind === 'video' && state.groupOn ? 'Person' : 'Face'} ${i + 1}</b><small class="mo">${state.kind === 'video' ? ranges(u) : (u.manual ? 'added by you' : 'found')}</small></span><i class="tick" aria-hidden="true"></i></button></li>`).join('');
+  el.faces.querySelectorAll('button').forEach((b, i) => { const c = b.querySelector('canvas'); if (us[i].thumb) c.getContext('2d').drawImage(us[i].thumb, 0, 0, 48, 48); });
+  const n = us.filter((u) => pressed(u) !== 'false').length; el.count.textContent = us.length ? `${n} of ${us.length}` : '';
   el.save.disabled = !state.tracks.length;
+  show(el.grouprow, state.kind === 'video' && state.groups.length > 0 && state.groups.length < state.tracks.length);
+  el.group.setAttribute('aria-pressed', String(state.groupOn));
+  const grouped = state.kind === 'video' && state.groupOn && state.groups.length, total = us.length;
+  if (!el.title.hidden && total) el.title.textContent = `${total} ${grouped ? (total === 1 ? 'person' : 'people') : (total === 1 ? 'face' : 'faces')} found`;
 }
-function toggle(id, on) { const next = on ?? !state.sel.has(id); next ? state.sel.add(id) : state.sel.delete(id); refreshList(); paint(); }
-el.faces.addEventListener('click', (e) => { const b = e.target.closest('.fbtn'); if (b) toggle(Number(b.dataset.id)); });
+function toggleIds(ids, on) { const all = ids.every((id) => state.sel.has(id)), next = on ?? !all; for (const id of ids) next ? state.sel.add(id) : state.sel.delete(id); refreshList(); paint(); }
+el.faces.addEventListener('click', (e) => { const b = e.target.closest('.fbtn'); if (b) toggleIds(units()[Number(b.dataset.i)].ids); });
+el.group.onclick = () => { state.groupOn = !state.groupOn; refreshList(); };
 el.all.onclick = () => { state.sel = new Set(state.tracks.map((k) => k.id)); refreshList(); paint(); };
 el.none.onclick = () => { state.sel.clear(); refreshList(); paint(); };
 for (const m of ['blur', 'pixel', 'solid']) $('#m-' + m).onclick = () => { state.mode = m; for (const x of ['blur', 'pixel', 'solid']) $('#m-' + x).setAttribute('aria-pressed', String(x === m)); paint(); };
@@ -70,7 +80,7 @@ el.view.addEventListener('pointerup', (e) => {
     state.tracks.push(k); state.sel.add(id); refreshList(); paint(); return;
   }
   const hit = visible(state.t).filter(({ b }) => { const g = grow(b, 1e9, 1e9); return p.x >= g.x && p.x <= g.x + g.w && p.y >= g.y && p.y <= g.y + g.h; }).sort((a, b) => a.b.w * a.b.h - b.b.w * b.b.h)[0];
-  if (hit) toggle(hit.k.id);
+  if (hit) toggleIds(unitOf(hit.k.id)?.ids ?? [hit.k.id]);
 });
 
 /* ---- start ---- */
@@ -82,7 +92,7 @@ async function start(file, ok) {
   const isImg = file.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(file.name);
   const isVid = file.type.startsWith('video/') || /\.(mp4|m4v|mov|webm|mkv)$/i.test(file.name);
   if (!isImg && !isVid) return showError('That is not a photo or a video. Try JPG, PNG, WebP, MP4, MOV or WebM.');
-  state.file = file; state.kind = isImg ? 'image' : 'video'; state.tracks = []; state.sel = new Set(); state.t = 0; state.nextManual = 1;
+  state.file = file; state.kind = isImg ? 'image' : 'video'; state.tracks = []; state.groups = []; state.sel = new Set(); state.t = 0; state.nextManual = 1; state.groupOn = true;
   el['file-line'].textContent = `${file.name} · ${formatBytes(file.size)}`;
   show(el.start, false); show(el.work, true); show(el.result, false); show(el.cancel, true); show(el.title, false); show(el.vctl, false); el.summary.textContent = ''; el.hint.textContent = '';
   el.app.dataset.phase = 'working'; setStatus('Looking for faces…', null);
@@ -93,7 +103,7 @@ async function start(file, ok) {
     show(el.cancel, false); show(el.result, true); show(el.title, true); setStatus('');
     el.bar.hidden = true; el.app.dataset.phase = 'ready';
     const n = state.tracks.length;
-    el.title.textContent = n ? `${n} ${n === 1 ? 'face' : 'faces'} found` : 'No faces found';
+    el.title.textContent = n ? `${n} ${n === 1 ? 'face' : 'faces'} found` : 'No faces found';   // refreshList() words it as people when faces are grouped
     el.summary.textContent = n ? 'All are hidden. Click a face, or choose below, to show it again.' : (isImg ? 'Drag on the photo to add one by hand.' : 'No faces were found in this video.');
     el.hint.textContent = isImg ? 'Click a face to hide or show it. Drag on the photo to add a face we missed.' : 'Click a face to hide or show it. Use the slider to look through the video.';
     refreshList(); paint();
@@ -123,7 +133,7 @@ async function scanVideo(file, f, stale, signal) {
   el.view.width = Math.round(video.width * k); el.view.height = Math.round(video.height * k); el.view.classList.add('vid');
   const step = video.duration <= 600 ? 0.2 : 0.5, frames = []; const t0 = performance.now();
   await scanFrames(video, { step, signal,
-    onFrame: async (canvas, t, s) => { const faces = await f.detect(canvas); frames.push({ t, faces: faces.map((b) => ({ x: b.x / s, y: b.y / s, w: b.w / s, h: b.h / s, score: b.score })) }); },
+    onFrame: async (canvas, t, s) => { const faces = await f.detect(canvas); frames.push({ t, faces: faces.map((b) => ({ x: b.x / s, y: b.y / s, w: b.w / s, h: b.h / s, score: b.score, kps: b.kps?.map((v) => v / s) })) }); },
     onProgress: (p) => { if (stale()) return; const eta = etaSeconds((performance.now() - t0) / 1000, p); setStatus(`Looking for faces… <b>${Math.round(p * 100)}%</b>${eta != null ? ` · about ${formatDuration(eta)} left` : ''}`, p); } });
   if (stale()) return;
   const tracks = dropFlicker(buildTracks(frames, { maxGap: Math.max(1.5, step * 4) }), 3);
@@ -132,7 +142,32 @@ async function scanVideo(file, f, stale, signal) {
     const img = await frameAt(video, best.t, Math.min(video.width, 960)); if (img) k2.thumb = thumb(img, { x: best.x * img.width / video.width, y: best.y * img.width / video.width, w: best.w * img.width / video.width, h: best.h * img.width / video.width });
   }
   state.tracks = tracks.sort((a, b) => a.first - b.first); state.sel = new Set(state.tracks.map((x) => x.id));
+  await groupPeople(video, f, stale);
   show(el.vctl, true); await seekTo(0);
+}
+
+/** Work out which tracks are the same person: a face fingerprint from the clearest sighting(s) of each track. */
+async function groupPeople(video, f, stale) {
+  state.groups = [];
+  const t0 = performance.now(); let done = 0; const todo = state.tracks.length;
+  for (const k of state.tracks) {
+    if (stale()) return;
+    const span = k.last - k.first, want = span >= 3 ? 2 : 1;
+    const picks = [...k.samples].filter((b) => b.kps && Math.min(b.w, b.h) * (960 / video.width) >= 28 && b.score >= 0.7).sort((a, b) => b.score * b.w * b.h - a.score * a.w * a.h);
+    const chosen = []; for (const p of picks) { if (chosen.every((c) => Math.abs(c.t - p.t) >= 1)) chosen.push(p); if (chosen.length >= want) break; }
+    const embs = [];
+    for (const p of chosen) {
+      const img = await frameAt(video, p.t, Math.min(video.width, 960)); if (!img) continue;
+      const r = img.width / video.width;
+      try { embs.push(await f.embed(img, p.kps.map((v) => v * r))); } catch (e) { console.warn('fingerprint failed', e); embs.length = 0; break; }
+    }
+    if (embs.length) { k.emb = meanEmbedding(embs); k.embCount = embs.length; }
+    done++; const eta = etaSeconds((performance.now() - t0) / 1000, done / todo);
+    setStatus(`Matching the same person… <b>${Math.round((done / todo) * 100)}%</b>${eta != null ? ` · about ${formatDuration(eta)} left` : ''}`, done / todo);
+  }
+  const groups = groupTracks(state.tracks, { threshold: 0.65 });
+  const byId = new Map(state.tracks.map((k) => [k.id, k]));
+  state.groups = groups.map((g) => { const ks = g.ids.map((id) => byId.get(id)), best = ks.filter((k) => k.thumb).sort((a, b) => Math.max(...b.samples.map((x) => x.score * x.w * x.h)) - Math.max(...a.samples.map((x) => x.score * x.w * x.h)))[0]; return { ids: g.ids, samples: g.samples, thumb: best?.thumb }; }).sort((a, b) => a.samples[0].t - b.samples[0].t);
 }
 
 /* ---- video preview ---- */

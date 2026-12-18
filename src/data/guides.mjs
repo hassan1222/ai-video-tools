@@ -139,8 +139,8 @@ GUIDES.blur = {
   answer: 'Face Blur finds every face in a photo or video and hides the ones you choose. All faces are blurred automatically first. Then you click any face to show it again, or add one the finder missed. You download the photo or video with the chosen faces blurred, pixelated or covered. Your file never leaves your device.',
   steps: [
     ['Add a photo or video', 'Drop a JPG, PNG, WebP, MP4, MOV or WebM file, or choose one.'],
-    ['Wait while faces are found', 'A small face finder (under 1 MB) runs on your device. For a video, it looks through the whole video and follows each person.'],
-    ['Choose who to hide', 'Every face starts hidden. Click a face in the picture, or its picture in the list, to hide or show it. Use Hide all or Hide none for a quick start.'],
+    ['Wait while faces are found', 'A small face finder (under 1 MB) runs on your device. For a video, it looks through the whole video, follows each person, and matches faces that look like the same person, so each person is listed once. That second step downloads a small model (about 10 MB) the first time.'],
+    ['Choose who to hide', 'Every face starts hidden. Click a face in the picture, or its picture in the list, to hide or show it. In a video this switches every appearance of that person. Use Hide all or Hide none for a quick start.'],
     ['Add a face that was missed', 'On a photo, drag a box over the face to add it.'],
     ['Pick the style', 'Choose Blur, Pixels or Solid, and set how strong it is. The preview updates at once.'],
     ['Download', 'Save the photo, or create the new video. A video keeps its sound.'],
@@ -152,6 +152,7 @@ GUIDES.blur = {
     ['Is my photo or video uploaded?', 'No. Faces are found and blurred inside your browser, on your device. Nothing is sent to a server.'],
     ['Can I blur only some of the faces?', 'Yes. All faces start hidden. Click a face to show it again, or use Hide none and click only the ones to hide.'],
     ['Can it find faces that were missed?', 'On a photo, drag a box over the face to add it. On a video, check the preview and lower the risk by using a clearer or larger copy.'],
+    ['Does it list each person once in a video?', 'Yes, when it can tell. Faces that look like the same person are grouped, so one click hides or shows that person everywhere. Grouping is careful and can leave one person split into two entries, for example a side view and a front view. If you prefer, turn off "Group the same person" to see every appearance on its own.'],
     ['Does it work on video?', 'Yes, in recent Chrome and Edge. It follows each person through the video, and the sound is kept.'],
     ['Is a blurred face safe to share?', 'Strong blur or Solid hides a face well. Light blur on a large face can sometimes be partly reversed. Use a higher strength or Solid for anything sensitive, and check the result.'],
   ],
