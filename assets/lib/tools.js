@@ -10,6 +10,8 @@ const I = {
   passport: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="2.8"/><path d="M8 17c1-1.8 2-2.6 4-2.6s3 .8 4 2.6"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   wave: '<path d="M3 12h1.5M7.5 8v8M12 4v16M16.5 8v8M21 11v2"/>',
+  scissors: '<path d="M3 12h4M10 12h4M17 12h4"/><path d="M6 6v12M18 6v12"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
 };
 export const icon = (k, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 
@@ -20,7 +22,9 @@ export const TOOLS = [
   { id: 'remover', icon: 'remover', cat: 'image', href: 'remover/', name: 'Background Remover', long: 'Background Remover', desc: 'Removes the background by itself. Paint back what you want to keep.', ready: true },
   { id: 'compress', icon: 'compress', cat: 'image', name: 'Image Compressor', long: 'Image Compressor', desc: 'Make photos smaller without visible loss.', ready: false },
   { id: 'passport', icon: 'passport', cat: 'image', name: 'Passport Photo', long: 'Passport Photo Maker', desc: 'The right size and background for ID photos.', ready: false },
-  { id: 'speech', icon: 'mic', cat: 'audio', name: 'Audio to Text', long: 'Audio to Text', desc: 'Turn recordings and voice notes into text.', ready: false },
-  { id: 'noise', icon: 'wave', cat: 'audio', name: 'Noise Remover', long: 'Voice Noise Remover', desc: 'Clean background noise from a voice.', ready: false },
+  { id: 'speech', icon: 'mic', cat: 'audio', href: 'audio-to-text/', name: 'Audio to Text', long: 'Audio to Text Transcriber', desc: 'Turn recordings and voice notes into text you can search and download.', ready: true },
+  { id: 'noise', icon: 'wave', cat: 'audio', href: 'noise-remover/', name: 'Noise Remover', long: 'Voice Noise Remover', desc: 'Take hiss, fans and hum out of a voice recording.', ready: true },
+  { id: 'extract', icon: 'scissors', cat: 'audio', href: 'speech-extractor/', name: 'Speech Extractor', long: 'Speech-only Extractor', desc: 'Keep only the talking. Silence and noise-only parts are cut.', ready: true },
+  { id: 'enhance', icon: 'sparkle', cat: 'audio', href: 'speech-enhancer/', name: 'Speech Enhancer', long: 'Speech Enhancer', desc: 'Clearer, cleaner, more even voice in one step.', ready: true },
 ];
 export const CAT_LABEL = Object.fromEntries(CATEGORIES);

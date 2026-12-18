@@ -24,7 +24,7 @@ async function axe(page, label) {
   record('a11y', label, { violations: v, passes: r.passes.length });
   return v;
 }
-const PAGES = [['/', 'home'], ['/captions/', 'captions-start'], ['/upscaler/', 'upscaler-start'], ['/remover/', 'remover-start'], ['/diagnostics/', 'diagnostics']];
+const PAGES = [['/', 'home'], ['/captions/', 'captions-start'], ['/upscaler/', 'upscaler-start'], ['/remover/', 'remover-start'], ['/noise-remover/', 'noise-start'], ['/speech-extractor/', 'extract-start'], ['/speech-enhancer/', 'enhance-start'], ['/audio-to-text/', 'text-start'], ['/diagnostics/', 'diagnostics']];
 for (const scheme of ['light', 'dark']) {
   for (const [path, name] of PAGES) {
     test(`axe [${scheme}] ${name}: no serious or critical violations`, async (t) => {
@@ -61,7 +61,7 @@ test('keyboard: the drop zone can be reached and opens the file chooser with Ent
 test('keyboard: every interactive control in a working page can be reached with Tab and shows a focus indicator', async () => {
   const { page } = await openPage(ctx, '/captions/'); await page.setInputFiles('#file', cap.mp4); await page.waitForSelector('#app[data-phase="ready"]', { timeout: 30_000 }); await page.click('#tab-file');
   const seen = new Set(); const bad = [];
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 70; i++) {
     await page.keyboard.press('Tab');
     const info = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const s = getComputedStyle(e); const visible = !!(e.offsetWidth || e.offsetHeight); return { id: e.id || e.tagName + '.' + e.className, outline: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0, shadow: s.boxShadow !== 'none', bg: s.backgroundColor, visible }; });
     if (info) { seen.add(info.id); if (info.visible && !info.outline && !info.shadow && !/^(video|audio)\b/i.test(info.id)) bad.push(info.id); }

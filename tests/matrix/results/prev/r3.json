@@ -1,0 +1,35 @@
+[
+ {
+  "id": "s167",
+  "tier": "simple",
+  "area": "files:remover",
+  "name": "random.jpg -> reject",
+  "engine": "webkit",
+  "status": "pass",
+  "ms": 2768,
+  "error": "",
+  "notes": "rejected: This image couldn't be opened (it may be damaged, too large for this device, or  (4 ms)"
+ },
+ {
+  "id": "s120",
+  "tier": "simple",
+  "area": "files:upscaler",
+  "name": "jpg -> reject",
+  "engine": "webkit",
+  "status": "pass",
+  "ms": 2945,
+  "error": "",
+  "notes": "rejected: This doesn't look like a video file. Try MP4, MOV or WebM. (106 ms)"
+ },
+ {
+  "id": "s063",
+  "tier": "simple",
+  "area": "files:captions",
+  "name": "jpg -> reject",
+  "engine": "webkit",
+  "status": "pass",
+  "ms": 2978,
+  "error": "",
+  "notes": "rejected: This file couldn't be read. Is it a video or audio file? Try MP4, MOV, WebM, MP3 (104 ms)"
+ }
+]

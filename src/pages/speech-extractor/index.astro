@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Guide from '../../layouts/Guide.astro';
+import main from '../../content/speech-extractor.html?raw';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.extract;
+---
+<Base title={'Free Speech Extractor – Remove Silence and Keep Only Speech (No Upload)'} description={'Cut silence and noise-only parts from a recording and keep only the speech. Download speech-only audio and the times. Runs in your browser, no upload, no sign-up.'} page="extract" base="../" path="speech-extractor/" script="app.js" schema={pageSchema("extract", g.faq, g.steps)}>
+  <Fragment set:html={main} />
+  <Guide id="extract" />
+</Base>

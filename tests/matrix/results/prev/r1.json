@@ -1,0 +1,24 @@
+[
+ {
+  "id": "s011",
+  "tier": "simple",
+  "area": "pages",
+  "name": "diagnostics loads with no errors (light)",
+  "engine": "chromium",
+  "status": "pass",
+  "ms": 1232,
+  "error": "",
+  "notes": ""
+ },
+ {
+  "id": "s012",
+  "tier": "simple",
+  "area": "pages",
+  "name": "diagnostics loads with no errors (dark)",
+  "engine": "chromium",
+  "status": "pass",
+  "ms": 1235,
+  "error": "",
+  "notes": ""
+ }
+]

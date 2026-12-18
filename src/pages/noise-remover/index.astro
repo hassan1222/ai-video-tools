@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Guide from '../../layouts/Guide.astro';
+import main from '../../content/noise-remover.html?raw';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.noise;
+---
+<Base title={'Free Voice Noise Remover – Remove Background Noise from Audio (No Upload)'} description={'Remove background noise, hiss, fans and hum from a voice recording for free. AI cleans it in your browser. Download clean WAV audio. No sign-up, no upload.'} page="noise" base="../" path="noise-remover/" script="app.js" schema={pageSchema("noise", g.faq, g.steps)}>
+  <Fragment set:html={main} />
+  <Guide id="noise" />
+</Base>

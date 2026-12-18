@@ -1,12 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Faq from '../../layouts/Faq.astro';
+import Guide from '../../layouts/Guide.astro';
 import main from '../../content/upscaler.html?raw';
-import { FAQ } from '../../data/faq.mjs';
+import { GUIDES } from '../../data/guides.mjs';
 import { pageSchema } from '../../data/schema.mjs';
-const items = FAQ.upscaler;
+const g = GUIDES.upscaler;
 ---
-<Base title={'Free Video Upscaler – Upscale Video to Full HD or 4K Online (No Upload)'} description={'Upscale low-resolution video to Full HD or 4K for free. Fast GPU upscaling that runs in your browser, keeps the audio, and never uploads your file.'} page="upscaler" base="../" path="upscaler/" script="app.js" schema={pageSchema("upscaler", items)}>
+<Base title={'Free Video Upscaler – Upscale Video to Full HD or 4K Online (No Upload)'} description={'Upscale low-resolution video to Full HD or 4K for free. Fast GPU upscaling that runs in your browser, keeps the audio, and never uploads your file.'} page="upscaler" base="../" path="upscaler/" script="app.js" schema={pageSchema("upscaler", g.faq, g.steps)}>
   <Fragment set:html={main} />
-  <Faq items={items} />
+  <Guide id="upscaler" />
 </Base>

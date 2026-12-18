@@ -1,12 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Faq from '../../layouts/Faq.astro';
+import Guide from '../../layouts/Guide.astro';
 import main from '../../content/remover.html?raw';
-import { FAQ } from '../../data/faq.mjs';
+import { GUIDES } from '../../data/guides.mjs';
 import { pageSchema } from '../../data/schema.mjs';
-const items = FAQ.remover;
+const g = GUIDES.remover;
 ---
-<Base title={'Free Background Remover – Remove Image Background (No Upload)'} description={'Remove the background from a photo in one step. Download a transparent PNG and fix the edges if needed. Runs in your browser, no upload, no sign-up.'} page="remover" base="../" path="remover/" script="app.js" schema={pageSchema("remover", items)}>
+<Base title={'Free Background Remover – Remove Image Background (No Upload)'} description={'Remove the background from a photo in one step. Download a transparent PNG and fix the edges if needed. Runs in your browser, no upload, no sign-up.'} page="remover" base="../" path="remover/" script="app.js" schema={pageSchema("remover", g.faq, g.steps)}>
   <Fragment set:html={main} />
-  <Faq items={items} />
+  <Guide id="remover" />
 </Base>

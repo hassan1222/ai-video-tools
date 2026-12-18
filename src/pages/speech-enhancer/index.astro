@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Guide from '../../layouts/Guide.astro';
+import main from '../../content/speech-enhancer.html?raw';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.enhance;
+---
+<Base title={'Free Speech Enhancer – Make a Voice Clearer and Cleaner (No Upload)'} description={'Make a voice recording clearer: lower noise, bring out the voice and even out the volume. Runs in your browser, no upload, no sign-up. Download WAV.'} page="enhance" base="../" path="speech-enhancer/" script="app.js" schema={pageSchema("enhance", g.faq, g.steps)}>
+  <Fragment set:html={main} />
+  <Guide id="enhance" />
+</Base>

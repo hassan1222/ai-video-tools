@@ -1,12 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
-import Faq from '../layouts/Faq.astro';
-import main from '../content/index.html?raw';
-import { FAQ } from '../data/faq.mjs';
+import { TOOLS, CAT_LABEL, icon } from '../../assets/lib/tools.js';
+import { HOME_FAQ } from '../data/guides.mjs';
+import raw from '../content/index.html?raw';
 import { pageSchema } from '../data/schema.mjs';
-const items = [];
+const go = '<svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const rows = TOOLS.map((t) => {
+  const inner = `<span class="ic">${icon(t.icon)}</span><h2>${t.name.replace('&', '&amp;')}</h2><p>${t.desc}</p><span class="tag ${t.cat}">${CAT_LABEL[t.cat]}</span>`;
+  return t.ready ? `<li data-cat="${t.cat}"><a class="trow" href="${t.href}">${inner}${go}</a></li>` : `<li data-cat="${t.cat}"><div class="trow soon" aria-disabled="true" title="Coming soon">${inner}<span></span></div></li>`;
+}).join('\n      ');
+const main = raw.replace(/(<ul class="tools" id="tools">)[\s\S]*?(<\/ul>)/, `$1\n      ${rows}\n    $2`);
+const items = HOME_FAQ;
 ---
-<Base title={'All Free AI Tools – Captions, Video Upscaler & Background Remover (No Upload)'} description={'Free AI tools for video, image and audio that run in your browser: auto captions and subtitles, video upscaler to 4K, background remover. No sign-up, no upload, no watermark.'} page="home" base="./" path="" script="assets/home.js" bodyId="top" schema={pageSchema("home", items)}>
+<Base title={'All Free AI Tools – AI Captions, Upscaler, Noise Remover & More (No Upload)'} description={'Free AI tools for video, image and audio that run in your browser: auto captions, video upscaler to 4K, background remover, noise remover, speech enhancer and audio to text. No sign-up, no upload, no watermark.'} page="home" base="./" path="" script="assets/home.js" bodyId="top" schema={pageSchema("home", items)}>
   <Fragment set:html={main} />
-  <Faq items={items} />
+  <aside class="wrap guide" aria-labelledby="faq-h">
+    <h2 id="faq-h">Common questions</h2>
+    {items.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+  </aside>
 </Base>

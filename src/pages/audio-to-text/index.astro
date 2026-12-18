@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Guide from '../../layouts/Guide.astro';
+import main from '../../content/audio-to-text.html?raw';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.speech;
+---
+<Base title={'Free Audio to Text Transcriber – Convert Speech to Text Online (No Upload)'} description={'Turn audio and video into text for free. AI writes the transcript in your browser. Search it, copy it or download TXT, SRT and VTT. No sign-up, no upload.'} page="speech" base="../" path="audio-to-text/" script="app.js" schema={pageSchema("speech", g.faq, g.steps)}>
+  <Fragment set:html={main} />
+  <Guide id="speech" />
+</Base>

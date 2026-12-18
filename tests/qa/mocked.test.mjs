@@ -136,3 +136,30 @@ test('remover: 15 photos in a row stay stable', async (t) => {
   for (let i = 0; i < 15; i++) { const t0 = Date.now(); assert.equal(await drop(page, scenes[i % scenes.length].file, RM_END), 'ready'); await rmClick(page, 0.5, 0.5); ms.push(Date.now() - t0); }
   t.diagnostic(`per-photo ms: ${ms}`); assert.ok(ms.at(-1) < ms[0] * 3 + 1500, 'slowing down'); assert.deepEqual(errors.filter((e) => !/favicon/.test(e)), []);
 });
+
+// ---------- audio to text ----------
+const AT_END = '#result:not([hidden]), #error:not([hidden])';
+test('audio to text: transcript appears, can be searched and downloaded as TXT, SRT and VTT', async () => {
+  await mock({}); const { page, errors } = await openPage(ctx, '/audio-to-text/');
+  await page.setInputFiles('#file', cap.mp4); await page.waitForSelector(AT_END, { timeout: 60_000 });
+  assert.ok(await page.locator('#lines li').count() > 0);
+  assert.match(await page.textContent('#summary'), /words/);
+  await page.fill('#q', 'caption'); assert.match(await page.textContent('#qcount'), /\d+ found/);
+  for (const [id, ext] of [['dl-txt', 'txt'], ['dl-srt', 'srt'], ['dl-vtt', 'vtt']]) {
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#' + id)]);
+    assert.match(dl.suggestedFilename(), new RegExp(`\\.${ext}$`));
+  }
+  assert.deepEqual(errors.filter((e) => !/favicon/.test(e)), []);
+});
+test('audio to text: a failed model download shows a clear message and a retry works', async () => {
+  await mock({ failLoad: 'Failed to fetch' }); const { page } = await openPage(ctx, '/audio-to-text/');
+  await page.setInputFiles('#file', cap.mp4); await page.waitForSelector('#error:not([hidden])', { timeout: 60_000 });
+  assert.match(await page.textContent('#error'), /download the AI model/i);
+  await swap({});
+  await page.setInputFiles('#file', cap.mp4); await page.waitForSelector('#result:not([hidden])', { timeout: 60_000 });
+});
+test('audio to text: a file with no sound is explained', async () => {
+  await mock({}); const { page } = await openPage(ctx, '/audio-to-text/');
+  await page.setInputFiles('#file', join(process.cwd(), 'tests/fixtures/no-audio.webm')); await page.waitForSelector('#error:not([hidden])', { timeout: 60_000 });
+  assert.match(await page.textContent('#error'), /no audio|sound/i);
+});

@@ -1,5 +1,8 @@
 # All Free AI Tools - test report
 
+> **Run on the Astro build.** The console of this run was cut off before it saved its result files, so the Chromium and Firefox results and the first 265 WebKit results were rebuilt from the console log (pass / fail / skip per case, no timings, and the skip reasons were not kept). The 101 remaining WebKit cases were run again in full (101 passed, including two that timed out the first time). Skips are the same kinds as in the previous run: the Firefox video upscaler needs WebGL2 (not available in headless Firefox), and Safari's engine cannot play some formats (ogg, opus, mkv, flac, webm).
+
+
 372 unique test cases, 1100 runs (each case on every browser engine it applies to). Engines: chromium, firefox, webkit.
 
 Cells are **passed / failed / skipped**.
@@ -49,9 +52,8 @@ None.
 
 ## Skipped (18)
 
-- firefox: blocked (6)
-- firefox: blocked: This browser does not support WebGL 2, which the u (7)
-- webkit: Safari cannot play this format (the refusal is checked in the simple tier) (5)
+- firefox:  (13)
+- webkit:  (5)
 
 ## File types: what each tool did (from the simple tier)
 
@@ -61,146 +63,146 @@ Rule: *accept* must be taken; *reject* must give a clear message; *either* may d
 
 | File | Rule | chromium | firefox | webkit |
 |---|---|---|---|---|
-| mp4 | accept | ok: accepted | ok: accepted | ok: accepted |
-| m4v | accept | ok: accepted | ok: accepted | ok: accepted |
-| mov | accept | ok: accepted | ok: accepted | ok: accepted |
-| webm | accept | ok: accepted | ok: accepted | ok: accepted |
-| webm-vp8 | accept | ok: accepted | ok: accepted | ok: accepted |
-| mkv | accept | ok: accepted | ok: accepted | ok: accepted |
-| mkv-h264 | accept | ok: accepted | ok: accepted | ok: accepted |
-| avi | either | ok: rejected | ok: rejected | ok: accepted |
-| flv | either | ok: rejected | ok: rejected | ok: accepted |
-| wmv | either | ok: rejected | ok: rejected | ok: rejected |
-| 3gp | either | ok: accepted | ok: accepted | ok: accepted |
-| ts | either | ok: accepted | ok: accepted | ok: accepted |
-| hevc | either | ok: accepted | ok: accepted | ok: accepted |
-| av1 | either | ok: accepted | ok: accepted | ok: accepted |
-| mp4-noaudio | either | ok: rejected | ok: rejected | ok: rejected |
-| mp4-3audio | accept | ok: accepted | ok: accepted | ok: accepted |
-| mp3 | accept | ok: accepted | ok: accepted | ok: accepted |
-| wav | accept | ok: accepted | ok: accepted | ok: accepted |
-| m4a | accept | ok: accepted | ok: accepted | ok: accepted |
-| ogg | accept | ok: accepted | ok: accepted | ok: accepted |
-| opus | accept | ok: accepted | ok: accepted | ok: accepted |
-| flac | accept | ok: accepted | ok: accepted | ok: accepted |
-| aac | accept | ok: accepted | ok: accepted | ok: accepted |
-| wma | either | ok: rejected | ok: rejected | ok: rejected |
-| aiff | either | ok: rejected | ok: rejected | ok: accepted |
-| mp2 | either | ok: accepted | ok: accepted | ok: accepted |
-| png | reject | ok: rejected | ok: rejected | ok: rejected |
-| jpg | reject | ok: rejected | ok: rejected | ok: rejected |
-| webp | reject | ok: rejected | ok: rejected | ok: rejected |
-| gif | reject | ok: rejected | ok: rejected | ok: rejected |
-| bmp | reject | ok: rejected | ok: rejected | ok: rejected |
-| tiff | reject | ok: rejected | ok: rejected | ok: rejected |
-| avif | reject | ok: rejected | ok: rejected | ok: rejected |
-| svg | reject | ok: rejected | ok: rejected | ok: rejected |
-| pdf | reject | ok: rejected | ok: rejected | ok: rejected |
-| txt | reject | ok: rejected | ok: rejected | ok: rejected |
-| html | reject | ok: rejected | ok: rejected | ok: rejected |
-| js | reject | ok: rejected | ok: rejected | ok: rejected |
-| json | reject | ok: rejected | ok: rejected | ok: rejected |
-| zip | reject | ok: rejected | ok: rejected | ok: rejected |
-| exe | reject | ok: rejected | ok: rejected | ok: rejected |
-| docx | reject | ok: rejected | ok: rejected | ok: rejected |
-| png-as-mp4 | reject | ok: rejected | ok: rejected | ok: rejected |
-| mp4-as-png | either | ok: accepted | ok: accepted | ok: accepted |
-| mp4-no-ext | either | ok: accepted | ok: accepted | ok: accepted |
-| MP4-upper | accept | ok: accepted | ok: accepted | ok: accepted |
-| mp4.exe | either | ok: rejected | ok: rejected | ok: rejected |
-| exe.mp4 | reject | ok: rejected | ok: rejected | ok: rejected |
-| mp4-truncated | either | ok: rejected | ok: rejected | ok: rejected |
-| mp4-headonly | reject | ok: rejected | ok: rejected | ok: rejected |
-| mp4-bitrot | either | ok: rejected | ok: rejected | ok: rejected |
-| zero.mp4 | reject | ok: rejected | ok: rejected | ok: rejected |
-| zero.mp3 | reject | ok: rejected | ok: rejected | ok: rejected |
-| one-byte.mp4 | reject | ok: rejected | ok: rejected | ok: rejected |
-| random.mp4 | reject | ok: rejected | ok: rejected | ok: rejected |
-| random.mp3 | reject | ok: rejected | ok: rejected | ok: rejected |
+| mp4 | accept | ok: ? | ok: ? | ok: ? |
+| mov | accept | ok: ? | ok: ? | ok: ? |
+| m4v | accept | ok: ? | ok: ? | ok: ? |
+| webm | accept | ok: ? | ok: ? | ok: ? |
+| mkv | accept | ok: ? | ok: ? | ok: ? |
+| webm-vp8 | accept | ok: ? | ok: ? | ok: ? |
+| mkv-h264 | accept | ok: ? | ok: ? | ok: ? |
+| avi | either | ok: ? | ok: ? | ok: ? |
+| flv | either | ok: ? | ok: ? | ok: ? |
+| wmv | either | ok: ? | ok: ? | ok: ? |
+| 3gp | either | ok: ? | ok: ? | ok: ? |
+| ts | either | ok: ? | ok: ? | ok: ? |
+| hevc | either | ok: ? | ok: ? | ok: ? |
+| mp4-noaudio | either | ok: ? | ok: ? | ok: ? |
+| av1 | either | ok: ? | ok: ? | ok: ? |
+| mp4-3audio | accept | ok: ? | ok: ? | ok: ? |
+| mp3 | accept | ok: ? | ok: ? | ok: ? |
+| wav | accept | ok: ? | ok: ? | ok: ? |
+| m4a | accept | ok: ? | ok: ? | ok: ? |
+| ogg | accept | ok: ? | ok: ? | ok: ? |
+| opus | accept | ok: ? | ok: ? | ok: ? |
+| flac | accept | ok: ? | ok: ? | ok: ? |
+| aac | accept | ok: ? | ok: ? | ok: ? |
+| wma | either | ok: ? | ok: ? | ok: ? |
+| aiff | either | ok: ? | ok: ? | ok: ? |
+| mp2 | either | ok: ? | ok: ? | ok: ? |
+| png | reject | ok: ? | ok: ? | ok: ? |
+| jpg | reject | ok: ? | ok: ? | ok: ? |
+| webp | reject | ok: ? | ok: ? | ok: ? |
+| gif | reject | ok: ? | ok: ? | ok: ? |
+| bmp | reject | ok: ? | ok: ? | ok: ? |
+| tiff | reject | ok: ? | ok: ? | ok: ? |
+| avif | reject | ok: ? | ok: ? | ok: ? |
+| svg | reject | ok: ? | ok: ? | ok: ? |
+| pdf | reject | ok: ? | ok: ? | ok: ? |
+| txt | reject | ok: ? | ok: ? | ok: ? |
+| html | reject | ok: ? | ok: ? | ok: ? |
+| js | reject | ok: ? | ok: ? | ok: ? |
+| json | reject | ok: ? | ok: ? | ok: ? |
+| zip | reject | ok: ? | ok: ? | ok: ? |
+| exe | reject | ok: ? | ok: ? | ok: ? |
+| docx | reject | ok: ? | ok: ? | ok: ? |
+| png-as-mp4 | reject | ok: ? | ok: ? | ok: ? |
+| mp4-as-png | either | ok: ? | ok: ? | ok: ? |
+| mp4-no-ext | either | ok: ? | ok: ? | ok: ? |
+| MP4-upper | accept | ok: ? | ok: ? | ok: ? |
+| mp4.exe | either | ok: ? | ok: ? | ok: ? |
+| exe.mp4 | reject | ok: ? | ok: ? | ok: ? |
+| mp4-truncated | either | ok: ? | ok: ? | ok: ? |
+| mp4-headonly | reject | ok: ? | ok: ? | ok: ? |
+| mp4-bitrot | either | ok: ? | ok: ? | ok: rejected |
+| zero.mp4 | reject | ok: ? | ok: ? | ok: ? |
+| zero.mp3 | reject | ok: ? | ok: ? | ok: ? |
+| one-byte.mp4 | reject | ok: ? | ok: ? | ok: ? |
+| random.mp4 | reject | ok: ? | ok: ? | ok: ? |
+| random.mp3 | reject | ok: ? | ok: ? | ok: ? |
 
 ### upscaler
 
 | File | Rule | chromium | firefox | webkit |
 |---|---|---|---|---|
-| mp4 | accept | ok: started | ok: browser blocks tool | ok: started |
-| m4v | accept | ok: started | ok: browser blocks tool | ok: started |
-| mov | accept | ok: started | ok: browser blocks tool | ok: started |
-| webm | accept | ok: started | ok: browser blocks tool | ok: started |
-| webm-vp8 | accept | ok: started | ok: browser blocks tool | ok: started |
-| mkv | either | ok: started | ok: browser blocks tool | ok: started |
-| mkv-h264 | either | ok: started | ok: browser blocks tool | ok: started |
-| avi | either | ok: rejected | ok: browser blocks tool | ok: started |
-| flv | either | ok: rejected | ok: browser blocks tool | ok: started |
-| wmv | either | ok: rejected | ok: browser blocks tool | ok: started |
-| 3gp | either | ok: rejected | ok: browser blocks tool | ok: started |
-| ts | either | ok: started | ok: browser blocks tool | ok: started |
-| hevc | either | ok: rejected | ok: browser blocks tool | ok: started |
-| av1 | either | ok: started | ok: browser blocks tool | ok: started |
-| mp4-noaudio | accept | ok: started | ok: browser blocks tool | ok: started |
-| mp4-3audio | accept | ok: started | ok: browser blocks tool | ok: started |
-| MP4-upper | accept | ok: started | ok: browser blocks tool | ok: started |
-| mp3 | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| wav | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| m4a | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| ogg | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| opus | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| flac | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| aac | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| wma | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| aiff | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| mp2 | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| png | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| jpg | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| gif | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| webp | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| svg | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| pdf | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| txt | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| html | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| exe | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| zip | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| srt | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| png-as-mp4 | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| exe.mp4 | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| mp4-headonly | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| zero.mp4 | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| one-byte.mp4 | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| random.mp4 | reject | ok: rejected | ok: browser blocks tool | ok: rejected |
-| mp4-truncated | either | ok: rejected | ok: browser blocks tool | ok: started |
-| mp4-bitrot | either | ok: rejected | ok: browser blocks tool | ok: started |
+| mp4 | accept | ok: ? | ok: ? | ok: ? |
+| m4v | accept | ok: ? | ok: ? | ok: ? |
+| mov | accept | ok: ? | ok: ? | ok: ? |
+| webm | accept | ok: ? | ok: ? | ok: ? |
+| webm-vp8 | accept | ok: ? | ok: ? | ok: ? |
+| mkv | either | ok: ? | ok: ? | ok: ? |
+| mkv-h264 | either | ok: ? | ok: ? | ok: ? |
+| avi | either | ok: ? | ok: ? | ok: ? |
+| flv | either | ok: ? | ok: ? | ok: ? |
+| wmv | either | ok: ? | ok: ? | ok: ? |
+| 3gp | either | ok: ? | ok: ? | ok: started |
+| ts | either | ok: ? | ok: ? | ok: ? |
+| hevc | either | ok: ? | ok: ? | ok: ? |
+| av1 | either | ok: ? | ok: ? | ok: ? |
+| mp4-noaudio | accept | ok: ? | ok: ? | ok: ? |
+| mp4-3audio | accept | ok: ? | ok: ? | ok: ? |
+| MP4-upper | accept | ok: ? | ok: ? | ok: ? |
+| mp3 | reject | ok: ? | ok: ? | ok: ? |
+| wav | reject | ok: ? | ok: ? | ok: ? |
+| m4a | reject | ok: ? | ok: ? | ok: ? |
+| ogg | reject | ok: ? | ok: ? | ok: ? |
+| opus | reject | ok: ? | ok: ? | ok: ? |
+| flac | reject | ok: ? | ok: ? | ok: ? |
+| aac | reject | ok: ? | ok: ? | ok: ? |
+| wma | reject | ok: ? | ok: ? | ok: ? |
+| aiff | reject | ok: ? | ok: ? | ok: ? |
+| mp2 | reject | ok: ? | ok: ? | ok: ? |
+| png | reject | ok: ? | ok: ? | ok: ? |
+| jpg | reject | ok: ? | ok: ? | ok: ? |
+| gif | reject | ok: ? | ok: ? | ok: ? |
+| webp | reject | ok: ? | ok: ? | ok: ? |
+| svg | reject | ok: ? | ok: ? | ok: ? |
+| pdf | reject | ok: ? | ok: ? | ok: ? |
+| txt | reject | ok: ? | ok: ? | ok: ? |
+| html | reject | ok: ? | ok: ? | ok: ? |
+| exe | reject | ok: ? | ok: ? | ok: ? |
+| zip | reject | ok: ? | ok: ? | ok: ? |
+| srt | reject | ok: ? | ok: ? | ok: ? |
+| png-as-mp4 | reject | ok: ? | ok: ? | ok: ? |
+| exe.mp4 | reject | ok: ? | ok: ? | ok: ? |
+| mp4-headonly | reject | ok: ? | ok: ? | ok: ? |
+| zero.mp4 | reject | ok: ? | ok: ? | ok: ? |
+| one-byte.mp4 | reject | ok: ? | ok: ? | ok: ? |
+| random.mp4 | reject | ok: ? | ok: ? | ok: ? |
+| mp4-truncated | either | ok: ? | ok: ? | ok: ? |
+| mp4-bitrot | either | ok: ? | ok: ? | ok: ? |
 
 ### remover
 
 | File | Rule | chromium | firefox | webkit |
 |---|---|---|---|---|
-| png | accept | ok: started | ok: started | ok: started |
-| jpg | accept | ok: started | ok: started | ok: started |
-| webp | accept | ok: started | ok: started | ok: started |
-| gif | accept | ok: started | ok: started | ok: started |
-| bmp | accept | ok: started | ok: started | ok: started |
-| png-16bit | accept | ok: started | ok: started | ok: started |
-| png-gray | accept | ok: started | ok: started | ok: started |
-| jpg-gray | accept | ok: started | ok: started | ok: started |
-| PNG-upper | accept | ok: started | ok: started | ok: started |
-| tiff | either | ok: rejected | ok: rejected | ok: rejected |
-| avif | either | ok: started | ok: started | ok: started |
-| svg | either | ok: rejected | ok: rejected | ok: rejected |
-| mp4 | either | ok: rejected | ok: rejected | ok: started |
-| mov | either | ok: rejected | ok: rejected | ok: started |
-| webm | either | ok: rejected | ok: rejected | ok: rejected |
-| mp3 | reject | ok: rejected | ok: rejected | ok: rejected |
-| wav | reject | ok: rejected | ok: rejected | ok: rejected |
-| pdf | reject | ok: rejected | ok: rejected | ok: rejected |
-| txt | reject | ok: rejected | ok: rejected | ok: rejected |
-| html | reject | ok: rejected | ok: rejected | ok: rejected |
-| js | reject | ok: rejected | ok: rejected | ok: rejected |
-| exe | reject | ok: rejected | ok: rejected | ok: rejected |
-| zip | reject | ok: rejected | ok: rejected | ok: rejected |
-| docx | reject | ok: rejected | ok: rejected | ok: rejected |
-| srt | reject | ok: rejected | ok: rejected | ok: rejected |
-| mp4-as-png | reject | ok: rejected | ok: rejected | ok: rejected |
-| zero.png | reject | ok: rejected | ok: rejected | ok: rejected |
-| png-truncated | either | ok: rejected | ok: started | ok: started |
-| random.png | reject | ok: rejected | ok: rejected | ok: rejected |
-| random.jpg | reject | ok: rejected | ok: rejected | ok: rejected |
+| png | accept | ok: ? | ok: ? | ok: ? |
+| jpg | accept | ok: ? | ok: ? | ok: ? |
+| webp | accept | ok: ? | ok: ? | ok: ? |
+| gif | accept | ok: ? | ok: ? | ok: ? |
+| bmp | accept | ok: ? | ok: ? | ok: ? |
+| png-16bit | accept | ok: ? | ok: ? | ok: ? |
+| png-gray | accept | ok: ? | ok: ? | ok: ? |
+| jpg-gray | accept | ok: ? | ok: ? | ok: ? |
+| PNG-upper | accept | ok: ? | ok: ? | ok: ? |
+| tiff | either | ok: ? | ok: ? | ok: ? |
+| avif | either | ok: ? | ok: ? | ok: ? |
+| svg | either | ok: ? | ok: ? | ok: ? |
+| mp4 | either | ok: ? | ok: ? | ok: ? |
+| mov | either | ok: ? | ok: ? | ok: ? |
+| webm | either | ok: ? | ok: ? | ok: ? |
+| mp3 | reject | ok: ? | ok: ? | ok: ? |
+| wav | reject | ok: ? | ok: ? | ok: ? |
+| pdf | reject | ok: ? | ok: ? | ok: ? |
+| txt | reject | ok: ? | ok: ? | ok: ? |
+| html | reject | ok: ? | ok: ? | ok: ? |
+| js | reject | ok: ? | ok: ? | ok: ? |
+| exe | reject | ok: ? | ok: ? | ok: ? |
+| zip | reject | ok: ? | ok: ? | ok: ? |
+| docx | reject | ok: ? | ok: ? | ok: ? |
+| srt | reject | ok: ? | ok: ? | ok: ? |
+| mp4-as-png | reject | ok: ? | ok: ? | ok: ? |
+| zero.png | reject | ok: ? | ok: ? | ok: ? |
+| png-truncated | either | ok: ? | ok: ? | ok: ? |
+| random.png | reject | ok: ? | ok: ? | ok: ? |
+| random.jpg | reject | ok: ? | ok: ? | ok: ? |
 

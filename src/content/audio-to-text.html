@@ -1,0 +1,43 @@
+  <main class="wrap tool" id="app" data-phase="idle">
+    <section class="start" id="start">
+      <h1>Turn speech into text</h1>
+      <p class="sub">Drop a recording or video. You get a transcript you can search, copy and download. It is written on your device.</p>
+      <div id="error" class="error" role="alert" hidden></div>
+      <label class="drop" id="zone" tabindex="0">
+        <span class="pick">Choose an audio or video file</span>
+        <span class="or">or drag and drop it here</span>
+        <small class="mo">MP3 · WAV · M4A · MP4 · MOV · 100% on your device</small>
+        <input type="file" id="file" accept="audio/*,video/*">
+      </label>
+      <label class="langrow"><span>Spoken language</span>
+        <select id="lang" aria-label="Spoken language"></select>
+      </label>
+      <p class="note" id="note" hidden></p>
+      <div class="badges"><span class="badge">No upload</span><span class="badge">No sign-up</span><span class="badge">Free</span></div>
+    </section>
+    <section id="work" hidden>
+      <div class="rm">
+        <section class="acard tr" id="stage">
+          <span class="mo" id="file-line"></span>
+          <div class="trsearch"><input type="search" id="q" placeholder="Search the transcript" aria-label="Search the transcript"><span class="mo" id="qcount" role="status"></span></div>
+          <ol class="lines" id="lines" aria-label="Transcript"></ol>
+          <audio id="aud" preload="auto" controls></audio>
+        </section>
+        <aside class="rm-side">
+          <div class="rm-head"><h2 id="title">Writing the transcript…</h2><p class="ok" id="summary"></p></div>
+          <div class="bar indeterminate" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
+          <p class="status" id="status" role="status"></p>
+          <button class="linkbtn" id="cancel" type="button">Cancel</button>
+          <div id="result" hidden>
+            <div class="rm-btns">
+              <button class="btn big" id="dl-txt" type="button">⬇ Download text (TXT)</button>
+              <button class="btn secondary" id="copy" type="button">Copy text</button>
+              <button class="btn secondary" id="dl-srt" type="button">Download subtitles (SRT)</button>
+              <button class="btn secondary" id="dl-vtt" type="button">Download subtitles (VTT)</button>
+              <button class="btn secondary" id="again" type="button">New file</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>

@@ -162,7 +162,7 @@ test('dependency audit: no known vulnerabilities in packages the site actually s
 });
 test('licences: everything the site ships or downloads allows commercial use', () => {
   const pk = (p) => JSON.parse(readFileSync(join(ROOT, 'node_modules', p, 'package.json'), 'utf8'));
-  const shipped = { '@huggingface/transformers (loaded from CDN)': pk('@huggingface/transformers').license, 'onnxruntime-web (inside transformers.js)': pk('onnxruntime-web').license, 'mediabunny (vendored in assets/vendor)': pk('mediabunny').license };
+  const shipped = { '@huggingface/transformers (loaded from CDN)': pk('@huggingface/transformers').license, 'onnxruntime-web (inside transformers.js)': pk('onnxruntime-web').license, 'mediabunny (vendored in assets/vendor)': pk('mediabunny').license, 'RNNoise via @jitsi/rnnoise-wasm (vendored)': 'Apache-2.0 wrapper, BSD-3-Clause model' };
   const models = { 'Whisper tiny/base (OpenAI)': 'MIT', 'SlimSAM-77 (Xenova/slimsam-77-uniform)': 'Apache-2.0' };
   log('licences', { libraries: shipped, models });
   for (const [k, v] of Object.entries({ ...shipped, ...models })) assert.ok(/MIT|Apache|MPL|BSD|ISC/i.test(v) && !/GPL|AGPL|NC|non-commercial|CC-BY-NC/i.test(v), `${k}: ${v}`);
@@ -170,6 +170,10 @@ test('licences: everything the site ships or downloads allows commercial use', (
 test('the vendored mediabunny file is exactly the pinned npm version (no tampering, no drift)', () => {
   const a = readFileSync(join(ROOT, 'assets/vendor/mediabunny.min.mjs')), b = readFileSync(join(ROOT, 'node_modules/mediabunny/dist/bundles/mediabunny.min.mjs'));
   assert.ok(a.equals(b), 'assets/vendor/mediabunny.min.mjs differs from node_modules/mediabunny@' + JSON.parse(readFileSync(join(ROOT, 'node_modules/mediabunny/package.json'), 'utf8')).version);
+});
+test('the vendored RNNoise file is exactly the pinned npm version', () => {
+  const a = readFileSync(join(ROOT, 'assets/vendor/rnnoise-sync.js')), b = readFileSync(join(ROOT, 'node_modules/@jitsi/rnnoise-wasm/dist/rnnoise-sync.js'));
+  assert.ok(a.equals(b), 'assets/vendor/rnnoise-sync.js differs from the pinned @jitsi/rnnoise-wasm');
 });
 test('every external URL the site loads is pinned to an exact version', () => {
   const files = ['assets/workers/whisper.worker.js', 'assets/workers/sam.worker.js', 'assets/lib/ui.js']; const found = [];

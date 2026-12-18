@@ -13,7 +13,8 @@ const OUT = fileURLToPath(new URL('./results/', import.meta.url)); mkdirSync(OUT
 for (const f of ['cases-simple', 'cases-advanced', 'cases-bulk', 'cases-extreme']) await import(`./${f}.mjs`).catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; });
 
 const withTimeout = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(`TIMEOUT after ${ms / 1000}s: ${what}`)), ms))]);
-const todo = cases.filter((c) => tiers.includes(c.tier) && c.name.includes(grep));
+const ids = arg('ids', ''); const idSet = ids ? new Set(ids.split(',')) : null;   // --ids s086,s102: run just these cases
+const todo = cases.filter((c) => tiers.includes(c.tier) && c.name.includes(grep) && (!idSet || idSet.has(c.id)));
 console.log(`${todo.length} cases x ${engines.length} engine(s), ${workers} workers`);
 const all = [];
 for (const engine of engines) {

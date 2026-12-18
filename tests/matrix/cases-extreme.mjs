@@ -83,7 +83,7 @@ T('extreme', 'environment', 'storage blocked / full: every page still loads and 
   for (const path of ['/', '/captions/', '/remover/']) { const p = await c.open(path, { init: () => { Object.defineProperty(globalThis, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } }); } }); await p.waitForLoadState('networkidle'); assert.ok(await p.locator('header.site').isVisible()); await p.click('#theme-btn'); noErrors(p, [/SecurityError|blocked|localStorage/i]); }
 });
 T('extreme', 'environment', 'JavaScript off: the home page still shows the tool list with links', async (c) => {
-  const p = await c.open('/', { context: { javaScriptEnabled: false } }); assert.ok(await p.locator('ul#tools a.trow').count() >= 3); assert.ok(await p.locator('h1').isVisible());
+  const p = await c.open('/', { context: { javaScriptEnabled: false } }); assert.ok(await p.locator('ul#tools a.trow').count() >= 7); assert.ok(await p.locator('h1').isVisible());
 });
 T('extreme', 'environment', 'web fonts blocked: text is still readable (fallback fonts)', async (c) => {
   const p = await c.open('/', { goto: false }); await p.context().route('**/*.woff2', (r) => r.abort()); await p.goto(c.url + '/'); await p.waitForLoadState('networkidle'); assert.ok(await p.locator('h1').isVisible()); const sw = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1); assert.ok(sw);

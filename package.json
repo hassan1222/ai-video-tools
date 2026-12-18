@@ -26,6 +26,7 @@
     "fast-check": "^4.11.0",
     "lighthouse": "^13.7.0",
     "mediabunny": "1.66.4",
+    "@jitsi/rnnoise-wasm": "0.2.1",
     "pixelmatch": "^8.0.0",
     "playwright": "^1.63.0",
     "pngjs": "^7.0.0"

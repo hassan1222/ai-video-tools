@@ -1,0 +1,13 @@
+[
+ {
+  "id": "b280",
+  "tier": "bulk",
+  "area": "pages",
+  "name": "/captions/ loaded 25 times in a row: no errors, no growth",
+  "engine": "firefox",
+  "status": "pass",
+  "ms": 5659,
+  "error": "",
+  "notes": ""
+ }
+]

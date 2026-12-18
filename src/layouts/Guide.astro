@@ -1,0 +1,22 @@
+---
+import { GUIDES } from '../data/guides.mjs';
+import { TOOLS } from '../../assets/lib/tools.js';
+const { id } = Astro.props;
+const g = GUIDES[id];
+const related = (g?.related ?? []).map((r) => TOOLS.find((t) => t.id === r)).filter(Boolean);
+---
+{g && (
+  <aside class="wrap guide" aria-labelledby="guide-h">
+    <h2 id="guide-h">About this tool</h2>
+    <p class="answer">{g.answer}</p>
+    <h3>How to use it</h3>
+    <ol class="how">{g.steps.map(([t, d]) => <li><b>{t}.</b> {d}</li>)}</ol>
+    <div class="cols">
+      <div><h3>Works well for</h3><ul>{g.good.map((x) => <li>{x}</li>)}</ul></div>
+      <div><h3>Good to know</h3><ul>{g.limits.map((x) => <li>{x}</li>)}</ul></div>
+    </div>
+    <h3 id="faq-h">Common questions</h3>
+    {g.faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    {related.length > 0 && (<><h3>More free tools</h3><ul class="more">{related.map((t) => <li><a href={'../' + t.href}>{t.long}</a> <span>{t.desc}</span></li>)}</ul></>)}
+  </aside>
+)}

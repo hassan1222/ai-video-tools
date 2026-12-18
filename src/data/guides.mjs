@@ -1,0 +1,144 @@
+// The written guide under each tool: a short direct answer, steps, who it suits, limits and questions.
+// It feeds the page, the FAQ/HowTo data for search engines and /llms.txt. Keep every line true to what the tool does.
+import { FAQ } from './faq.mjs';
+
+const privacy = ['Is my file uploaded?', 'No. The file is opened and processed inside your browser on your own device. Nothing is sent to a server, so there is nothing to sign up for and no copy of your file exists anywhere else.'];
+const free = ['Is it free?', 'Yes. There is no sign-up, no watermark and no limit on how many files you try.'];
+
+export const GUIDES = {
+  captions: {
+    answer: 'Captions & Subtitles writes the words spoken in a video or audio file and gives them back as subtitles. You can download SRT or VTT subtitle files, copy plain text, or burn the captions into the video. It runs in your browser, so the file stays on your device.',
+    steps: [
+      ['Add your file', 'Drop a video or audio file on the page, or choose one. MP4, MOV, WebM, MKV, MP3, WAV and M4A all work.'],
+      ['Pick the spoken language', 'Leave it on Auto-detect or choose the language. A correct choice gives better captions.'],
+      ['Wait while the captions are written', 'The first time, a speech model (about 40 MB) is downloaded and kept in your browser. Progress and the time left are shown.'],
+      ['Check and fix the lines', 'Click a line to edit the words. Choose a caption style if you want them on the video.'],
+      ['Download', 'Get an SRT or VTT file, or create a new video with the captions burned in.'],
+    ],
+    good: ['Clear speech with little background noise', 'Interviews, lectures, meetings, tutorials and social videos', 'Making subtitles for YouTube, Instagram, TikTok or a website player'],
+    limits: ['Very noisy or overlapping speech makes mistakes, so check the lines before you publish.', 'Long videos take longer. The speed depends on your device.'],
+    faq: [...FAQ.captions, privacy],
+    related: ['speech', 'noise'],
+  },
+  upscaler: {
+    answer: 'Video Upscaler makes a low-resolution video larger and sharper, up to 4K, on your own device. Drop the video, and a new file with your original sound is ready to download. Nothing is uploaded.',
+    steps: [
+      ['Add your video', 'Drop a video on the page or choose one. MP4, MOV and WebM are common choices.'],
+      ['Let it pick the size', 'The tool suggests a good output size, Full HD or 4K, and starts on its own.'],
+      ['Wait for it to finish', 'You see the progress and the time left. Keep the tab open.'],
+      ['Compare', 'Use the before and after view to see the difference.'],
+      ['Download', 'Save the new video. Your original sound is kept.'],
+    ],
+    good: ['Old clips, screen recordings and phone videos at a low resolution', 'Preparing short clips for a bigger screen'],
+    limits: ['It adds sharpness with a smart filter. It cannot bring back detail that was never recorded.', 'It uses your graphics chip, so a recent device is much faster. Very large videos may be slow or not fit in memory.'],
+    faq: [...FAQ.upscaler, privacy],
+    related: ['captions', 'remover'],
+  },
+  remover: {
+    answer: 'Background Remover cuts the background out of a photo and gives you a transparent PNG. It finds the main subject by itself, and you can paint back or remove parts if the edges need help. The photo stays on your device.',
+    steps: [
+      ['Add a photo', 'Drop a JPG, PNG or WebP photo, or choose one.'],
+      ['Wait a few seconds', 'The first time, the AI model (about 14 MB) is downloaded and kept in your browser. The cut-out then appears.'],
+      ['Compare', 'Drag the slider to see the photo before and after.'],
+      ['Fix the edges if needed', 'Choose "Fix the edges". Paint over anything to add it back, or switch to Remove and paint over anything you want gone.'],
+      ['Download', 'Save the PNG with a transparent background.'],
+    ],
+    good: ['People, products, pets and objects with a clear outline', 'Profile photos, shop listings and design work'],
+    limits: ['Hair, glass and busy backgrounds can need the edge fix.', 'Photos up to about 100 megapixels can be opened. The result is a PNG at the original size.'],
+    faq: [...FAQ.remover, privacy],
+    related: ['upscaler', 'captions'],
+  },
+  speech: {
+    answer: 'Audio to Text turns a recording, voice note, meeting or video into written text. You can search the transcript, jump to any moment, and download it as TXT, SRT or VTT. The AI runs in your browser, so the recording is not uploaded.',
+    steps: [
+      ['Add a recording', 'Drop an audio or video file, or choose one. MP3, WAV, M4A, MP4 and MOV all work.'],
+      ['Choose the spoken language', 'Leave it on Auto-detect or pick the language for better results.'],
+      ['Watch it write', 'The text appears as it is written, with how much is done and about how long is left. The first time, a model (about 40 MB) is downloaded and kept in your browser.'],
+      ['Search and listen', 'Type in the search box to find a word. Click a time stamp to play from that point.'],
+      ['Download or copy', 'Save TXT for text, SRT or VTT for subtitles, or copy the text.'],
+    ],
+    good: ['Meetings, interviews, lectures and podcasts', 'Voice notes and phone recordings with one clear speaker at a time', 'Getting text out of a video without watching it again'],
+    limits: ['Noisy, echoing or overlapping speech gives more mistakes. Clean the audio first with the Noise Remover.', 'It does not label who is speaking.', 'Long recordings take longer, depending on your device.'],
+    faq: [
+      ['Is Audio to Text free?', 'Yes. There is no sign-up, no word limit and no watermark.'],
+      privacy,
+      ['Which languages work?', 'You can choose from 19 languages in the list, including English, Spanish, French, German, Hindi, Urdu, Arabic and Chinese, or leave it on Auto-detect.'],
+      ['How accurate is it?', 'It is good on clear speech and weaker on noise, strong accents and overlapping voices. Read the text through before you rely on it.'],
+      ['Can it handle a long recording?', 'Yes. Long files are split and worked on in parts, and the page shows how much is done. The time it takes depends on your device.'],
+      ['Which files can I use?', 'Most common audio and video files: MP3, WAV, M4A, OGG, FLAC, MP4, MOV, WebM and more. Only the sound is used.'],
+    ],
+    related: ['noise', 'captions'],
+  },
+  noise: {
+    answer: 'Noise Remover takes background noise such as hiss, fans, hum and room noise out of a voice recording. Drop the file, listen to the original and the cleaned version, and download the clean audio as a WAV file. It runs in your browser, so the recording is not uploaded.',
+    steps: [
+      ['Add a recording', 'Drop an audio or video file, or choose one. A video\'s sound is used.'],
+      ['Wait for it to clean', 'The file is processed once on your device, in pieces, so large files work. You see the progress.'],
+      ['Listen and compare', 'Switch between Original and Cleaned while it plays.'],
+      ['Choose how strong', 'Gentle keeps the most natural sound. Strong removes the most noise but can make voices thin. The result updates instantly.'],
+      ['Download', 'Save the cleaned audio as a WAV file.'],
+    ],
+    good: ['Voice recordings with steady background noise: fans, air conditioners, hiss, hum', 'Podcasts, calls, lectures, interviews and voice-overs'],
+    limits: ['It is made for speech. Music and other sounds can be changed too.', 'It lowers noise. It does not remove other voices or a strong echo.', 'The result is a mono WAV file at 48 kHz, so it is larger than an MP3.'],
+    faq: [
+      ['Is the Noise Remover free?', 'Yes. There is no sign-up, no watermark and no limit on files.'],
+      privacy,
+      ['What kind of noise does it remove?', 'Steady background noise behind a voice, such as fans, hiss, hum, traffic and room noise. It works best when the voice is clearly louder than the noise.'],
+      ['Will it remove echo or other people talking?', 'No. Echo and other voices are not removed. The Speech Extractor can cut out the parts with no speech.'],
+      ['How does it handle large files?', 'The audio is read and cleaned in short pieces, so a long recording does not have to fit in memory at once. The time it takes depends on your device.'],
+      ['What do I get back?', 'A WAV file with the cleaned audio, mono, 48 kHz, 16-bit. Your original file is not changed.'],
+    ],
+    related: ['enhance', 'extract'],
+  },
+  extract: {
+    answer: 'Speech Extractor finds the parts of a recording where someone is talking and removes the rest, such as silence and noise-only stretches. You download a shorter, speech-only WAV file, plus a list of where the speech was. It runs in your browser, so the recording is not uploaded.',
+    steps: [
+      ['Add a recording', 'Drop an audio or video file, or choose one.'],
+      ['Wait while it finds the speech', 'The file is read once on your device. The page then shows the waveform with the speech kept and the rest faded.'],
+      ['Set the pause', 'Choose how much pause to keep around each piece of speech. Cuts follow the speech, so words are not clipped.'],
+      ['Listen', 'Play the speech-only result before you download.'],
+      ['Download', 'Save the speech-only WAV, or the times as a CSV file.'],
+    ],
+    good: ['Long recordings with a lot of silence: meetings, lectures, call recordings', 'Shortening a voice recording before you send or transcribe it'],
+    limits: ['It detects speech, not who is speaking. Other voices are kept too.', 'Very noisy recordings can confuse it. Run the Noise Remover first.', 'The result is a mono WAV file at 48 kHz.'],
+    faq: [
+      ['Is the Speech Extractor free?', 'Yes. There is no sign-up, no watermark and no limit on files.'],
+      privacy,
+      ['What does it keep and remove?', 'It keeps the parts where a person is speaking, with a short pause around them, and removes silence and sound with no speech.'],
+      ['Will it cut off the start of words?', 'It adds a small pause before and after each piece of speech, and you can make it longer. Words at the edges are kept.'],
+      ['Can I get the times?', 'Yes. Download a CSV file with the start and end time of every piece of speech.'],
+      ['Does it work with music?', 'It is made for speech. Sung or spoken-over music may be kept or cut in ways you do not expect.'],
+    ],
+    related: ['noise', 'speech'],
+  },
+  enhance: {
+    answer: 'Speech Enhancer makes a voice recording clearer and easier to listen to. It lowers background noise, brings out the voice and evens out the volume. Drop the file, compare the before and after, and download the result as a WAV file. It runs in your browser, so nothing is uploaded.',
+    steps: [
+      ['Add a recording', 'Drop an audio or video file, or choose one.'],
+      ['Wait for it to finish', 'The file is processed once on your device, in pieces, so large files work.'],
+      ['Compare', 'Switch between Original and Enhanced while it plays.'],
+      ['Choose what to fix', 'Turn on or off: lower background noise, a clearer and fuller voice, and an even volume. The result updates instantly.'],
+      ['Download', 'Save the enhanced audio as a WAV file.'],
+    ],
+    good: ['Voice-overs, calls, lectures and podcast recordings made on a phone or laptop', 'Quiet or uneven recordings that are hard to follow'],
+    limits: ['It does not remove echo or other voices.', 'It cannot rebuild a voice that was recorded very badly.', 'The result is a mono WAV file at 48 kHz.'],
+    faq: [
+      ['Is the Speech Enhancer free?', 'Yes. There is no sign-up, no watermark and no limit on files.'],
+      privacy,
+      ['What does it change?', 'It lowers steady background noise, adds a little clarity to the voice and brings quiet and loud parts closer together. Each can be switched off.'],
+      ['Does it remove echo?', 'No. Echo removal needs a heavier model than a browser can run quickly. Record in a softer room when you can.'],
+      ['What is the difference from the Noise Remover?', 'The Noise Remover only lowers noise. The Speech Enhancer also adds clarity and evens out the volume.'],
+      ['Is my original file changed?', 'No. You download a new file and your original stays as it is.'],
+    ],
+    related: ['noise', 'speech'],
+  },
+};
+for (const g of Object.values(GUIDES)) if (!g.faq.some((f) => f[0] === free[0]) && !g.faq.some((f) => /free/i.test(f[0]))) g.faq.unshift(free);
+
+export const HOME_FAQ = [
+  ['What is All Free AI Tools?', 'It is a set of free AI tools for video, images and audio that run entirely in your web browser. You can write captions, upscale video to 4K, remove a photo background, remove noise from a voice, cut a recording down to the speech, enhance a voice and turn audio into text.'],
+  ['Are the tools really free?', 'Yes. There is no sign-up, no watermark and no limit on how many files you use.'],
+  ['Are my files uploaded?', 'No. Every tool processes your file on your own device inside the browser. Your videos, photos and recordings are not sent to a server.'],
+  ['Do I need to install anything?', 'No. Open the page and drop a file. Some tools download a small AI model the first time, then keep it in your browser.'],
+  ['Which browsers work?', 'The latest Chrome, Edge, Firefox and Safari. Speed depends on your device.'],
+];

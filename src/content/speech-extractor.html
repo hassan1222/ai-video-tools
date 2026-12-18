@@ -1,0 +1,44 @@
+  <main class="wrap tool" id="app" data-phase="idle">
+    <section class="start" id="start">
+      <h1>Keep only the speech, cut the rest</h1>
+      <p class="sub">Drop a recording. Silence and noise-only parts are found and cut, and you download speech-only audio.</p>
+      <div id="error" class="error" role="alert" hidden></div>
+      <label class="drop" id="zone" tabindex="0">
+        <span class="pick">Choose an audio file</span>
+        <span class="or">or drag and drop it here. Video files work too.</span>
+        <small class="mo">MP3 · WAV · M4A · FLAC · OGG · 100% on your device</small>
+        <input type="file" id="file" accept="audio/*,video/*">
+      </label>
+      <p class="note" id="note" hidden></p>
+      <div class="badges"><span class="badge">No upload</span><span class="badge">No sign-up</span><span class="badge">Free</span></div>
+    </section>
+    <section id="work" hidden>
+      <div class="rm">
+        <section class="acard" id="stage">
+          <span class="mo" id="file-line"></span>
+          <div class="wavebox"><div class="wl"><b>Speech found</b> <span class="legend"><i class="k"></i>kept <i class="r"></i>removed</span></div><canvas id="wave-in" class="wave tall" aria-label="Waveform: kept speech is bright, removed parts are faint"></canvas></div>
+          <div class="aplayer">
+            <button class="play" id="play" type="button" aria-label="Play"><svg class="i-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+            <span class="mo" id="time">0:00 / 0:00</span><span class="grow"></span><span class="mo">Plays the speech-only result</span>
+          </div>
+          <audio id="aud-b" preload="auto"></audio>
+          <div class="stats"><div><span class="mo">Original</span><b id="stat-orig">0:00</b></div><div><span class="mo">Speech kept</span><b id="stat-kept">0:00</b></div><div><span class="mo">Removed</span><b id="stat-cut">0:00</b></div></div>
+        </section>
+        <aside class="rm-side">
+          <div class="rm-head"><h2 id="title" hidden>Speech extracted</h2><p class="ok" id="summary"></p></div>
+          <div class="bar indeterminate" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
+          <p class="status" id="status" role="status"></p>
+          <button class="linkbtn" id="cancel" type="button">Cancel</button>
+          <div id="result" hidden>
+            <div class="fixcard">
+              <label class="ctl-h" for="pause">Keep a pause around speech <span class="mo" id="pause-val">0.3 s</span></label>
+              <input type="range" id="pause" min="0" max="1.5" step="0.1" value="0.3">
+              <div class="ends"><span class="mo">None</span><span class="mo">Long</span></div>
+              <p class="hint2">Cuts are made on the speech, so words are not clipped.</p>
+            </div>
+            <div class="rm-btns"><button class="btn big" id="save" type="button" disabled>⬇ Download speech-only WAV</button><button class="btn secondary" id="save-csv" type="button" disabled>Download times (CSV)</button><button class="btn secondary" id="again" type="button">New file</button></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>

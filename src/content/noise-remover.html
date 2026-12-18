@@ -1,0 +1,45 @@
+  <main class="wrap tool" id="app" data-phase="idle">
+    <section class="start" id="start">
+      <h1>Remove background noise from speech</h1>
+      <p class="sub">Drop a recording. Hiss, fans and hum are removed, and you download clean audio. Works best on voices.</p>
+      <div id="error" class="error" role="alert" hidden></div>
+      <label class="drop" id="zone" tabindex="0">
+        <span class="pick">Choose an audio file</span>
+        <span class="or">or drag and drop it here. Video files work too.</span>
+        <small class="mo">MP3 · WAV · M4A · FLAC · OGG · 100% on your device</small>
+        <input type="file" id="file" accept="audio/*,video/*">
+      </label>
+      <p class="note" id="note" hidden></p>
+      <div class="badges"><span class="badge">No upload</span><span class="badge">No sign-up</span><span class="badge">Free</span></div>
+    </section>
+    <section id="work" hidden>
+      <div class="rm">
+        <section class="acard" id="stage">
+          <span class="mo" id="file-line"></span>
+          <div class="wavebox"><div class="wl"><b>Original</b></div><canvas id="wave-in" class="wave" aria-label="Waveform of the original"></canvas></div>
+          <div class="wavebox"><div class="wl"><b>Cleaned</b></div><canvas id="wave-out" class="wave" aria-label="Waveform of the result"></canvas></div>
+          <div class="aplayer">
+            <button class="play" id="play" type="button" aria-label="Play"><svg class="i-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+            <span class="mo" id="time">0:00 / 0:00</span>
+            <span class="grow"></span>
+            <span class="ab" role="group" aria-label="Listen to"><button class="chip" id="ab-a" type="button" aria-pressed="false">Original</button><button class="chip" id="ab-b" type="button" aria-pressed="true">Cleaned</button></span>
+          </div>
+          <audio id="aud-a" preload="auto"></audio><audio id="aud-b" preload="auto"></audio>
+        </section>
+        <aside class="rm-side">
+          <div class="rm-head"><h2 id="title" hidden>Noise removed</h2><p class="ok" id="summary"></p></div>
+          <div class="bar indeterminate" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
+          <p class="status" id="status" role="status"></p>
+          <button class="linkbtn" id="cancel" type="button">Cancel</button>
+          <div id="result" hidden>
+            <div class="fixcard">
+              <div class="ctl-h">How strong</div>
+              <div class="seg" role="group" aria-label="Noise removal strength"><button class="chip" id="s-gentle" type="button" aria-pressed="false">Gentle</button><button class="chip" id="s-balanced" type="button" aria-pressed="true">Balanced</button><button class="chip" id="s-strong" type="button" aria-pressed="false">Strong</button></div>
+              <p class="hint2">Strong removes the most noise and also quietens stretches with no speech. It can make voices sound thin.</p>
+            </div>
+            <div class="rm-btns"><button class="btn big" id="save" type="button" disabled>⬇ Download WAV</button><button class="btn secondary" id="again" type="button">New file</button></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
