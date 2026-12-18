@@ -20,61 +20,61 @@
       "tab-file"
     ],
     "withoutVisibleFocus": [],
-    "at": "2026-12-18T15:17:10.491Z"
+    "at": "2026-12-18T15:42:55.808Z"
   },
   "touch-targets": {
     "under24": [],
-    "at": "2026-12-18T15:17:15.499Z"
+    "at": "2026-12-18T15:43:01.061Z"
   },
   "home-light": {
     "violations": [],
     "passes": 39,
-    "at": "2026-12-18T15:16:48.994Z"
+    "at": "2026-12-18T15:42:28.411Z"
   },
   "captions-start-light": {
     "violations": [],
     "passes": 41,
-    "at": "2026-12-18T15:16:49.917Z"
+    "at": "2026-12-18T15:42:29.456Z"
   },
   "upscaler-start-light": {
     "violations": [],
     "passes": 40,
-    "at": "2026-12-18T15:16:50.824Z"
+    "at": "2026-12-18T15:42:30.485Z"
   },
   "remover-start-light": {
     "violations": [],
     "passes": 40,
-    "at": "2026-12-18T15:16:51.638Z"
+    "at": "2026-12-18T15:42:31.471Z"
   },
   "diagnostics-light": {
     "violations": [],
     "passes": 39,
-    "at": "2026-12-18T15:16:52.527Z"
+    "at": "2026-12-18T15:42:32.378Z"
   },
   "home-dark": {
     "violations": [],
     "passes": 39,
-    "at": "2026-12-18T15:16:53.339Z"
+    "at": "2026-12-18T15:42:33.369Z"
   },
   "captions-start-dark": {
     "violations": [],
     "passes": 41,
-    "at": "2026-12-18T15:16:54.192Z"
+    "at": "2026-12-18T15:42:34.450Z"
   },
   "upscaler-start-dark": {
     "violations": [],
     "passes": 40,
-    "at": "2026-12-18T15:16:55.028Z"
+    "at": "2026-12-18T15:42:35.404Z"
   },
   "remover-start-dark": {
     "violations": [],
     "passes": 40,
-    "at": "2026-12-18T15:16:55.858Z"
+    "at": "2026-12-18T15:42:36.281Z"
   },
   "diagnostics-dark": {
     "violations": [],
     "passes": 39,
-    "at": "2026-12-18T15:16:56.703Z"
+    "at": "2026-12-18T15:42:37.246Z"
   },
   "captions-done-light": {
     "violations": [
@@ -87,7 +87,7 @@
       }
     ],
     "passes": 41,
-    "at": "2026-12-18T15:16:57.978Z"
+    "at": "2026-12-18T15:42:39.148Z"
   },
   "remover-selected-light": {
     "violations": [
@@ -100,7 +100,7 @@
       }
     ],
     "passes": 38,
-    "at": "2026-12-18T15:16:59.758Z"
+    "at": "2026-12-18T15:42:40.995Z"
   },
   "captions-done-dark": {
     "violations": [
@@ -113,7 +113,7 @@
       }
     ],
     "passes": 41,
-    "at": "2026-12-18T15:17:01.018Z"
+    "at": "2026-12-18T15:42:42.961Z"
   },
   "remover-selected-dark": {
     "violations": [
@@ -126,7 +126,7 @@
       }
     ],
     "passes": 38,
-    "at": "2026-12-18T15:17:02.805Z"
+    "at": "2026-12-18T15:42:44.797Z"
   },
   "subtitles-start-light": {
     "violations": [],

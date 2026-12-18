@@ -17,6 +17,8 @@ const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const WORDMARK = 'All Free <mark>AI</mark> Tools';
 
 export function renderChrome(active, base = '../') {
+  if (!document.body.hasAttribute('data-pending')) return; // already drawn
+  document.body.removeAttribute('data-pending');
   const href = (t) => `${base}${t.href}`;
   const tool = (t) => t.ready
     ? `<a class="mi" href="${href(t)}" ${active === t.id ? 'aria-current="page"' : ''}><span class="mi-ic">${icon(t.icon, 18)}</span><span class="mi-tx"><b>${esc(t.long)}</b><small>${esc(t.desc)}</small></span></a>`

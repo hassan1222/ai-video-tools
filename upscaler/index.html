@@ -8,9 +8,11 @@
   <meta name="description" content="Upscale low-resolution video to Full HD or 4K for free. Fast GPU upscaling that runs in your browser, keeps the audio, and never uploads your file.">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <script src="../assets/theme.js"></script>
+  <link rel="modulepreload" href="../assets/lib/ui.js">
+  <script type="module" src="../assets/chrome.js"></script>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
-<body>
+<body data-page="upscaler" data-base="../" data-pending>
   <main class="wrap tool" id="app" data-phase="idle">
     <section class="start" id="start">
       <h1>Upscale any video to Full HD or 4K</h1>

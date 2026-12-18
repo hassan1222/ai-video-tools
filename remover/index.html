@@ -8,9 +8,11 @@
   <meta name="description" content="Remove the background from any photo, even with several objects. Click the ones you want to keep and download a transparent PNG. Runs in your browser, no upload, no sign-up.">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <script src="../assets/theme.js"></script>
+  <link rel="modulepreload" href="../assets/lib/ui.js">
+  <script type="module" src="../assets/chrome.js"></script>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
-<body>
+<body data-page="remover" data-base="../" data-pending>
   <main class="wrap tool" id="app" data-phase="idle">
     <section class="start" id="start">
       <h1>Remove the background, keep what you pick</h1>

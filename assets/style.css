@@ -332,3 +332,6 @@ pre { white-space: pre-wrap; word-break: break-word; background: var(--s1); bord
 }
 .cues { position: relative; }
 .opts label, .start label:has(input[type="checkbox"]) { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; }
+
+/* Until the header is drawn, keep its place so the page does not jump. */
+body[data-pending]::before { content: ""; display: block; height: 69px; }

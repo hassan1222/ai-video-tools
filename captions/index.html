@@ -9,9 +9,11 @@
   <meta name="theme-color" content="#0b0b0b">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <script src="../assets/theme.js"></script>
+  <link rel="modulepreload" href="../assets/lib/ui.js">
+  <script type="module" src="../assets/chrome.js"></script>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
-<body>
+<body data-page="captions" data-base="../" data-pending>
   <main class="wrap tool" id="app" data-phase="idle">
     <ol class="stepper" id="stepper" aria-label="Steps">
       <li aria-current="step"><span class="n">1</span>Add video</li><li class="ln" aria-hidden="true"></li>
