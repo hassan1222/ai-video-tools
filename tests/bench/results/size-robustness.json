@@ -5,9 +5,9 @@
     "phase": "error",
     "message": "This file couldn't be read. Is it a video or audio file? Try MP4, MOV, WebM, MP3 or WAV.",
     "sec": 1.1,
-    "peakRssMb": 546,
+    "peakRssMb": 650,
     "hung": false,
-    "at": "2026-12-05T14:50:28.135Z"
+    "at": "2026-12-18T12:34:38.033Z"
   },
   "captions|truncated-90": {
     "tool": "captions",
@@ -15,9 +15,9 @@
     "phase": "error",
     "message": "This file couldn't be read. Is it a video or audio file? Try MP4, MOV, WebM, MP3 or WAV.",
     "sec": 1.1,
-    "peakRssMb": 653,
+    "peakRssMb": 739,
     "hung": false,
-    "at": "2026-12-05T14:50:29.301Z"
+    "at": "2026-12-18T12:34:39.321Z"
   },
   "captions|header-only": {
     "tool": "captions",
@@ -25,9 +25,9 @@
     "phase": "error",
     "message": "This file couldn't be read. Is it a video or audio file? Try MP4, MOV, WebM, MP3 or WAV.",
     "sec": 1.1,
-    "peakRssMb": 648,
+    "peakRssMb": 733,
     "hung": false,
-    "at": "2026-12-05T14:50:30.516Z"
+    "at": "2026-12-18T12:34:40.601Z"
   },
   "captions|zero-bytes": {
     "tool": "captions",
@@ -35,9 +35,9 @@
     "phase": "error",
     "message": "This file couldn't be read. Is it a video or audio file? Try MP4, MOV, WebM, MP3 or WAV.",
     "sec": 1.1,
-    "peakRssMb": 649,
+    "peakRssMb": 689,
     "hung": false,
-    "at": "2026-12-05T14:50:31.710Z"
+    "at": "2026-12-18T12:34:41.866Z"
   },
   "captions|zero-filled": {
     "tool": "captions",
@@ -45,19 +45,19 @@
     "phase": "error",
     "message": "This file couldn't be read. Is it a video or audio file? Try MP4, MOV, WebM, MP3 or WAV.",
     "sec": 1.1,
-    "peakRssMb": 650,
+    "peakRssMb": 732,
     "hung": false,
-    "at": "2026-12-05T14:50:32.901Z"
+    "at": "2026-12-18T12:34:43.123Z"
   },
   "captions|garbage-middle": {
     "tool": "captions",
     "kind": "garbage-middle",
-    "phase": "done",
+    "phase": "ready",
     "message": null,
-    "sec": 41.7,
-    "peakRssMb": 4201,
+    "sec": 47.8,
+    "peakRssMb": 3819,
     "hung": false,
-    "at": "2026-12-05T14:51:14.721Z"
+    "at": "2026-12-18T12:35:30.994Z"
   },
   "captions|random-bytes": {
     "tool": "captions",
@@ -65,9 +65,9 @@
     "phase": "error",
     "message": "This file couldn't be read. Is it a video or audio file? Try MP4, MOV, WebM, MP3 or WAV.",
     "sec": 1.1,
-    "peakRssMb": 660,
+    "peakRssMb": 743,
     "hung": false,
-    "at": "2026-12-05T14:51:15.900Z"
+    "at": "2026-12-18T12:35:32.278Z"
   },
   "captions|wrong-extension": {
     "tool": "captions",
@@ -75,9 +75,9 @@
     "phase": "error",
     "message": "This file couldn't be read. Is it a video or audio file? Try MP4, MOV, WebM, MP3 or WAV.",
     "sec": 1.1,
-    "peakRssMb": 650,
+    "peakRssMb": 736,
     "hung": false,
-    "at": "2026-12-05T14:51:17.081Z"
+    "at": "2026-12-18T12:35:33.598Z"
   },
   "captions|flipped-header": {
     "tool": "captions",
@@ -85,9 +85,9 @@
     "phase": "error",
     "message": "This file couldn't be read. Is it a video or audio file? Try MP4, MOV, WebM, MP3 or WAV.",
     "sec": 1.1,
-    "peakRssMb": 656,
+    "peakRssMb": 735,
     "hung": false,
-    "at": "2026-12-05T14:51:18.286Z"
+    "at": "2026-12-18T12:35:34.872Z"
   },
   "upscaler|truncated-50": {
     "tool": "upscaler",
@@ -95,9 +95,9 @@
     "phase": "error",
     "message": "This doesn't look like a video file. Try MP4, MOV or WebM.",
     "sec": 1.1,
-    "peakRssMb": 656,
+    "peakRssMb": 671,
     "hung": false,
-    "at": "2026-12-05T14:51:19.474Z"
+    "at": "2026-12-18T12:35:36.047Z"
   },
   "upscaler|truncated-90": {
     "tool": "upscaler",
@@ -105,9 +105,9 @@
     "phase": "error",
     "message": "This doesn't look like a video file. Try MP4, MOV or WebM.",
     "sec": 1.1,
-    "peakRssMb": 655,
+    "peakRssMb": 669,
     "hung": false,
-    "at": "2026-12-05T14:51:20.661Z"
+    "at": "2026-12-18T12:35:37.235Z"
   },
   "upscaler|header-only": {
     "tool": "upscaler",
@@ -115,9 +115,9 @@
     "phase": "error",
     "message": "This doesn't look like a video file. Try MP4, MOV or WebM.",
     "sec": 1.1,
-    "peakRssMb": 658,
+    "peakRssMb": 678,
     "hung": false,
-    "at": "2026-12-05T14:51:21.863Z"
+    "at": "2026-12-18T12:35:38.429Z"
   },
   "upscaler|zero-bytes": {
     "tool": "upscaler",
@@ -125,9 +125,9 @@
     "phase": "error",
     "message": "This doesn't look like a video file. Try MP4, MOV or WebM.",
     "sec": 1.1,
-    "peakRssMb": 652,
+    "peakRssMb": 669,
     "hung": false,
-    "at": "2026-12-05T14:51:23.037Z"
+    "at": "2026-12-18T12:35:39.624Z"
   },
   "upscaler|zero-filled": {
     "tool": "upscaler",
@@ -135,19 +135,19 @@
     "phase": "error",
     "message": "This doesn't look like a video file. Try MP4, MOV or WebM.",
     "sec": 1.1,
-    "peakRssMb": 652,
+    "peakRssMb": 676,
     "hung": false,
-    "at": "2026-12-05T14:51:24.222Z"
+    "at": "2026-12-18T12:35:40.816Z"
   },
   "upscaler|garbage-middle": {
     "tool": "upscaler",
     "kind": "garbage-middle",
     "phase": "error",
-    "message": "Something went wrong: Decoder error. (Unable to determine size of bitstream buffer.)",
+    "message": "This video seems to be damaged: it stops being readable partway through. Try another copy of it, or re-export it from the app that made it.",
     "sec": 7.3,
-    "peakRssMb": 851,
+    "peakRssMb": 866,
     "hung": false,
-    "at": "2026-12-05T14:51:31.602Z"
+    "at": "2026-12-18T12:35:48.238Z"
   },
   "upscaler|random-bytes": {
     "tool": "upscaler",
@@ -155,9 +155,9 @@
     "phase": "error",
     "message": "This doesn't look like a video file. Try MP4, MOV or WebM.",
     "sec": 1.1,
-    "peakRssMb": 677,
+    "peakRssMb": 698,
     "hung": false,
-    "at": "2026-12-05T14:51:32.794Z"
+    "at": "2026-12-18T12:35:49.435Z"
   },
   "upscaler|wrong-extension": {
     "tool": "upscaler",
@@ -165,9 +165,9 @@
     "phase": "error",
     "message": "This doesn't look like a video file. Try MP4, MOV or WebM.",
     "sec": 1.1,
-    "peakRssMb": 678,
+    "peakRssMb": 702,
     "hung": false,
-    "at": "2026-12-05T14:51:33.973Z"
+    "at": "2026-12-18T12:35:50.617Z"
   },
   "upscaler|flipped-header": {
     "tool": "upscaler",
@@ -175,9 +175,9 @@
     "phase": "error",
     "message": "This doesn't look like a video file. Try MP4, MOV or WebM.",
     "sec": 1.1,
-    "peakRssMb": 676,
+    "peakRssMb": 721,
     "hung": false,
-    "at": "2026-12-05T14:51:35.179Z"
+    "at": "2026-12-18T12:35:51.808Z"
   },
   "remover|truncated-50": {
     "tool": "remover",
@@ -185,9 +185,9 @@
     "phase": "error",
     "message": "This image couldn't be opened (it may be damaged, too large for this device, or not a JPG, PNG or WebP).",
     "sec": 1.1,
-    "peakRssMb": 672,
+    "peakRssMb": 695,
     "hung": false,
-    "at": "2026-12-05T14:51:36.579Z"
+    "at": "2026-12-18T12:35:52.969Z"
   },
   "remover|truncated-90": {
     "tool": "remover",
@@ -195,9 +195,9 @@
     "phase": "error",
     "message": "This image couldn't be opened (it may be damaged, too large for this device, or not a JPG, PNG or WebP).",
     "sec": 1.1,
-    "peakRssMb": 668,
+    "peakRssMb": 710,
     "hung": false,
-    "at": "2026-12-05T14:51:37.741Z"
+    "at": "2026-12-18T12:35:54.129Z"
   },
   "remover|header-only": {
     "tool": "remover",
@@ -205,19 +205,19 @@
     "phase": "error",
     "message": "This image couldn't be opened (it may be damaged, too large for this device, or not a JPG, PNG or WebP).",
     "sec": 1.1,
-    "peakRssMb": 679,
+    "peakRssMb": 696,
     "hung": false,
-    "at": "2026-12-05T14:51:38.905Z"
+    "at": "2026-12-18T12:35:55.323Z"
   },
   "remover|zero-bytes": {
     "tool": "remover",
     "kind": "zero-bytes",
     "phase": "error",
     "message": "This image couldn't be opened (it may be damaged, too large for this device, or not a JPG, PNG or WebP).",
-    "sec": 1.1,
-    "peakRssMb": 673,
+    "sec": 1,
+    "peakRssMb": 721,
     "hung": false,
-    "at": "2026-12-05T14:51:40.062Z"
+    "at": "2026-12-18T12:35:56.487Z"
   },
   "remover|zero-filled": {
     "tool": "remover",
@@ -225,19 +225,19 @@
     "phase": "error",
     "message": "This image couldn't be opened (it may be damaged, too large for this device, or not a JPG, PNG or WebP).",
     "sec": 1.1,
-    "peakRssMb": 672,
+    "peakRssMb": 692,
     "hung": false,
-    "at": "2026-12-05T14:51:41.219Z"
+    "at": "2026-12-18T12:35:57.654Z"
   },
   "remover|garbage-middle": {
     "tool": "remover",
     "kind": "garbage-middle",
     "phase": "ready",
     "message": null,
-    "sec": 12.5,
-    "peakRssMb": 2702,
+    "sec": 15.3,
+    "peakRssMb": 2836,
     "hung": false,
-    "at": "2026-12-05T14:51:53.825Z"
+    "at": "2026-12-18T12:36:13.031Z"
   },
   "remover|random-bytes": {
     "tool": "remover",
@@ -245,9 +245,9 @@
     "phase": "error",
     "message": "This image couldn't be opened (it may be damaged, too large for this device, or not a JPG, PNG or WebP).",
     "sec": 1.1,
-    "peakRssMb": 677,
+    "peakRssMb": 740,
     "hung": false,
-    "at": "2026-12-05T14:51:55.007Z"
+    "at": "2026-12-18T12:36:14.212Z"
   },
   "remover|wrong-extension": {
     "tool": "remover",
@@ -255,9 +255,9 @@
     "phase": "error",
     "message": "This image couldn't be opened (it may be damaged, too large for this device, or not a JPG, PNG or WebP).",
     "sec": 1.1,
-    "peakRssMb": 679,
+    "peakRssMb": 689,
     "hung": false,
-    "at": "2026-12-05T14:51:56.148Z"
+    "at": "2026-12-18T12:36:15.381Z"
   },
   "remover|flipped-header": {
     "tool": "remover",
@@ -265,175 +265,27 @@
     "phase": "error",
     "message": "This image couldn't be opened (it may be damaged, too large for this device, or not a JPG, PNG or WebP).",
     "sec": 1.1,
-    "peakRssMb": 672,
+    "peakRssMb": 690,
     "hung": false,
-    "at": "2026-12-05T14:51:57.285Z"
+    "at": "2026-12-18T12:36:16.555Z"
   },
   "remover-photo|12mp-jpg": {
     "phase": "ready",
     "message": null,
-    "sec": 11.2,
-    "peakRssMb": 2607,
+    "sec": 14.4,
+    "peakRssMb": 2834,
     "timing": [
       {
         "name": "decode photo",
-        "ms": 66
+        "ms": 72.3
       },
       {
         "name": "resize to working size",
-        "ms": 24.9
+        "ms": 28
       },
       {
         "name": "model load (download+init)",
-        "ms": 1822.7
-      },
-      {
-        "name": "resize to 1024 px for the model",
-        "ms": 12.6
-      },
-      {
-        "name": "embed (image encoder inference)",
-        "ms": 8349.7
-      },
-      {
-        "name": "  of which worker: preprocess (resize+normalise)",
-        "ms": 169
-      },
-      {
-        "name": "  of which worker: encoder inference",
-        "ms": 8170
-      }
-    ],
-    "at": "2026-12-05T14:52:08.585Z"
-  },
-  "remover-photo|24mp-jpg": {
-    "phase": "ready",
-    "message": null,
-    "sec": 11.2,
-    "peakRssMb": 2650,
-    "timing": [
-      {
-        "name": "decode photo",
-        "ms": 130.8
-      },
-      {
-        "name": "resize to working size",
-        "ms": 36.1
-      },
-      {
-        "name": "model load (download+init)",
-        "ms": 1884
-      },
-      {
-        "name": "resize to 1024 px for the model",
-        "ms": 19.3
-      },
-      {
-        "name": "embed (image encoder inference)",
-        "ms": 8411.1
-      },
-      {
-        "name": "  of which worker: preprocess (resize+normalise)",
-        "ms": 182
-      },
-      {
-        "name": "  of which worker: encoder inference",
-        "ms": 8164
-      }
-    ],
-    "at": "2026-12-05T14:52:19.907Z"
-  },
-  "remover-photo|24mp-png": {
-    "phase": "ready",
-    "message": null,
-    "sec": 11.2,
-    "peakRssMb": 2676,
-    "timing": [
-      {
-        "name": "decode photo",
-        "ms": 324.2
-      },
-      {
-        "name": "resize to working size",
-        "ms": 31.7
-      },
-      {
-        "name": "model load (download+init)",
-        "ms": 1867.2
-      },
-      {
-        "name": "resize to 1024 px for the model",
-        "ms": 17.3
-      },
-      {
-        "name": "embed (image encoder inference)",
-        "ms": 8042.3
-      },
-      {
-        "name": "  of which worker: preprocess (resize+normalise)",
-        "ms": 257
-      },
-      {
-        "name": "  of which worker: encoder inference",
-        "ms": 7773
-      }
-    ],
-    "at": "2026-12-05T14:52:31.247Z"
-  },
-  "remover-photo|50mp-jpg": {
-    "phase": "ready",
-    "message": null,
-    "sec": 11.2,
-    "peakRssMb": 2774,
-    "timing": [
-      {
-        "name": "decode photo",
-        "ms": 265.1
-      },
-      {
-        "name": "resize to working size",
-        "ms": 33
-      },
-      {
-        "name": "model load (download+init)",
-        "ms": 1811.4
-      },
-      {
-        "name": "resize to 1024 px for the model",
-        "ms": 20.7
-      },
-      {
-        "name": "embed (image encoder inference)",
-        "ms": 8113.4
-      },
-      {
-        "name": "  of which worker: preprocess (resize+normalise)",
-        "ms": 291
-      },
-      {
-        "name": "  of which worker: encoder inference",
-        "ms": 7808
-      }
-    ],
-    "at": "2026-12-05T14:52:42.556Z"
-  },
-  "remover-photo|100mp-jpg": {
-    "phase": "ready",
-    "message": null,
-    "sec": 10.3,
-    "peakRssMb": 3021,
-    "timing": [
-      {
-        "name": "decode photo",
-        "ms": 531.7
-      },
-      {
-        "name": "resize to working size",
-        "ms": 42.5
-      },
-      {
-        "name": "model load (download+init)",
-        "ms": 1695.5
+        "ms": 1882.6
       },
       {
         "name": "resize to 1024 px for the model",
@@ -441,17 +293,225 @@
       },
       {
         "name": "embed (image encoder inference)",
-        "ms": 7673.2
+        "ms": 8255.6
       },
       {
         "name": "  of which worker: preprocess (resize+normalise)",
-        "ms": 158
+        "ms": 282
       },
       {
         "name": "  of which worker: encoder inference",
-        "ms": 7508
+        "ms": 7957
+      },
+      {
+        "name": "auto remove background",
+        "ms": 2101.3
+      },
+      {
+        "name": "refine (upsample+guided filter)",
+        "ms": 599.9
+      },
+      {
+        "name": "edge colour clean-up (preview)",
+        "ms": 288.5
       }
     ],
-    "at": "2026-12-05T14:52:52.922Z"
+    "at": "2026-12-18T12:36:31.128Z"
+  },
+  "remover-photo|24mp-jpg": {
+    "phase": "ready",
+    "message": null,
+    "sec": 15.1,
+    "peakRssMb": 2835,
+    "timing": [
+      {
+        "name": "decode photo",
+        "ms": 136
+      },
+      {
+        "name": "resize to working size",
+        "ms": 31.1
+      },
+      {
+        "name": "model load (download+init)",
+        "ms": 1872.3
+      },
+      {
+        "name": "resize to 1024 px for the model",
+        "ms": 18.2
+      },
+      {
+        "name": "embed (image encoder inference)",
+        "ms": 8712.1
+      },
+      {
+        "name": "  of which worker: preprocess (resize+normalise)",
+        "ms": 188
+      },
+      {
+        "name": "  of which worker: encoder inference",
+        "ms": 8444
+      },
+      {
+        "name": "auto remove background",
+        "ms": 2217.5
+      },
+      {
+        "name": "refine (upsample+guided filter)",
+        "ms": 662.3
+      },
+      {
+        "name": "edge colour clean-up (preview)",
+        "ms": 265
+      }
+    ],
+    "at": "2026-12-18T12:36:46.317Z"
+  },
+  "remover-photo|24mp-png": {
+    "phase": "ready",
+    "message": null,
+    "sec": 15.2,
+    "peakRssMb": 2838,
+    "timing": [
+      {
+        "name": "decode photo",
+        "ms": 364.9
+      },
+      {
+        "name": "resize to working size",
+        "ms": 41.1
+      },
+      {
+        "name": "model load (download+init)",
+        "ms": 1987.9
+      },
+      {
+        "name": "resize to 1024 px for the model",
+        "ms": 12.8
+      },
+      {
+        "name": "embed (image encoder inference)",
+        "ms": 8445.1
+      },
+      {
+        "name": "  of which worker: preprocess (resize+normalise)",
+        "ms": 350
+      },
+      {
+        "name": "  of which worker: encoder inference",
+        "ms": 8047
+      },
+      {
+        "name": "auto remove background",
+        "ms": 2145.6
+      },
+      {
+        "name": "refine (upsample+guided filter)",
+        "ms": 649.6
+      },
+      {
+        "name": "edge colour clean-up (preview)",
+        "ms": 312.7
+      }
+    ],
+    "at": "2026-12-18T12:37:01.604Z"
+  },
+  "remover-photo|50mp-jpg": {
+    "phase": "ready",
+    "message": null,
+    "sec": 14.5,
+    "peakRssMb": 2923,
+    "timing": [
+      {
+        "name": "decode photo",
+        "ms": 288.7
+      },
+      {
+        "name": "resize to working size",
+        "ms": 36.1
+      },
+      {
+        "name": "model load (download+init)",
+        "ms": 1834.9
+      },
+      {
+        "name": "resize to 1024 px for the model",
+        "ms": 17.9
+      },
+      {
+        "name": "embed (image encoder inference)",
+        "ms": 8322.7
+      },
+      {
+        "name": "  of which worker: preprocess (resize+normalise)",
+        "ms": 293
+      },
+      {
+        "name": "  of which worker: encoder inference",
+        "ms": 7986
+      },
+      {
+        "name": "auto remove background",
+        "ms": 2004.2
+      },
+      {
+        "name": "refine (upsample+guided filter)",
+        "ms": 578
+      },
+      {
+        "name": "edge colour clean-up (preview)",
+        "ms": 287.2
+      }
+    ],
+    "at": "2026-12-18T12:37:16.267Z"
+  },
+  "remover-photo|100mp-jpg": {
+    "phase": "ready",
+    "message": null,
+    "sec": 14.7,
+    "peakRssMb": 3135,
+    "timing": [
+      {
+        "name": "decode photo",
+        "ms": 672.5
+      },
+      {
+        "name": "resize to working size",
+        "ms": 34.9
+      },
+      {
+        "name": "model load (download+init)",
+        "ms": 1951.3
+      },
+      {
+        "name": "resize to 1024 px for the model",
+        "ms": 20.1
+      },
+      {
+        "name": "embed (image encoder inference)",
+        "ms": 8115.2
+      },
+      {
+        "name": "  of which worker: preprocess (resize+normalise)",
+        "ms": 252
+      },
+      {
+        "name": "  of which worker: encoder inference",
+        "ms": 7854
+      },
+      {
+        "name": "auto remove background",
+        "ms": 1887.2
+      },
+      {
+        "name": "refine (upsample+guided filter)",
+        "ms": 596.4
+      },
+      {
+        "name": "edge colour clean-up (preview)",
+        "ms": 268.4
+      }
+    ],
+    "at": "2026-12-18T12:37:31.120Z"
   }
 }

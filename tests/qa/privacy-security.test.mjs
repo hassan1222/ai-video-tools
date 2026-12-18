@@ -40,7 +40,7 @@ const bodySenders = () => { globalThis.__sent = []; const sb = navigator.sendBea
   const WS = window.WebSocket; window.WebSocket = function (...a) { globalThis.__sent.push(['websocket', String(a[0])]); return new WS(...a); }; };
 
 async function workflow(tool, page) {
-  if (tool === 'captions') { await page.setInputFiles('#file', marked(cap.mp4, '.mp4')); await page.waitForSelector('#app[data-phase="done"]', { timeout: 300_000 }); const [d] = await Promise.all([page.waitForEvent('download'), page.click('#dl-srt')]); await d.path(); }
+  if (tool === 'captions') { await page.setInputFiles('#file', marked(cap.mp4, '.mp4')); await page.waitForSelector('#app[data-phase="ready"]', { timeout: 300_000 }); await page.click('#tab-file'); const [d] = await Promise.all([page.waitForEvent('download'), page.click('#dl-srt')]); await d.path(); }
   if (tool === 'upscaler') { await page.setInputFiles('#file', marked(up.fps24, '.mp4')); await page.waitForSelector('#app[data-phase="done"]', { timeout: 300_000 }); const [d] = await Promise.all([page.waitForEvent('download'), page.click('#save')]); await d.path(); }
   if (tool === 'remover') { const sc = scenes.find((s) => s.name === 'two'); await page.setInputFiles('#file', marked(sc.file, '.png')); await page.waitForSelector('#app[data-phase="ready"]', { timeout: 300_000 }); const b = await page.locator('#view').boundingBox(); await page.mouse.click(b.x + b.width * 0.26, b.y + b.height * 0.69); await page.waitForSelector('#app[data-phase="ready"]'); const [d] = await Promise.all([page.waitForEvent('download'), page.click('#save')]); await d.path(); }
 }
@@ -105,12 +105,13 @@ for (const tool of ['captions', 'upscaler', 'remover']) {
       await page.evaluate(() => { document.querySelector('#app').dataset.phase = 'idle'; });
       // setInputFiles can only use real paths, so rename inside the page via DataTransfer
       await page.setInputFiles('#file', { name: payload.replace(/\.mp4$/, ext), mimeType: tool === 'remover' ? 'image/png' : 'video/mp4', buffer: readFileSync(safe) });
-      await page.waitForSelector(tool === 'remover' ? '#app[data-phase="ready"], #app[data-phase="error"]' : '#app[data-phase="done"], #app[data-phase="error"]', { timeout: 300_000 });
+      await page.waitForSelector(tool === "upscaler" ? "#app[data-phase=\"done\"], #app[data-phase=\"error\"]" : "#app[data-phase=\"ready\"], #app[data-phase=\"error\"]", { timeout: 300_000 });
       assert.equal(await page.evaluate(() => globalThis.__xss), undefined, `script ran for ${payload}`);
       assert.equal(await page.$$eval('img[src="x"], svg[onload]', (e) => e.length), 0, `HTML injected for ${payload}`);
     }
     if (tool === 'remover') { const b = await page.locator('#view').boundingBox(); await page.mouse.click(b.x + b.width * 0.26, b.y + b.height * 0.69); await page.waitForSelector('#app[data-phase="ready"]'); await page.waitForFunction(() => !document.querySelector('#save').disabled); }   // Download is disabled until something is selected
     const dlBtn = tool === 'captions' ? '#dl-srt' : '#save';
+    if (tool === 'captions') await page.click('#tab-file');
     const [d] = await Promise.all([page.waitForEvent('download'), page.click(dlBtn)]);
     const name = d.suggestedFilename(); log(`xss-${tool}`, { suggestedFilename: name });
     assert.ok(!/[\\/\u0000-\u001f]/.test(name), `unsafe characters in download name: ${JSON.stringify(name)}`);

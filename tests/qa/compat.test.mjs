@@ -61,9 +61,9 @@ test('no OffscreenCanvas / createImageBitmap: the remover explains the problem',
 });
 test('no Cache Storage (private mode): captions still work, and the user is not shown a raw exception', async () => {
   const page = await without(() => { delete window.caches; }, '/captions/');
-  await page.setInputFiles('#file', cap.mp4); await page.waitForSelector('#app[data-phase="done"], #app[data-phase="error"]', { timeout: 60_000 });
+  await page.setInputFiles('#file', cap.mp4); await page.waitForSelector('#app[data-phase="ready"], #app[data-phase="error"]', { timeout: 60_000 });
   const phase = await page.getAttribute('#app', 'data-phase'); log('no-cache-storage', { phase, error: phase === 'error' ? (await page.textContent('#error')).slice(0, 120) : null });
-  assert.ok(phase === 'done' || /\S{10}/.test(await page.textContent('#error')));
+  assert.ok(phase === 'ready' || /\S{10}/.test(await page.textContent('#error')));
 });
 test('early warning: a tool that cannot work here says so as soon as the page opens (before a file is dropped)', async () => {
   const page = await without(() => { delete window.VideoEncoder; delete window.VideoDecoder; delete window.VideoFrame; }, '/upscaler/');
@@ -79,7 +79,7 @@ for (const name of ['iPhone 13', 'Pixel 7', 'iPad (gen 7)']) {
     await c.route(CDN + '**', (r) => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: mockSource({}) }));
     try {
       const overflow = [];
-      for (const [path, file, end] of [['/captions/', cap.mp4, '#app[data-phase="done"]'], ['/remover/', scenes.find((s) => s.name === 'two').file, '#app[data-phase="ready"]']]) {
+      for (const [path, file, end] of [['/captions/', cap.mp4, '#app[data-phase="ready"]'], ['/remover/', scenes.find((s) => s.name === 'two').file, '#app[data-phase="ready"]']]) {
         const p = await c.newPage(); await p.goto(ctx.url + path); await p.setInputFiles('#file', file); await p.waitForSelector(end, { timeout: 60_000 });
         if (path === '/remover/') { await p.click('#clear'); const b = await p.locator('#view').boundingBox(); await p.touchscreen.tap(b.x + b.width * 0.27, b.y + b.height * 0.69); await p.waitForFunction(() => document.querySelector('#summary').textContent.includes('1 object'), null, { timeout: 15_000 }); }
         const m = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth })); if (m.sw > m.iw + 1) overflow.push(`${path} ${m.sw}>${m.iw}`);

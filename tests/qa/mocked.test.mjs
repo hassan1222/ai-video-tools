@@ -19,14 +19,14 @@ async function mock(behaviour) {
   await ctx.context.route(CDN + '**', h); routed.push(h);
 }
 const swap = async (behaviour) => { for (const h of routed) await ctx.context.unroute(CDN + '**', h); routed = []; await mock(behaviour); };
-const CAP_END = '#app[data-phase="done"], #app[data-phase="error"]', RM_END = '#app[data-phase="ready"], #app[data-phase="error"]';
+const CAP_END = '#app[data-phase="ready"], #app[data-phase="error"]', RM_END = '#app[data-phase="ready"], #app[data-phase="error"]';
 const cuesText = (page) => page.$$eval('#cues .t', (e) => e.map((x) => x.textContent.replace(/\n/g, ' ')).join(' | '));
 const drop = async (page, file, endSel, timeout = 60_000) => { await page.evaluate(() => { document.querySelector('#app').dataset.phase = 'idle'; }); await page.setInputFiles('#file', file); await page.waitForSelector(endSel, { timeout }); return page.getAttribute('#app', 'data-phase'); };
 
 // ---------- captions ----------
 test('captions: the whole flow works with the mock and is fast (no model needed)', async (t) => {
   await mock({}); const { page, errors } = await openPage(ctx, '/captions/'); const t0 = Date.now();
-  assert.equal(await drop(page, cap.mp4, CAP_END), 'done');
+  assert.equal(await drop(page, cap.mp4, CAP_END), 'ready');
   t.diagnostic(`flow finished in ${Date.now() - t0} ms: ${await cuesText(page)}`);
   assert.match(await cuesText(page), /caption 1/); assert.ok(Date.now() - t0 < 15_000);
   assert.deepEqual(errors.filter((e) => !/favicon/.test(e)), []);
@@ -46,11 +46,11 @@ test('captions: a failed model download shows a clear message and RETRY WORKS wi
   assert.equal(await drop(page, cap.mp4, CAP_END), 'error');
   assert.match(await page.textContent('#error'), /download the AI model/i);
   await swap({});                                                   // the network comes back
-  assert.equal(await drop(page, cap.mp4, CAP_END), 'done', 'a second attempt must not reuse the failed load');
+  assert.equal(await drop(page, cap.mp4, CAP_END), 'ready', 'a second attempt must not reuse the failed load');
 });
 test('captions: one failed window is retried and the file still completes (nothing silently missing)', async () => {
   await mock({ failOnCall: 2, failMessage: 'out of memory' }); const { page } = await openPage(ctx, '/captions/');
-  assert.equal(await drop(page, cap.pause, CAP_END), 'done');
+  assert.equal(await drop(page, cap.pause, CAP_END), 'ready');
   assert.ok((await cuesText(page)).split(' | ').length >= 2, 'both windows have captions');
 });
 test('captions: inference that keeps crashing mid-file ends with a clear message and the next file works', async () => {
@@ -58,11 +58,11 @@ test('captions: inference that keeps crashing mid-file ends with a clear message
   assert.equal(await drop(page, cap.pause, CAP_END), 'error');           // 2 speech windows -> every call from the 2nd fails
   assert.match(await page.textContent('#error'), /went wrong|out of memory/i);
   await swap({});                                                          // the model is fine again; a new page loads it fresh
-  assert.equal(await drop((await openPage(ctx, '/captions/')).page, cap.mp4, CAP_END), 'done');
+  assert.equal(await drop((await openPage(ctx, '/captions/')).page, cap.mp4, CAP_END), 'ready');
 });
 test('captions: a repetition loop from the model is collapsed to one copy in the UI', async () => {
   await mock({ loopText: " I'm just going to say, ".repeat(25) }); const { page } = await openPage(ctx, '/captions/');
-  assert.equal(await drop(page, cap.mp4, CAP_END), 'done');
+  assert.equal(await drop(page, cap.mp4, CAP_END), 'ready');
   const txt = await cuesText(page); assert.ok(txt.length < 80, `loop not collapsed (${txt.length} chars): ${txt.slice(0, 120)}`);
 });
 test('captions: dropping a second file while the first is running shows ONLY the second file\'s captions', async () => {
@@ -72,20 +72,20 @@ test('captions: dropping a second file while the first is running shows ONLY the
   await page.setInputFiles('#file', cap.mp4);
   await page.waitForFunction(() => document.querySelector('#title').textContent === 'jfk.mp4');
   await page.waitForSelector(CAP_END, { timeout: 30_000 }); await page.waitForTimeout(1500);
-  assert.equal(await page.getAttribute('#app', 'data-phase'), 'done');
+  assert.equal(await page.getAttribute('#app', 'data-phase'), 'ready');
   const n = (await cuesText(page)).split(' | ').length; assert.ok(n <= 3, `stale results from the first file leaked in: ${n} cues`);
 });
 test('captions: the right model is chosen for the language, and switches when the language changes (no page reload)', async () => {
   await mock({}); const { page } = await openPage(ctx, '/captions/');
-  await page.selectOption('#lang', 'english'); assert.equal(await drop(page, cap.mp4, CAP_END), 'done');
+  await page.selectOption('#lang', 'english'); assert.equal(await drop(page, cap.mp4, CAP_END), 'ready');
   assert.match(await cuesText(page), /whisper-tiny\.en/, 'English must use the English-only model');
-  await page.click('#again'); await page.selectOption('#lang', 'urdu'); assert.equal(await drop(page, cap.mp4, CAP_END), 'done');
+  await page.click('#again'); await page.selectOption('#lang', 'urdu'); assert.equal(await drop(page, cap.mp4, CAP_END), 'ready');
   assert.match(await cuesText(page), /whisper-base\]|whisper-base lang=urdu/, 'other languages use multilingual base');
-  await page.click('#again'); await page.selectOption('#lang', 'auto'); assert.equal(await drop(page, cap.mp4, CAP_END), 'done'); assert.match(await cuesText(page), /whisper-base/);
+  await page.click('#again'); await page.selectOption('#lang', 'auto'); assert.equal(await drop(page, cap.mp4, CAP_END), 'ready'); assert.match(await cuesText(page), /whisper-base/);
 });
 test('captions: 25 files in a row stay fast and stable (no slow-down, no growth in open handles)', async (t) => {
   await mock({}); const { page, errors } = await openPage(ctx, '/captions/'); const times = [];
-  for (let i = 0; i < 25; i++) { const t0 = Date.now(); assert.equal(await drop(page, cap.short1, CAP_END), 'done'); times.push(Date.now() - t0); }
+  for (let i = 0; i < 25; i++) { const t0 = Date.now(); assert.equal(await drop(page, cap.short1, CAP_END), 'ready'); times.push(Date.now() - t0); }
   t.diagnostic(`per-file ms: first ${times[0]}, median ${times.sort((a, b) => a - b)[12]}, max ${times.at(-1)}`);
   assert.ok(times.at(-1) < 5000); assert.deepEqual(errors.filter((e) => !/favicon/.test(e)), []);
 });
@@ -93,7 +93,7 @@ test('captions: reloading the page mid-processing starts clean and works', async
   await mock({ inferMs: 800 }); const { page } = await openPage(ctx, '/captions/');
   await page.setInputFiles('#file', cap.mp4); await page.waitForSelector('#app[data-phase="transcribing"], #app[data-phase="loading"], #app[data-phase="extracting"]');
   await page.reload(); assert.equal(await page.getAttribute('#app', 'data-phase'), 'idle'); assert.ok(await page.isVisible('#zone'));
-  assert.equal(await drop(page, cap.mp4, CAP_END), 'done');
+  assert.equal(await drop(page, cap.mp4, CAP_END), 'ready');
 });
 
 // ---------- background remover ----------

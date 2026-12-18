@@ -17,63 +17,59 @@
     "tests": 15,
     "pass": 14,
     "fail": 1,
-    "seconds": 153,
+    "seconds": 183,
     "failed": [
-      "unusual size 1x1: ends cleanly"
+      "fuzz: 80 random clicks / undo / clear / size / preview / Ctrl+Z keep the UI consistent and exports valid"
     ],
-    "at": "2026-12-05T12:39:28.625Z"
+    "at": "2026-12-07T10:59:06.461Z"
   },
   "privacy": {
     "tests": 29,
     "pass": 29,
     "fail": 0,
-    "seconds": 133,
+    "seconds": 152,
     "failed": [],
-    "at": "2026-12-07T06:50:41.002Z"
+    "at": "2026-12-07T10:42:32.061Z"
   },
   "a11y": {
     "tests": 20,
     "pass": 20,
     "fail": 0,
-    "seconds": 28,
+    "seconds": 26,
     "failed": [],
-    "at": "2026-12-07T06:47:49.198Z"
+    "at": "2026-12-07T10:59:32.884Z"
   },
   "visual": {
     "tests": 42,
     "pass": 42,
     "fail": 0,
-    "seconds": 57,
+    "seconds": 58,
     "failed": [],
-    "at": "2026-12-07T07:01:54.164Z"
+    "at": "2026-12-07T11:44:32.027Z"
   },
   "captions-qa": {
     "tests": 38,
-    "pass": 35,
-    "fail": 3,
-    "seconds": 207,
-    "failed": [
-      "difficult audio: very quiet: -40 dB",
-      "audio that starts 3 s after the video starts: captions land on the media timeline (not 3 s early)",
-      "language selection and translate-to-English paths run without error"
-    ],
-    "at": "2026-12-05T12:46:15.216Z"
+    "pass": 38,
+    "fail": 0,
+    "seconds": 221,
+    "failed": [],
+    "at": "2026-12-07T11:42:51.699Z"
   },
   "unit": {
-    "tests": 146,
-    "pass": 146,
+    "tests": 161,
+    "pass": 161,
     "fail": 0,
     "seconds": 6,
     "failed": [],
-    "at": "2026-12-07T06:46:50.826Z"
+    "at": "2026-12-07T11:38:34.527Z"
   },
   "mocked": {
-    "tests": 14,
-    "pass": 14,
+    "tests": 15,
+    "pass": 15,
     "fail": 0,
-    "seconds": 23,
+    "seconds": 36,
     "failed": [],
-    "at": "2026-12-07T06:47:13.689Z"
+    "at": "2026-12-07T11:39:10.837Z"
   },
   "csp": {
     "tests": 7,
@@ -81,38 +77,50 @@
     "fail": 0,
     "seconds": 8,
     "failed": [],
-    "at": "2026-12-07T06:47:21.451Z"
+    "at": "2026-12-07T10:37:15.927Z"
   },
   "e2e": {
-    "tests": 44,
-    "pass": 44,
+    "tests": 50,
+    "pass": 50,
     "fail": 0,
-    "seconds": 352,
+    "seconds": 430,
     "failed": [],
-    "at": "2026-12-07T06:57:57.326Z"
+    "at": "2026-12-07T11:11:07.930Z"
   },
   "compat": {
     "tests": 11,
-    "pass": 11,
-    "fail": 0,
-    "seconds": 21,
-    "failed": [],
-    "at": "2026-12-07T06:48:28.356Z"
+    "pass": 8,
+    "fail": 3,
+    "seconds": 67,
+    "failed": [
+      "device profile iPhone 13: all three tools fit the screen and work with touch",
+      "device profile Pixel 7: all three tools fit the screen and work with touch",
+      "device profile iPad (gen 7): all three tools fit the screen and work with touch"
+    ],
+    "at": "2026-12-07T10:40:00.266Z"
   },
   "subtitles-qa": {
     "tests": 32,
     "pass": 32,
     "fail": 0,
-    "seconds": 45,
+    "seconds": 42,
     "failed": [],
-    "at": "2026-12-07T06:51:25.524Z"
+    "at": "2026-12-07T11:43:33.566Z"
   },
   "subtitles-robust": {
     "tests": 14,
     "pass": 14,
     "fail": 0,
-    "seconds": 40,
+    "seconds": 36,
     "failed": [],
-    "at": "2026-12-07T06:52:05.398Z"
+    "at": "2026-12-07T10:47:25.905Z"
+  },
+  "subtitles-anim": {
+    "tests": 21,
+    "pass": 21,
+    "fail": 0,
+    "seconds": 517,
+    "failed": [],
+    "at": "2026-12-07T11:19:44.948Z"
   }
 }

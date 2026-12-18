@@ -41,6 +41,7 @@ export async function openPage(ctx, path) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
+  await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { const d = document.querySelector('#more'); if (d) d.open = true; }));   // tests drive the style chips inside "More options"
   await page.goto(ctx.url + path);
   return { page, errors };
 }

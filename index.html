@@ -4,21 +4,38 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Free AI Video Tools – Captions, Upscaler &amp; Background Remover (No Upload)</title>
-  <meta name="description" content="Free video tools that run in your browser: AI auto captions and a fast video upscaler. No sign-up, no upload, no watermark.">
+  <title>All Free AI Tools – Captions, Video Upscaler &amp; Background Remover (No Upload)</title>
+  <meta name="description" content="Free AI tools for video, image and audio that run in your browser: auto captions and subtitles, video upscaler to 4K, background remover. No sign-up, no upload, no watermark.">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="assets/theme.js"></script>
   <link rel="stylesheet" href="assets/style.css">
 </head>
-<body>
-  <main class="wrap tool">
-    <section class="start">
-      <h1>Free AI video tools that run in your browser</h1>
-      <p class="sub">No sign-up, no upload, no watermark. Your videos never leave your device.</p>
-      <div class="cards">
-        <a class="card" href="captions/"><div class="icon">💬</div><h2>Auto Captions</h2><p>Drop a video, get subtitles automatically. Download SRT, VTT or text.</p></a>
-        <a class="card" href="subtitles/"><div class="icon">📝</div><h2>Burn-in Subtitles</h2><p>Put subtitles into the video itself. Written automatically or from your SRT file.</p></a>
-        <a class="card" href="remover/"><div class="icon">✂️</div><h2>Background Remover</h2><p>Click the objects you want to keep. Everything else is removed. Download a transparent PNG.</p></a>
-        <a class="card" href="upscaler/"><div class="icon">🎞️</div><h2>Video Upscaler</h2><p>Make low-resolution video sharp Full HD or 4K, with audio kept.</p></a>
-      </div>
+<body id="top">
+  <main class="wrap tool" id="app">
+    <section class="hero">
+      <h1 class="hd">Do <mark>more</mark> with your videos, photos and audio.</h1>
+      <p>Free AI tools that run on your device. No sign-up, no upload, no watermark. Your files never leave your browser.</p>
+    </section>
+    <div class="flt" role="group" aria-label="Filter tools by category">
+      <button class="fchip" type="button" data-f="all" aria-pressed="true">All</button>
+      <button class="fchip" type="button" data-f="video" aria-pressed="false">Video</button>
+      <button class="fchip" type="button" data-f="image" aria-pressed="false">Image</button>
+      <button class="fchip" type="button" data-f="audio" aria-pressed="false">Audio</button>
+      <span class="count" id="count" role="status"></span>
+    </div>
+    <ul class="tools" id="tools">
+      <li data-cat="video"><a class="trow" href="captions/"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.2a2 2 0 1 0 0 3.6M16.5 10.2a2 2 0 1 0 0 3.6"/></svg></span><h2>Captions &amp; Subtitles</h2><p>Write captions automatically. Download them or put them on the video.</p><span class="tag video">Video</span><svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+      <li data-cat="video"><a class="trow" href="upscaler/"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg></span><h2>Video Upscaler</h2><p>Sharpen and enlarge low-resolution video, up to 4K.</p><span class="tag video">Video</span><svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+      <li data-cat="image"><a class="trow" href="remover/"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1-4 3.8-6 7.5-6s6.5 2 7.5 6"/></svg></span><h2>Background Remover</h2><p>Removes the background by itself. Paint back what you want to keep.</p><span class="tag image">Image</span><svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+      <li data-cat="image"><div class="trow soon" aria-disabled="true" title="Coming soon"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l6-6M10 14l-6 6"/></svg></span><h2>Image Compressor</h2><p>Make photos smaller without visible loss.</p><span class="tag image">Image</span><span></span></div></li>
+      <li data-cat="image"><div class="trow soon" aria-disabled="true" title="Coming soon"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="2.8"/><path d="M8 17c1-1.8 2-2.6 4-2.6s3 .8 4 2.6"/></svg></span><h2>Passport Photo</h2><p>The right size and background for ID photos.</p><span class="tag image">Image</span><span></span></div></li>
+      <li data-cat="audio"><div class="trow soon" aria-disabled="true" title="Coming soon"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><h2>Audio to Text</h2><p>Turn recordings and voice notes into text.</p><span class="tag audio">Audio</span><span></span></div></li>
+      <li data-cat="audio"><div class="trow soon" aria-disabled="true" title="Coming soon"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h1.5M7.5 8v8M12 4v16M16.5 8v8M21 11v2"/></svg></span><h2>Noise Remover</h2><p>Clean background noise from a voice.</p><span class="tag audio">Audio</span><span></span></div></li>
+    </ul>
+    <section class="home-note">
+      <h2>Private by design</h2>
+      <p>Everything runs inside your browser, using your own device. Your videos, photos and audio are never uploaded, so there is nothing to sign up for and nothing to trust us with.</p>
     </section>
   </main>
   <script type="module" src="assets/home.js"></script>

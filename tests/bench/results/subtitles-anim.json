@@ -54,6 +54,33 @@
         "cx": 445
       }
     ],
+    "line": [
+      {
+        "yellow": 1250,
+        "white": 0,
+        "cx": 316
+      },
+      {
+        "yellow": 1234,
+        "white": 0,
+        "cx": 315
+      },
+      {
+        "yellow": 1241,
+        "white": 0,
+        "cx": 316
+      },
+      {
+        "yellow": 1234,
+        "white": 0,
+        "cx": 315
+      },
+      {
+        "yellow": 1241,
+        "white": 0,
+        "cx": 316
+      }
+    ],
     "pop": [
       {
         "yellow": 0,
@@ -108,7 +135,7 @@
         "cx": null
       }
     ],
-    "at": "2026-12-07T06:39:00.959Z"
+    "at": "2026-12-18T12:08:15.602Z"
   },
   "preview": {
     "xs": [
@@ -120,76 +147,98 @@
     ],
     "p1": 0.3111545138888889,
     "p2": 0.4682792721518988,
-    "at": "2026-12-07T06:45:28.739Z"
+    "at": "2026-12-18T12:15:25.558Z"
   },
   "whole-small-none": {
     "cues": 10,
     "missing": [],
     "extra": [],
-    "seconds": 0.854,
-    "at": "2026-12-07T06:39:08.043Z"
+    "seconds": 0.953,
+    "at": "2026-12-18T12:08:21.978Z"
   },
   "whole-small-highlight": {
     "cues": 10,
     "missing": [],
     "extra": [],
-    "seconds": 0.784,
-    "at": "2026-12-07T06:39:14.145Z"
+    "seconds": 0.758,
+    "at": "2026-12-18T12:08:28.627Z"
   },
   "whole-small-pop": {
     "cues": 10,
     "missing": [],
     "extra": [],
-    "seconds": 0.687,
-    "at": "2026-12-07T06:39:20.922Z"
+    "seconds": 0.784,
+    "at": "2026-12-18T12:08:41.647Z"
   },
   "whole-small-fade": {
     "cues": 10,
     "missing": [],
     "extra": [],
-    "seconds": 0.765,
-    "at": "2026-12-07T06:39:26.510Z"
+    "seconds": 0.688,
+    "at": "2026-12-18T12:08:46.687Z"
   },
   "whole-medium-none": {
     "cues": 20,
     "missing": [],
     "extra": [],
-    "seconds": 8.17,
-    "at": "2026-12-07T06:40:00.382Z"
+    "seconds": 7.755,
+    "at": "2026-12-18T12:09:15.859Z"
   },
   "whole-medium-highlight": {
     "cues": 20,
     "missing": [],
     "extra": [],
-    "seconds": 8.289,
-    "at": "2026-12-07T06:40:29.423Z"
+    "seconds": 8.867,
+    "at": "2026-12-18T12:09:46.686Z"
   },
   "whole-medium-pop": {
     "cues": 20,
     "missing": [],
     "extra": [],
-    "seconds": 8.78,
-    "at": "2026-12-07T06:41:00.208Z"
+    "seconds": 8.477,
+    "at": "2026-12-18T12:10:47.296Z"
   },
   "whole-medium-fade": {
     "cues": 20,
     "missing": [],
     "extra": [],
-    "seconds": 7.765,
-    "at": "2026-12-07T06:41:25.016Z"
+    "seconds": 7.842,
+    "at": "2026-12-18T12:11:12.113Z"
   },
   "whole-large": {
-    "seconds": 152.444,
+    "seconds": 159.275,
     "miss": [],
     "extra": [],
-    "at": "2026-12-07T06:45:07.819Z"
+    "at": "2026-12-18T12:15:00.517Z"
   },
   "ai-long": {
-    "cues": 56,
-    "seconds": 37.851,
-    "covered": 167.45399999999998,
-    "maxGap": 5.0190000000000055,
+    "cues": 59,
+    "seconds": 37.594,
+    "covered": 173.65499999999997,
+    "maxGap": 1.1849999999999952,
     "dur": 180,
-    "at": "2026-12-07T06:46:12.734Z"
+    "at": "2026-12-18T12:17:02.789Z"
+  },
+  "reported-video": {
+    "cues": 19,
+    "first": 0,
+    "lastEnd": 59.125,
+    "dur": 59.9,
+    "maxGap": 1.5,
+    "at": "2026-12-18T12:15:52.861Z"
+  },
+  "whole-small-line": {
+    "cues": 10,
+    "missing": [],
+    "extra": [],
+    "seconds": 0.71,
+    "at": "2026-12-18T12:08:35.111Z"
+  },
+  "whole-medium-line": {
+    "cues": 20,
+    "missing": [],
+    "extra": [],
+    "seconds": 7.596,
+    "at": "2026-12-18T12:10:16.380Z"
   }
 }

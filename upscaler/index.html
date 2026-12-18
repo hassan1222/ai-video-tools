@@ -6,6 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Free Video Upscaler – Upscale Video to Full HD or 4K Online (No Upload)</title>
   <meta name="description" content="Upscale low-resolution video to Full HD or 4K for free. Fast GPU upscaling that runs in your browser, keeps the audio, and never uploads your file.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script src="../assets/theme.js"></script>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -15,9 +17,9 @@
       <p class="sub">Drop a video. The best size is picked and it starts automatically.</p>
       <div id="error" class="error" role="alert" hidden></div>
       <label class="drop" id="zone" tabindex="0">
-        <span class="icon">🎞️</span>
-        <strong>Drop a video here, or click to choose</strong>
-        <small>MP4, MOV, WebM · audio is kept · 100% on your device</small>
+        <span class="pick">Choose a video</span>
+        <span class="or">or drag and drop it here</span>
+        <small class="mo">MP4 · MOV · WebM · audio is kept · 100% on your device</small>
         <input type="file" id="file" accept="video/*,.mkv,.mov">
       </label>
       <p class="note" id="note" hidden></p>
@@ -46,7 +48,7 @@
           <button class="btn secondary" id="pp" type="button" aria-label="Play">▶</button>
           <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
           <span id="time">0:00 / 0:00</span>
-          <button class="chip" id="zoom" type="button" aria-pressed="true" title="Zoom both videos in so the extra detail is visible">🔍 Detail view</button>
+          <button class="chip" id="zoom" type="button" aria-pressed="true" title="Zoom both videos in so the extra detail is visible">Detail view</button>
         </div>
         <div class="done" id="done" hidden>
           <span class="ok" id="done-text"></span>

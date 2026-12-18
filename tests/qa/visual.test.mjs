@@ -36,9 +36,10 @@ const STATES = {
   home: async (p) => { await p.goto(ctx.url + '/'); },
   'captions-start': async (p) => { await p.goto(ctx.url + '/captions/'); },
   'upscaler-start': async (p) => { await p.goto(ctx.url + '/upscaler/'); },
-  'subtitles-start': async (p) => { await p.goto(ctx.url + '/subtitles/'); },
   'remover-start': async (p) => { await p.goto(ctx.url + '/remover/'); },
-  'captions-done': async (p) => { await p.goto(ctx.url + '/captions/'); await p.setInputFiles('#file', cap.mp4); await p.waitForSelector('#app[data-phase="done"]', { timeout: 30_000 }); await p.evaluate(() => { document.querySelector('#video').pause(); }); await p.waitForTimeout(300); },
+  'captions-done': async (p) => { await p.goto(ctx.url + '/captions/'); await p.setInputFiles('#file', cap.mp4); await p.waitForSelector('#app[data-phase="ready"]', { timeout: 30_000 }); await p.evaluate(() => { document.querySelector('#video').pause(); }); await p.waitForTimeout(300); },
+  'home-menu': async (p) => { await p.goto(ctx.url + '/'); await p.click('#tools-btn, .navbtn'); await p.waitForTimeout(250); },
+  'captions-file-tab': async (p) => { await p.goto(ctx.url + '/captions/'); await p.setInputFiles('#file', cap.mp4); await p.waitForSelector('#app[data-phase="ready"]', { timeout: 30_000 }); await p.evaluate(() => { document.querySelector('#video').pause(); }); await p.waitForTimeout(300);  await p.click('#tab-file'); await p.waitForTimeout(150); },
   'remover-selected': async (p) => { await p.goto(ctx.url + '/remover/'); await p.setInputFiles('#file', scenes.find((s) => s.name === 'two').file); await p.waitForSelector('#app[data-phase="ready"]', { timeout: 30_000 }); const b = await p.locator('#view').boundingBox(); await p.mouse.click(b.x + b.width * 0.27, b.y + b.height * 0.69); await p.waitForSelector('#summary:not(:empty)'); await p.mouse.move(0, 0); await p.waitForTimeout(200); },
 };
 for (const [state, go] of Object.entries(STATES)) {

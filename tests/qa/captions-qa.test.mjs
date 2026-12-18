@@ -21,15 +21,16 @@ async function caption(file, { timeout = 400_000 } = {}) {
   await page.evaluate(() => { document.querySelector('#app').dataset.phase = 'idle'; });
   const m = await measure(page, PROFILE, async () => {
     await page.setInputFiles('#file', file);
-    await page.waitForSelector('#app[data-phase="done"], #app[data-phase="error"]', { timeout });
+    await page.waitForSelector('#app[data-phase="ready"], #app[data-phase="error"]', { timeout });
   });
   const phase = await page.getAttribute('#app', 'data-phase');
   const error = phase === 'error' ? await page.textContent('#error') : null;
-  const text = phase === 'done' ? (await page.$$eval('#cues .t', (e) => e.map((x) => x.textContent.replace(/\n/g, ' ')).join(' '))) : '';
+  const text = phase === 'ready' ? (await page.$$eval('#cues .t', (e) => e.map((x) => x.textContent.replace(/\n/g, ' ')).join(' '))) : '';
   return { phase, error, text, seconds: m.ms / 1000, peakRssMb: m.peakRssMb };
 }
 async function srtCues() {
-  if (await page.isHidden('#actions')) return [];
+  if (await page.isHidden('#tabarea')) return [];
+  await page.click('#tab-file');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#dl-srt')]);
   const out = join(OUT, 'qa-captions.srt'); await dl.saveAs(out);
   const sec = (h, m, s, ms) => +h * 3600 + +m * 60 + +s + +ms / 1000;
@@ -45,7 +46,7 @@ for (const [key, label] of FORMATS) {
     const w = wer(JFK_TEXT, r.text);
     t.diagnostic(`${label}: WER ${round(w.wer * 100)}% | ${round(r.seconds)} s | peak ${r.peakRssMb} MB`);
     log(`format-${key}`, { label, phase: r.phase, werPct: round(w.wer * 100), seconds: round(r.seconds), peakRssMb: r.peakRssMb, error: r.error });
-    assert.equal(r.phase, 'done', r.error ?? '');
+    assert.equal(r.phase, 'ready', r.error ?? '');
     assert.ok(w.wer <= (key === 'wav8k' ? 0.3 : 0.2), `WER ${w.wer}: "${r.text}"`);
   });
 }
@@ -63,7 +64,7 @@ for (const [key, label, max] of HARD) {
     const w = wer(JFK_TEXT, r.text);
     t.diagnostic(`WER ${round(w.wer * 100)}% (S${w.S} D${w.D} I${w.I}) | "${r.text.slice(0, 80)}"`);
     log(`hard-${key}`, { label, phase: r.phase, werPct: round(w.wer * 100), S: w.S, D: w.D, I: w.I, seconds: round(r.seconds), text: r.text.slice(0, 120) });
-    assert.ok(r.phase === 'done' || r.phase === 'error', 'must reach a clean end state (no hang)');
+    assert.ok(r.phase === 'ready' || r.phase === 'error', 'must reach a clean end state (no hang)');
     if (r.phase === 'error') assert.match(r.error, /\S/, 'a clear message');
     assert.ok(w.I <= 8, `no wild hallucination: ${w.I} inserted words`);
     if (max != null) assert.ok(w.wer <= max, `WER ${w.wer} > ${max}: "${r.text}"`);
@@ -77,7 +78,7 @@ for (const [key, label] of [['silence30', '30 s of silence'], ['trafficNoise', '
     const n = wordsOf(r.text);
     t.diagnostic(`${n} words invented: "${r.text.slice(0, 100)}"`);
     log(`nospeech-${key}`, { label, phase: r.phase, inventedWords: n, text: r.text.slice(0, 120), seconds: round(r.seconds) });
-    assert.equal(r.phase, 'done');
+    assert.equal(r.phase, 'ready');
     assert.ok(n <= 3, `invented ${n} words: "${r.text}"`);
   });
 }
@@ -88,7 +89,7 @@ for (const s of [0.05, 0.2, 1, 2, 3]) {
     const r = await caption(fx[`short${s}`]);
     t.diagnostic(`${r.phase}: "${r.text}" ${r.error ?? ''}`);
     log(`short-${s}`, { phase: r.phase, text: r.text, error: r.error, seconds: round(r.seconds) });
-    assert.ok(r.phase === 'done' || (r.phase === 'error' && /\S/.test(r.error)), 'ends cleanly');
+    assert.ok(r.phase === 'ready' || (r.phase === 'error' && /\S/.test(r.error)), 'ends cleanly');
     if (s >= 2) assert.ok(wordsOf(r.text) >= 1, 'speech of 2+ seconds is transcribed');
   });
 }
@@ -114,7 +115,7 @@ test('speech running through a 30 s chunk boundary (no pause to cut at): accurac
   const w = wer(fx.continuousText, r.text);
   t.diagnostic(`${fx.continuousIds.length} utterances back to back, ${round(w.N)} words: WER ${round(w.wer * 100)}% (S${w.S} D${w.D} I${w.I}) in ${round(r.seconds)} s`);
   log('continuous-boundary', { werPct: round(w.wer * 100), S: w.S, D: w.D, I: w.I, N: w.N, seconds: round(r.seconds) });
-  assert.equal(r.phase, 'done');
+  assert.equal(r.phase, 'ready');
   assert.ok(w.wer <= 0.2, `WER ${w.wer}`);
   assert.ok(w.D <= Math.ceil(w.N * 0.08), `${w.D} deleted words: boundary may be dropping words`);
 });
@@ -126,7 +127,7 @@ test('audio that starts 3 s after the video starts: captions land on the media t
   const r = await caption(f); const cues = await srtCues();
   t.diagnostic(`first cue at ${cues[0]?.start}s; speech starts at 3.0 s on the media timeline`);
   log('audio-starts-late', { firstCueStart: cues[0]?.start, phase: r.phase });
-  assert.equal(r.phase, 'done');
+  assert.equal(r.phase, 'ready');
   assert.ok(cues[0].start >= 2.6, `first caption at ${cues[0].start}s would show before the speech`);
 });
 
@@ -139,5 +140,5 @@ test('language selection and translate-to-English paths run without error', asyn
   await page.selectOption('#lang', 'auto'); await page.uncheck('#translate');
   t.diagnostic(`Spanish selected + translate: ${r.phase} "${r.text.slice(0, 80)}"`);
   log('language-paths', { phase: r.phase, text: r.text.slice(0, 120) });
-  assert.ok(r.phase === 'done' || r.phase === 'error');
+  assert.ok(r.phase === 'ready' || r.phase === 'error');
 });

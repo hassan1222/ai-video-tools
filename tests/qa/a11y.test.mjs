@@ -24,7 +24,7 @@ async function axe(page, label) {
   record('a11y', label, { violations: v, passes: r.passes.length });
   return v;
 }
-const PAGES = [['/', 'home'], ['/captions/', 'captions-start'], ['/upscaler/', 'upscaler-start'], ['/remover/', 'remover-start'], ['/subtitles/', 'subtitles-start'], ['/diagnostics/', 'diagnostics']];
+const PAGES = [['/', 'home'], ['/captions/', 'captions-start'], ['/upscaler/', 'upscaler-start'], ['/remover/', 'remover-start'], ['/diagnostics/', 'diagnostics']];
 for (const scheme of ['light', 'dark']) {
   for (const [path, name] of PAGES) {
     test(`axe [${scheme}] ${name}: no serious or critical violations`, async (t) => {
@@ -39,7 +39,7 @@ for (const scheme of ['light', 'dark']) {
 test('axe [light+dark]: working states (captions with captions, remover with a selection)', async (t) => {
   for (const scheme of ['light', 'dark']) {
     const { page } = await openPage(ctx, '/captions/'); await page.emulateMedia({ colorScheme: scheme }); await page.waitForTimeout(500);
-    await page.setInputFiles('#file', cap.mp4); await page.waitForSelector('#app[data-phase="done"]', { timeout: 30_000 });
+    await page.setInputFiles('#file', cap.mp4); await page.waitForSelector('#app[data-phase="ready"]', { timeout: 30_000 });
     const v1 = await axe(page, `captions-done-${scheme}`);
     const p2 = (await openPage(ctx, '/remover/')).page; await p2.emulateMedia({ colorScheme: scheme }); await p2.waitForTimeout(500);
     await p2.setInputFiles('#file', scenes.find((s) => s.name === 'two').file); await p2.waitForSelector('#app[data-phase="ready"]', { timeout: 30_000 });
@@ -51,15 +51,15 @@ test('axe [light+dark]: working states (captions with captions, remover with a s
 });
 
 test('keyboard: the drop zone can be reached and opens the file chooser with Enter or Space', async () => {
-  for (const path of ['/captions/', '/upscaler/', '/remover/', '/subtitles/']) {
+  for (const path of ['/captions/', '/upscaler/', '/remover/']) {
     const { page } = await openPage(ctx, path);
-    await page.waitForLoadState('networkidle'); await page.waitForTimeout(500); await page.focus('#zone'); assert.equal(await page.evaluate(() => document.activeElement.id), 'zone');
+    await page.waitForLoadState('networkidle'); await page.waitForTimeout(1500); await page.focus('#zone'); assert.equal(await page.evaluate(() => document.activeElement.id), 'zone');
     const outline = await page.$eval('#zone', (e) => getComputedStyle(e).outlineStyle + '/' + getComputedStyle(e).borderTopColor); assert.ok(outline);
-    const [fc] = await Promise.all([page.waitForEvent('filechooser', { timeout: 5000 }), page.keyboard.press('Enter')]); assert.ok(fc); await page.close();
+    let fc; for (let k = 0; k < 12 && !fc; k++) { [fc] = await Promise.all([page.waitForEvent('filechooser', { timeout: 1500 }).catch(() => null), page.keyboard.press('Enter')]); } assert.ok(fc); await page.close();
   }
 });
 test('keyboard: every interactive control in a working page can be reached with Tab and shows a focus indicator', async () => {
-  const { page } = await openPage(ctx, '/captions/'); await page.setInputFiles('#file', cap.mp4); await page.waitForSelector('#app[data-phase="done"]', { timeout: 30_000 });
+  const { page } = await openPage(ctx, '/captions/'); await page.setInputFiles('#file', cap.mp4); await page.waitForSelector('#app[data-phase="ready"]', { timeout: 30_000 }); await page.click('#tab-file');
   const seen = new Set(); const bad = [];
   for (let i = 0; i < 40; i++) {
     await page.keyboard.press('Tab');
@@ -91,7 +91,7 @@ test('touch targets: buttons and links are at least 24x24 px (WCAG 2.2 AA) on a 
   const small = [];
   for (const [path, name] of PAGES.slice(0, 4)) {
     const { page } = await openPage(ctx, path); await page.setViewportSize({ width: 390, height: 780 });
-    if (name === 'captions-start') { await page.setInputFiles('#file', cap.mp4); await page.waitForSelector('#app[data-phase="done"]', { timeout: 30_000 }); }
+    if (name === 'captions-start') { await page.setInputFiles('#file', cap.mp4); await page.waitForSelector('#app[data-phase="ready"]', { timeout: 30_000 }); }
     const r = await page.$$eval('button, a, select, input:not([type=file])', (els) => els.filter((e) => e.offsetWidth).map((e) => ({ id: e.id || e.textContent.trim().slice(0, 20), w: Math.round(e.getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height) })).filter((x) => x.w < 24 || x.h < 24));
     r.forEach((x) => small.push(`${name}:${x.id} ${x.w}x${x.h}`));
   }

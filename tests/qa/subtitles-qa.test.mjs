@@ -9,7 +9,7 @@ import { flat, srtFile, gray, rgb, changed, psnrGray, info, burn, resetPage } fr
 
 let ctx, page, requests = [];
 before(async () => {
-  ctx = await start(); ({ page } = await openPage(ctx, '/subtitles/'));
+  ctx = await start(); ({ page } = await openPage(ctx, '/captions/'));
   page.on('request', (r) => requests.push(r.url()));
 });
 after(() => ctx?.close());

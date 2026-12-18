@@ -11,7 +11,7 @@ before(async () => { fx = ensureFixtures(); ctx = await start({ webgpu: WEBGPU }
 after(() => ctx?.close());
 
 const TIMEOUT = 300_000;
-const doneOrError = '#app[data-phase="done"], #app[data-phase="error"]';
+const doneOrError = '#app[data-phase="ready"], #app[data-phase="error"]';
 
 async function run(path, { page: existing } = {}) {
   const opened = existing ? { page: existing, errors: [] } : await openPage(ctx, '/captions/');
@@ -22,6 +22,7 @@ async function run(path, { page: existing } = {}) {
   return { page, errors, seconds: (Date.now() - t0) / 1000, phase: await page.getAttribute('#app', 'data-phase') };
 }
 async function download(page, selector, name) {
+  await page.click('#tab-file');   // the caption files live on the "Download caption file" tab
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click(selector)]);
   const out = join(OUT, name);
   await dl.saveAs(out);
@@ -51,7 +52,7 @@ function parseSrt(text) {
 
 test('transcribes real speech from a video: accurate text, valid SRT, sensible timing', async (t) => {
   const r = await run(fx.speech);
-  assert.equal(r.phase, 'done', await r.page.textContent('#error').catch(() => ''));
+  assert.equal(r.phase, 'ready', await r.page.textContent('#error').catch(() => ''));
   const full = await r.page.$$eval('#cues .t', (els) => els.map((e) => e.textContent).join(' '));
   const rate = wer(JFK_TEXT, full);
   t.diagnostic(`took ${r.seconds.toFixed(1)} s (incl. model load) | WER ${(rate * 100).toFixed(1)}% | "${full}"`);
@@ -118,14 +119,14 @@ test('clicking a timestamp seeks the video', async () => {
 
 test('audio-only files (WAV) work too', async () => {
   const r = await run(fx.jfk);
-  assert.equal(r.phase, 'done');
+  assert.equal(r.phase, 'ready');
   const full = await r.page.$$eval('#cues .t', (els) => els.map((e) => e.textContent).join(' '));
   assert.ok(wer(JFK_TEXT, full) <= 0.25, full);
 });
 
 test('long audio (37 s) is chunked: both speech parts transcribed, silence in between produces nothing', async (t) => {
   const r = await run(fx.longSpeech);
-  assert.equal(r.phase, 'done', await r.page.textContent('#error').catch(() => ''));
+  assert.equal(r.phase, 'ready', await r.page.textContent('#error').catch(() => ''));
   const cues = parseSrt((await download(r.page, '#dl-srt', 'long.srt')).text);
   const first = cues.filter((c) => c.start < 12).map((c) => c.text).join(' ');
   const second = cues.filter((c) => c.start >= 25.5).map((c) => c.text).join(' ');
@@ -142,10 +143,10 @@ test('long audio (37 s) is chunked: both speech parts transcribed, silence in be
 
 test('a video that is silent gets "no speech" and no invented captions', async () => {
   const r = await run(fx.silent);
-  assert.equal(r.phase, 'done');
+  assert.equal(r.phase, 'ready');
   assert.match(await r.page.textContent('#status'), /No speech/i);
   assert.equal(await r.page.$$eval('#cues .t', (e) => e.length), 0);
-  assert.ok(await r.page.isHidden('#actions'));
+  assert.ok(await r.page.isHidden('#tabarea'));
 });
 
 test('a video with no audio track explains why', async () => {
@@ -166,6 +167,6 @@ test('"New video" resets and a second file can be captioned straight away', asyn
   await r.page.click('#again');
   assert.equal(await r.page.getAttribute('#app', 'data-phase'), 'idle');
   const r2 = await run(fx.jfk, { page: r.page });
-  assert.equal(r2.phase, 'done');
-  assert.ok(await r.page.isVisible('#actions'));
+  assert.equal(r2.phase, 'ready');
+  assert.ok(await r.page.isVisible('#tabarea'));
 });

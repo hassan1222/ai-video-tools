@@ -11,7 +11,7 @@ import { flat, gray, changed, info, burn, resetPage } from './sub-helpers.mjs';
 import { wer } from './metrics.mjs';
 
 let ctx, page, fx;
-before(async () => { fx = captionFixtures(); ctx = await start(); ({ page } = await openPage(ctx, '/subtitles/')); });
+before(async () => { fx = captionFixtures(); ctx = await start(); ({ page } = await openPage(ctx, '/captions/')); });
 after(() => ctx?.close());
 const log = (n, d) => record('subtitles-robust', n, d);
 const fresh = async () => { await page.goto(page.url()); await page.waitForSelector('#app[data-phase="idle"]'); };

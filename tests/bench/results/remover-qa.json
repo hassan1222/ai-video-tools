@@ -2,68 +2,68 @@
   "exif-orientation-6": {
     "exportSize": "480x640",
     "alphaAtLeftCat": 255,
-    "at": "2026-12-05T15:19:14.955Z"
+    "at": "2026-12-18T12:27:40.939Z"
   },
   "existing-alpha": {
     "alphaInTransparentRegion": 0,
     "alphaInsideSprite": 0,
-    "at": "2026-12-05T15:19:25.424Z"
+    "at": "2026-12-18T12:27:54.724Z"
   },
   "size-2x2": {
     "phase": "ready",
     "error": null,
-    "seconds": 9.7,
-    "at": "2026-12-05T15:19:45.949Z"
+    "seconds": 13.9,
+    "at": "2026-12-18T12:28:23.417Z"
   },
   "size-8x8": {
     "phase": "ready",
     "error": null,
-    "seconds": 9.8,
-    "at": "2026-12-05T15:19:55.848Z"
+    "seconds": 13.5,
+    "at": "2026-12-18T12:28:37.108Z"
   },
   "size-panorama 4000x100": {
     "phase": "ready",
     "error": null,
-    "seconds": 9.4,
-    "at": "2026-12-05T15:20:05.338Z"
+    "seconds": 14,
+    "at": "2026-12-18T12:28:51.292Z"
   },
   "size-tall 100x4000": {
     "phase": "ready",
     "error": null,
-    "seconds": 9.7,
-    "at": "2026-12-05T15:20:15.493Z"
+    "seconds": 13.4,
+    "at": "2026-12-18T12:29:05.294Z"
   },
   "huge-8K (33 MP)": {
     "phase": "ready",
     "error": null,
-    "openSeconds": 11.7,
-    "peakRssMb": 2550,
+    "openSeconds": 13.9,
+    "peakRssMb": 2621,
     "export": {
       "size": "7680x4320",
-      "exportSeconds": 2.9,
-      "peakRssMb": 2900,
+      "exportSeconds": 2.6,
+      "peakRssMb": 2927,
       "alphaAtObject": 255
     },
-    "at": "2026-12-05T15:20:32.083Z"
+    "at": "2026-12-18T12:29:24.216Z"
   },
   "huge-108 MP": {
     "phase": "error",
     "error": "This photo is very large (12000×9000, about 108 megapixels). The most this tool can open is about 100 megapixels. Please use a smaller version of the photo.",
-    "openSeconds": 6.1,
-    "peakRssMb": 1077,
+    "openSeconds": 1.9,
+    "peakRssMb": 1101,
     "export": null,
-    "at": "2026-12-05T15:20:38.289Z"
+    "at": "2026-12-18T12:29:26.266Z"
   },
   "fuzz-80-ops": {
     "operations": 80,
     "exportsChecked": 6,
     "consoleErrors": 0,
-    "at": "2026-12-05T15:21:40.009Z"
+    "at": "2026-12-18T12:30:50.082Z"
   },
   "size-1x1": {
     "phase": "ready",
     "error": null,
-    "seconds": 10.3,
-    "at": "2026-12-05T15:19:36.197Z"
+    "seconds": 14,
+    "at": "2026-12-18T12:28:09.327Z"
   }
 }

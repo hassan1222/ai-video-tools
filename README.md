@@ -1,16 +1,15 @@
-# AI Video Tools
+# All Free AI Tools
 
-Three free tools that run **entirely in the browser** (no server, no upload):
+Free tools that run **entirely in the browser** (no server, no upload):
 
 | Tool | Path | What it does |
 |---|---|---|
-| Auto Captions | `/captions/` | Drop a video/audio file → Whisper transcribes it → live editable captions → download SRT / VTT / TXT |
+| Captions & Subtitles | `/captions/` | Drop a video/audio file → Whisper writes the captions → edit → either burn them into the video (size, position, look, animation, live preview) or download SRT / VTT / TXT. `/subtitles/` redirects here. |
 | Video Upscaler | `/upscaler/` | Drop a video → best scale picked automatically → GPU upscale to real 4K (3840×2160 where the source allows), sharpened for visible detail, audio kept → before/after video slider → download |
-| Burn-in Subtitles | `/subtitles/` | Drop a video (or your own .srt/.vtt) → captions written automatically → pick size/position/look and an animation (word-by-word highlight, whole-line highlight, pop-in words, fade) with live preview → burned into the picture, audio kept → download MP4 |
 | Background Remover | `/remover/` | Drop a photo → the background is removed automatically → click to bring objects back (or remove them), or use the Paint back / Erase brush for text and fine detail → download PNG |
 
 It is a static site: host the folder on GitHub Pages, Cloudflare Pages or anything else. Change the site name in
-`assets/lib/ui.js` (`SITE_NAME`).
+`assets/lib/tools.js` (`SITE_NAME`).
 
 ## Run it on your own computer
 

@@ -27,7 +27,7 @@ jobs:
       - name: Collect the site files (no tests, no dev files)
         run: |
           mkdir _site
-          cp -r index.html assets captions upscaler remover subtitles diagnostics _site/
+          cp -r index.html assets captions upscaler remover subtitles diagnostics privacy _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

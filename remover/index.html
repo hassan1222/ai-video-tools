@@ -6,6 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Free Background Remover – Pick Objects to Keep, Remove the Rest (No Upload)</title>
   <meta name="description" content="Remove the background from any photo, even with several objects. Click the ones you want to keep and download a transparent PNG. Runs in your browser, no upload, no sign-up.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script src="../assets/theme.js"></script>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -15,9 +17,9 @@
       <p class="sub">Drop a photo. The background is removed automatically, then add back anything you want.</p>
       <div id="error" class="error" role="alert" hidden></div>
       <label class="drop" id="zone" tabindex="0">
-        <span class="icon">✂️</span>
-        <strong>Drop a photo here, or click to choose</strong>
-        <small>JPG, PNG, WebP · 100% on your device</small>
+        <span class="pick">Choose a photo</span>
+        <span class="or">or drag and drop it here</span>
+        <small class="mo">JPG · PNG · WebP · 100% on your device</small>
         <input type="file" id="file" accept="image/*">
       </label>
       <p class="note" id="note" hidden></p>
@@ -27,7 +29,7 @@
     <section id="work" hidden>
       <div class="stage" id="stage">
         <canvas id="view" tabindex="0" role="application" aria-label="Your photo. Click an object to keep it, or use the arrow keys to move a crosshair and press Enter."></canvas>
-        <div class="hint" id="hint">👆 Click an object to keep it</div>
+        <div class="hint" id="hint">Click an object to keep it</div>
       </div>
       <div class="panel">
         <div class="bar indeterminate" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
@@ -38,15 +40,15 @@
             <button class="chip" id="larger" type="button" title="Select more of the last object (e.g. the whole animal)">+ Larger</button>
           </span>
           <span class="group" role="group" aria-label="Tool">
-            <button class="chip" id="mode-pick" type="button" aria-pressed="true" title="Click an object to add it back, or a kept object to remove it">👆 Pick object</button>
-            <button class="chip" id="mode-add" type="button" aria-pressed="false" title="Paint over anything you want back">🖌 Paint back</button>
-            <button class="chip" id="mode-erase" type="button" aria-pressed="false" title="Paint over anything you want gone">🧽 Erase</button>
+            <button class="chip" id="mode-pick" type="button" aria-pressed="true" title="Click an object to add it back, or a kept object to remove it">Pick object</button>
+            <button class="chip" id="mode-add" type="button" aria-pressed="false" title="Paint over anything you want back">Paint back</button>
+            <button class="chip" id="mode-erase" type="button" aria-pressed="false" title="Paint over anything you want gone">Erase</button>
             <label class="chip" id="brush-wrap" hidden>Brush <input id="brush" type="range" min="1" max="30" value="8" aria-label="Brush size"></label>
           </span>
           <span class="group">
-            <button class="chip" id="undo" type="button" title="Undo (Ctrl+Z)">↶ Undo</button>
+            <button class="chip" id="undo" type="button" title="Undo (Ctrl+Z)">Undo</button>
             <button class="chip" id="clear" type="button">Clear</button>
-            <button class="chip" id="preview" type="button" aria-pressed="false" title="See the transparent result">▦ Preview cut-out</button>
+            <button class="chip" id="preview" type="button" aria-pressed="false" title="See the transparent result">Preview cut-out</button>
           </span>
         </div>
         <div class="done">

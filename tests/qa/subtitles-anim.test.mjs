@@ -11,7 +11,7 @@ import { flat, srtFile, rgbAt, ink, diffAt, info, burn, resetPage, SUB } from '.
 import { existsSync } from 'node:fs';
 
 let ctx, page;
-before(async () => { ctx = await start(); ({ page } = await openPage(ctx, '/subtitles/')); });
+before(async () => { ctx = await start(); ({ page } = await openPage(ctx, '/captions/')); });
 after(() => ctx?.close());
 const log = (n, d) => record('subtitles-anim', n, d);
 const fresh = async () => { await page.goto(page.url()); await page.waitForSelector('#app[data-phase="idle"]'); };

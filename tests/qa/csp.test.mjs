@@ -18,7 +18,7 @@ let ctx, cap, up, scenes;
 before(async () => { cap = captionFixtures(); up = upscalerFixtures(); scenes = await buildScenes(); ctx = await start({ cdn: false, profile: join(OUT, 'profile-csp') }); await ctx.context.route(CDN + '**', (r) => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: mockSource({}) })); });
 after(() => ctx?.close());
 afterEach(async () => { for (const p of ctx.context.pages()) await p.close().catch(() => {}); });
-const PAGES = ['index.html', 'captions/index.html', 'upscaler/index.html', 'remover/index.html', 'subtitles/index.html', 'diagnostics/index.html'];
+const PAGES = ['index.html', 'captions/index.html', 'upscaler/index.html', 'remover/index.html', 'diagnostics/index.html', 'privacy/index.html'];
 
 test('every page ships a strict CSP: no unsafe-inline, no unsafe-eval, no wildcard hosts except the model host', () => {
   for (const f of PAGES) {
@@ -75,7 +75,7 @@ test('LIMITATION (why the helper exists): a worker loaded straight from a URL is
 });
 
 test('captions, remover and upscaler still work end to end under the policy (no violations reported)', async () => {
-  for (const [p, run] of [['captions', async (pg) => { await pg.setInputFiles('#file', cap.mp4); await pg.waitForSelector('#app[data-phase="done"]', { timeout: 60_000 }); }],
+  for (const [p, run] of [['captions', async (pg) => { await pg.setInputFiles('#file', cap.mp4); await pg.waitForSelector('#app[data-phase="ready"]', { timeout: 60_000 }); }],
     ['remover', async (pg) => { await pg.setInputFiles('#file', scenes.find((s) => s.name === 'two').file); await pg.waitForSelector('#app[data-phase="ready"]', { timeout: 60_000 }); const b = await pg.locator('#view').boundingBox(); await pg.mouse.click(b.x + b.width * 0.27, b.y + b.height * 0.69); await pg.waitForSelector('#summary:not(:empty)'); const [d] = await Promise.all([pg.waitForEvent('download'), pg.click('#save')]); await d.path(); }],
     ['upscaler', async (pg) => { await pg.setInputFiles('#file', up.fps24); await pg.waitForSelector('#app[data-phase="done"]', { timeout: 120_000 }); const [d] = await Promise.all([pg.waitForEvent('download'), pg.click('#save')]); await d.path(); }]]) {
     const { page, errors } = await openPage(ctx, `/${p}/`); const viol = []; await page.exposeFunction('__viol', (v) => viol.push(v));

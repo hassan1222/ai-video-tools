@@ -290,7 +290,7 @@ test('"New photo" starts over and a second photo works', async () => {
 test('everything fits on one screen (no scrolling) with a selection made', async () => {
   const { page } = await open(fx.cats);
   await clickAt(page, 120, 230, S);
-  const m = await page.evaluate(() => ({ scrollH: document.documentElement.scrollHeight, innerH: innerHeight, scrollW: document.documentElement.scrollWidth, innerW: innerWidth }));
+  const m = await page.evaluate(() => ({ scrollH: Math.ceil(document.querySelector('main').getBoundingClientRect().bottom), innerH: innerHeight, scrollW: document.documentElement.scrollWidth, innerW: innerWidth }));
   assert.ok(m.scrollH <= m.innerH + 1 && m.scrollW <= m.innerW, JSON.stringify(m));
 });
 

@@ -4,47 +4,114 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Free AI Auto Captions – Generate Subtitles from Video Online (No Upload)</title>
-  <meta name="description" content="Add captions to any video for free. AI transcribes speech to subtitles in your browser, then download SRT, VTT or text. No sign-up, no upload, no watermark.">
+  <title>Free AI Captions &amp; Subtitles Generator – Add Subtitles to Video (No Upload)</title>
+  <meta name="description" content="Add captions to any video for free. AI writes the subtitles in your browser. Download SRT, VTT or text, or burn them into the video. No sign-up, no upload, no watermark.">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script src="../assets/theme.js"></script>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
   <main class="wrap tool" id="app" data-phase="idle">
+    <ol class="stepper" id="stepper" aria-label="Steps">
+      <li aria-current="step"><span class="n">1</span>Add video</li><li class="ln" aria-hidden="true"></li>
+      <li><span class="n">2</span>Captions</li><li class="ln" aria-hidden="true"></li>
+      <li><span class="n">3</span>Export</li>
+    </ol>
+
     <section class="start" id="start">
-      <h1>Free AI captions for any video</h1>
-      <p class="sub">Drop a video and the captions appear automatically.</p>
+      <h1>Add captions to your video</h1>
+      <p class="sub">We listen to the video and write the captions for you. Then you choose: put them on the video, or download a caption file.</p>
       <div id="error" class="error" role="alert" hidden></div>
       <label class="drop" id="zone" tabindex="0">
-        <span class="icon">🎬</span>
-        <strong>Drop a video here, or click to choose</strong>
-        <small>MP4, MOV, WebM, MP3, WAV… · 100% on your device</small>
+        <span class="pick">Choose a video</span>
+        <span class="or">or drag and drop it here</span>
+        <small class="mo">MP4 · MOV · WebM · MP3 · WAV · 100% on your device</small>
         <input type="file" id="file" accept="video/*,audio/*,.mkv,.mov,.m4a">
       </label>
       <div class="opts">
-        <label>Language <select id="lang" aria-label="Spoken language"></select></label>
-        <label><input type="checkbox" id="translate"> Translate to English</label>
+        <span class="optgroup">
+          <label>Language <select id="lang" aria-label="Spoken language"></select></label>
+          <label><input type="checkbox" id="translate"> Translate to English</label>
+        </span>
+        <span>Already have an .srt or .vtt file? <button class="linkbtn" id="own" type="button">Add it instead</button></span>
+        <input type="file" id="srt" accept=".srt,.vtt,.txt,text/vtt,application/x-subrip" hidden>
       </div>
       <p class="note" id="note" hidden></p>
-      <div class="badges"><span class="badge">No upload</span><span class="badge">No sign-up</span><span class="badge">SRT · VTT · TXT</span></div>
+      <div class="badges"><span class="badge">No upload</span><span class="badge">No sign-up</span><span class="badge">No watermark</span></div>
     </section>
 
     <section class="split" id="work" hidden>
-      <div class="player">
-        <video id="video" controls playsinline></video>
+      <div class="leftcol">
+        <div class="subplayer" id="subplayer">
+          <video id="video" controls playsinline></video>
+          <canvas id="ov" aria-hidden="true"></canvas>
+        </div>
         <div class="cap" id="cap" aria-live="off"></div>
+        <div class="listhead"><strong id="count"></strong><button class="linkbtn" id="again" type="button">Use another video</button></div>
+        <ol class="cues" id="cues" aria-label="Caption lines (click text to edit)"></ol>
       </div>
       <aside class="side">
         <div>
-          <div class="side-head"><strong id="title">Captions</strong><button class="linkbtn" id="again" type="button">New video</button></div>
+          <h2 class="hd side-title" id="heading">Writing your captions…</h2>
+          <p class="side-file" id="title"></p>
+        </div>
+        <div>
           <div class="bar indeterminate" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
           <p class="status" id="status" role="status"></p>
+          <button class="linkbtn" id="cancel" type="button" hidden>Cancel</button>
+          <button class="linkbtn" id="own3" type="button" hidden>Use my own caption file</button>
         </div>
-        <ol class="cues" id="cues" aria-label="Caption lines (click text to edit)"></ol>
-        <div class="actions" id="actions" hidden>
-          <button class="btn primary-dl" id="dl-srt" type="button">⬇ Download SRT</button>
-          <button class="btn secondary" id="dl-vtt" type="button">VTT</button>
-          <button class="btn secondary" id="dl-txt" type="button">TXT</button>
-          <button class="btn secondary" id="copy" type="button">Copy</button>
+        <div class="tabarea" id="tabarea" hidden>
+          <div class="tabs" role="tablist" aria-label="What would you like to do?">
+            <button class="tab" id="tab-video" type="button" role="tab" aria-selected="true" aria-controls="panel-video">Put on the video</button>
+            <button class="tab" id="tab-file" type="button" role="tab" aria-selected="false" aria-controls="panel-file">Download caption file</button>
+          </div>
+
+          <div class="panel-t" id="panel-video" role="tabpanel" aria-labelledby="tab-video">
+            <div class="label" id="l-style">Choose a style</div>
+            <div class="tiles" id="tiles" role="group" aria-labelledby="l-style">
+              <button class="tile" type="button" data-anim="highlight" aria-pressed="true"><span class="pv">Day <em>one</em></span>Highlight</button>
+              <button class="tile" type="button" data-anim="none" aria-pressed="false"><span class="pv">Day one</span>Classic</button>
+              <button class="tile" type="button" data-anim="pop" aria-pressed="false"><span class="pv">Day one</span>Pop</button>
+              <button class="tile" type="button" data-anim="fade" aria-pressed="false"><span class="pv">Day one</span>Simple</button>
+            </div>
+            <details class="more" id="more">
+              <summary>More options</summary>
+              <div class="styles" id="styles">
+                <div class="srow"><span id="l-size">Size</span><div class="chips" role="group" aria-labelledby="l-size" data-key="size">
+                  <button class="chip" type="button" data-v="small" aria-pressed="false">Small</button><button class="chip" type="button" data-v="medium" aria-pressed="true">Medium</button><button class="chip" type="button" data-v="large" aria-pressed="false">Large</button></div></div>
+                <div class="srow"><span id="l-pos">Position</span><div class="chips" role="group" aria-labelledby="l-pos" data-key="position">
+                  <button class="chip" type="button" data-v="bottom" aria-pressed="true">Bottom</button><button class="chip" type="button" data-v="middle" aria-pressed="false">Middle</button><button class="chip" type="button" data-v="top" aria-pressed="false">Top</button></div></div>
+                <div class="srow"><span id="l-look">Look</span><div class="chips" role="group" aria-labelledby="l-look" data-key="look">
+                  <button class="chip" type="button" data-v="outline" aria-pressed="true">White</button><button class="chip" type="button" data-v="yellow" aria-pressed="false">Yellow</button><button class="chip" type="button" data-v="box" aria-pressed="false">Box</button></div></div>
+                <div class="srow"><span id="l-anim">Animation</span><div class="chips" role="group" aria-labelledby="l-anim" data-key="anim">
+                  <button class="chip" type="button" data-v="none" aria-pressed="false">None</button><button class="chip" type="button" data-v="highlight" aria-pressed="true">Word by word</button><button class="chip" type="button" data-v="line" aria-pressed="false">Whole line</button><button class="chip" type="button" data-v="pop" aria-pressed="false">Pop</button><button class="chip" type="button" data-v="fade" aria-pressed="false">Fade</button></div></div>
+              </div>
+            </details>
+            <div class="actions" id="actions">
+              <button class="btn big primary-dl" id="create" type="button" disabled>Create video with captions</button>
+            </div>
+            <div class="sub-actions" id="vnote"><button class="linkbtn" id="own2" type="button">Use my own caption file</button><span>Private: stays on your device</span></div>
+            <div class="done" id="done" hidden>
+              <span class="ok" id="done-text"></span>
+              <span class="actions">
+                <button class="btn big primary-dl" id="save" type="button">Download video</button>
+                <button class="btn secondary" id="edit" type="button">Edit captions</button>
+              </span>
+            </div>
+          </div>
+
+          <div class="panel-t" id="panel-file" role="tabpanel" aria-labelledby="tab-file" hidden>
+            <p class="burnnote" id="burnnote" hidden></p>
+            <p>Use the file on YouTube, or edit the text in another app. The video is not changed.</p>
+            <div class="fileopts" id="dl-actions">
+              <button class="fileopt main" id="dl-srt" type="button"><span><b>SRT</b><small>Works almost everywhere</small></span><span class="dlic" aria-hidden="true"></span></button>
+              <button class="fileopt" id="dl-vtt" type="button"><span><b>VTT</b><small>For websites and web players</small></span><span class="dlic" aria-hidden="true"></span></button>
+              <button class="fileopt" id="dl-txt" type="button"><span><b>Plain text</b><small>Words only, no timing</small></span><span class="dlic" aria-hidden="true"></span></button>
+            </div>
+            <div class="sub-actions"><button class="linkbtn" id="copy" type="button">Copy</button><span>Private: stays on your device</span></div>
+          </div>
         </div>
       </aside>
     </section>
