@@ -11,6 +11,10 @@ Free tools that run **entirely in the browser** (no server, no upload):
 It is a static site: host the folder on GitHub Pages, Cloudflare Pages or anything else. Change the site name in
 `assets/lib/tools.js` (`SITE_NAME`).
 
+## Build
+
+The pages are built with Astro (`npm run build` writes the site to `dist/`). Header, footer, page tags, FAQ, sitemap and robots.txt are written into the HTML at build time, so they are there before any script runs. The tools themselves are the plain browser code in `assets/` and `*/app.js`, copied unchanged. Set `SITE_URL` when building to change the public address used in canonical links and the sitemap (default in `src/site.mjs`). Tests serve `dist/`, so run `npm run build` first.
+
 ## Run it on your own computer
 
 No install and no build step. The site is plain files, but browsers will not run its scripts from a double-clicked

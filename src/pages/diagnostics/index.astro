@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Faq from '../../layouts/Faq.astro';
+import main from '../../content/diagnostics.html?raw';
+import { FAQ } from '../../data/faq.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const items = [];
+---
+<Base noindex title={'Compatibility check – All Free AI Tools'} description={'Check which tools work in this browser and device.'} page="diagnostics" base="../" path="diagnostics/" script="app.js" schema={pageSchema("diagnostics", items)}>
+  <Fragment set:html={main} />
+  <Faq items={items} />
+</Base>

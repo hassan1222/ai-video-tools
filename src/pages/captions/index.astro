@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Faq from '../../layouts/Faq.astro';
+import main from '../../content/captions.html?raw';
+import { FAQ } from '../../data/faq.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const items = FAQ.captions;
+---
+<Base title={'Free AI Captions & Subtitles Generator – Add Subtitles to Video (No Upload)'} description={'Add captions to any video for free. AI writes the subtitles in your browser. Download SRT, VTT or text, or burn them into the video. No sign-up, no upload, no watermark.'} page="captions" base="../" path="captions/" script="app.js" schema={pageSchema("captions", items)}>
+  <Fragment set:html={main} />
+  <Faq items={items} />
+</Base>

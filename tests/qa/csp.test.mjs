@@ -22,12 +22,12 @@ const PAGES = ['index.html', 'captions/index.html', 'upscaler/index.html', 'remo
 
 test('every page ships a strict CSP: no unsafe-inline, no unsafe-eval, no wildcard hosts except the model host', () => {
   for (const f of PAGES) {
-    const html = readFileSync(join(ROOT, f), 'utf8'), m = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html);
+    const html = readFileSync(join(ROOT, 'dist', f), 'utf8'), m = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html);
     assert.ok(m, `${f} has no CSP`); const csp = m[1];
     assert.doesNotMatch(csp, /'unsafe-inline'|'unsafe-eval'/, f); assert.match(csp, /default-src 'self'/); assert.match(csp, /object-src 'none'/); assert.match(csp, /base-uri 'none'/);
     const hosts = [...csp.matchAll(/https:\/\/(\*\.)?[a-z.]+/g)].map((x) => x[0]);
     for (const h of hosts) assert.ok(/jsdelivr|huggingface\.co|hf\.co/.test(h), `${f}: unexpected host ${h}`);
-    assert.doesNotMatch(html, /<style|<script(?![^>]*src=)|\son\w+=|\sstyle=/i, `${f}: inline code/style would be blocked`);
+    assert.doesNotMatch(html, /<style|<script(?![^>]*(?:src=|type="application\/ld\+json"))|\son\w+=|\sstyle=/i, `${f}: inline code/style would be blocked (JSON-LD data blocks are fine: they are not code)`);
   }
 });
 

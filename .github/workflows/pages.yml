@@ -1,4 +1,4 @@
-# Publishes the static site (index.html, captions/, upscaler/, remover/, subtitles/, diagnostics/, assets/) to GitHub Pages.
+# Builds the site with Astro and publishes dist/ to GitHub Pages.
 # One-time setup in the repo: Settings -> Pages -> Source: "GitHub Actions".
 name: Deploy site to GitHub Pages
 
@@ -24,13 +24,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Collect the site files (no tests, no dev files)
-        run: |
-          mkdir _site
-          cp -r index.html assets captions upscaler remover subtitles diagnostics privacy _site/
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Build the site (Astro pages + browser code) into dist/
+        run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4

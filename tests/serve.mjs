@@ -4,7 +4,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const ROOT = resolve(fileURLToPath(new URL('../dist', import.meta.url)));   // the built site: run `npm run build` first
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 
 export function startServer(port = 0) {
@@ -12,7 +12,7 @@ export function startServer(port = 0) {
     try {
       let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
       let file = join(ROOT, path);
-      if (!file.startsWith(ROOT) || file.includes('node_modules') || file.includes(`${ROOT}/tests`)) { res.writeHead(403).end('Forbidden'); return; }
+      if (!file.startsWith(ROOT) || file.includes('node_modules') || false) { res.writeHead(403).end('Forbidden'); return; }
       if ((await stat(file).catch(() => null))?.isDirectory()) file = join(file, 'index.html');
       const body = await readFile(file);
       res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(body);

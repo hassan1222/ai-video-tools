@@ -16,16 +16,15 @@ const ICONS = {
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const WORDMARK = 'All Free <mark>AI</mark> Tools';
 
-export function renderChrome(active, base = '../') {
-  if (!document.body.hasAttribute('data-pending')) return; // already drawn
-  document.body.removeAttribute('data-pending');
+/** The header, breadcrumb and footer as HTML strings. The site build writes them into every page, so they are there before any script runs. */
+export function chromeParts(active, base = '../') {
   const href = (t) => `${base}${t.href}`;
   const tool = (t) => t.ready
     ? `<a class="mi" href="${href(t)}" ${active === t.id ? 'aria-current="page"' : ''}><span class="mi-ic">${icon(t.icon, 18)}</span><span class="mi-tx"><b>${esc(t.long)}</b><small>${esc(t.desc)}</small></span></a>`
     : `<span class="mi soon" aria-disabled="true"><span class="mi-ic">${icon(t.icon, 18)}</span><span class="mi-tx"><b>${esc(t.long)}</b><small>Coming soon</small></span></span>`;
   const col = ([id, label]) => `<div class="mcol"><div class="mo">${label}</div>${TOOLS.filter((t) => t.cat === id).map(tool).join('')}</div>`;
   const catLink = ([id, label]) => `<a href="${base}index.html#${id}">${label}</a>`;
-  document.body.insertAdjacentHTML('afterbegin', `
+  const top = `
     <a class="skip" href="#app">Skip to content</a>
     <header class="site"><div class="hin">
       <a class="brand" href="${base}index.html" aria-label="${SITE_NAME} home">${LOGO_DARK}${LOGO_LIGHT}<span class="wm">${WORDMARK}</span></a>
@@ -46,16 +45,17 @@ export function renderChrome(active, base = '../') {
     <dialog class="search" id="search-dlg" aria-label="Search tools">
       <form method="dialog" class="sform">${ICONS.search}<input id="search-in" type="search" placeholder="Search tools" aria-label="Search tools" autocomplete="off"><button class="closex" value="x" aria-label="Close">Esc</button></form>
       <ul id="search-list" class="slist"></ul>
-    </dialog>`);
+    </dialog>`;
 
   const tl = TOOLS.find((t) => t.id === active);
+  let crumbs = '';
   if (tl) {
     const cat = CATEGORIES.find((c) => c[0] === tl.cat);
-    document.querySelector('header.site').insertAdjacentHTML('afterend', `<nav class="crumbs" aria-label="Breadcrumb"><div class="wrap"><a href="${base}index.html">Home</a><span aria-hidden="true">/</span><a href="${base}index.html#${cat[0]}">${cat[1]}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(tl.name)}</span></div></nav>`);
+    crumbs = `<nav class="crumbs" aria-label="Breadcrumb"><div class="wrap"><a href="${base}index.html">Home</a><span aria-hidden="true">/</span><a href="${base}index.html#${cat[0]}">${cat[1]}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(tl.name)}</span></div></nav>`;
   }
 
   const fcol = ([id, label]) => `<div><div class="mo">${label}</div>${TOOLS.filter((t) => t.cat === id).map((t) => t.ready ? `<a href="${href(t)}">${esc(t.name)}</a>` : `<span class="soon">${esc(t.name)}</span>`).join('')}</div>`;
-  document.body.insertAdjacentHTML('beforeend', `
+  const foot = `
     <footer class="site">
       <div class="fin">
         <div class="fgrid">
@@ -67,8 +67,21 @@ export function renderChrome(active, base = '../') {
         <div class="fbar"><span>© ${new Date().getFullYear()} ${SITE_NAME}</span><span class="fl"><a href="${base}privacy/">Privacy</a><a href="#top" id="to-top">Back to top ${ICONS.up}</a></span></div>
       </div>
       <div class="bigmark" aria-hidden="true"></div>
-    </footer>`);
+    </footer>`;
+  return { top, crumbs, foot };
+}
 
+/** Makes the header work: theme button, Tools menu, search, back to top. Draws the chrome first only if the page did not come with it. */
+export function renderChrome(active, base = document.body.dataset.base || '../') {
+  const b = document.body;
+  if (b.dataset.wired) return;
+  b.dataset.wired = '1';
+  if (!document.querySelector('header.site')) {
+    const p = chromeParts(active, base);
+    b.insertAdjacentHTML('afterbegin', p.top);
+    if (p.crumbs) document.querySelector('header.site').insertAdjacentHTML('afterend', p.crumbs);
+    b.insertAdjacentHTML('beforeend', p.foot);
+  }
   initTheme(); initMenu(); initSearch(base);
   document.getElementById('to-top')?.addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0 }); });
 }

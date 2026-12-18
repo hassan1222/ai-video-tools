@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../layouts/Faq.astro';
+import main from '../content/index.html?raw';
+import { FAQ } from '../data/faq.mjs';
+import { pageSchema } from '../data/schema.mjs';
+const items = [];
+---
+<Base title={'All Free AI Tools – Captions, Video Upscaler & Background Remover (No Upload)'} description={'Free AI tools for video, image and audio that run in your browser: auto captions and subtitles, video upscaler to 4K, background remover. No sign-up, no upload, no watermark.'} page="home" base="./" path="" script="assets/home.js" bodyId="top" schema={pageSchema("home", items)}>
+  <Fragment set:html={main} />
+  <Faq items={items} />
+</Base>

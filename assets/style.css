@@ -356,3 +356,12 @@ pre { white-space: pre-wrap; word-break: break-word; background: var(--s1); bord
 
 /* Until the header is drawn, keep its place so the page does not jump. */
 body[data-pending]::before { content: ""; display: block; height: 69px; }
+
+/* ---------- common questions (below each tool) ---------- */
+.faq { max-width: 760px; margin: 0 auto; padding-top: 48px; padding-bottom: 48px; }
+.faq h2 { font: 700 clamp(22px, 3vw, 28px)/1.1 "Archivo", sans-serif; margin: 0 0 16px; }
+.faq details { border-top: 1px solid var(--ln); padding: 14px 0; }
+.faq details:last-of-type { border-bottom: 1px solid var(--ln); }
+.faq summary { cursor: pointer; font-weight: 600; list-style-position: outside; padding-left: 4px; min-height: 24px; }
+.faq summary:focus-visible { outline: 2px solid var(--acl); outline-offset: 4px; }
+.faq p { margin: 10px 0 0; color: var(--mu); max-width: 62ch; }

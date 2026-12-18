@@ -4,3 +4,5 @@ tests/.profile-gpu/
 tests/fixtures/v*/
 tests/out/
 tests/.scratch*
+dist/
+.astro/

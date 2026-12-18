@@ -1,0 +1,44 @@
+---
+import { chromeParts } from '../../assets/lib/ui.js';
+import { SITE_NAME } from '../../assets/lib/tools.js';
+import { SITE_URL } from '../site.mjs';
+
+const { noindex = false, title, description, page, base = '../', path = '', script, bodyId, schema = [] } = Astro.props;
+const canonical = `${SITE_URL}/${path}`;
+const p = chromeParts(page, base);
+const top = p.top.replace('</header>', `</header>${p.crumbs}`);
+const ld = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
+const CSP = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content={CSP}>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  {noindex && <meta name="robots" content="noindex">}
+  <link rel="canonical" href={canonical}>
+  <meta name="theme-color" content="#0b0b0b">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content={SITE_NAME}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:image" content={`${SITE_URL}/assets/share.png`}>
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href={`${base}assets/favicon.svg`} type="image/svg+xml">
+  <script is:inline src={`${base}assets/theme.js`}></script>
+  <link rel="modulepreload" href={`${base}assets/lib/ui.js`}>
+  <script is:inline type="module" src={`${base}assets/chrome.js`}></script>
+  <link rel="stylesheet" href={`${base}assets/style.css`}>
+  {schema.map((s) => <script is:inline type="application/ld+json" set:html={ld(s)} />)}
+</head>
+<body id={bodyId} data-page={page} data-base={base}>
+  <Fragment set:html={top} />
+  <slot />
+  <Fragment set:html={p.foot} />
+  {script && <script is:inline type="module" src={script}></script>}
+</body>
+</html>
