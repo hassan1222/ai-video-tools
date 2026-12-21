@@ -1,11 +1,13 @@
 // The written guide under each tool: a short direct answer, steps, who it suits, limits and questions.
 // It feeds the page, the FAQ/HowTo data for search engines and /llms.txt. Keep every line true to what the tool does.
 import { FAQ } from './faq.mjs';
+import { IMAGE_GUIDES } from './guides-image.mjs';
 
 const privacy = ['Is my file uploaded?', 'No. The file is opened and processed inside your browser on your own device. Nothing is sent to a server, so there is nothing to sign up for and no copy of your file exists anywhere else.'];
 const free = ['Is it free?', 'Yes. There is no sign-up, no watermark and no limit on how many files you try.'];
 
 export const GUIDES = {
+  ...IMAGE_GUIDES,
   captions: {
     answer: 'Captions & Subtitles writes the words spoken in a video or audio file and gives them back as subtitles. You can download SRT or VTT subtitle files, copy plain text, or burn the captions into the video. It runs in your browser, so the file stays on your device.',
     steps: [

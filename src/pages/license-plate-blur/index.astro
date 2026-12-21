@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Guide from '../../layouts/Guide.astro';
+import main from '../../content/license-plate-blur.html?raw';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.plates;
+---
+<Base title={'Free License Plate Blur – Hide Number Plates in Photos Automatically'} description={'Find and hide license plates in a photo for free. Plates are detected automatically, then you choose which to hide. Runs in your browser, no upload, no sign-up.'} page="plates" base="../" path="license-plate-blur/" script="app.js" schema={pageSchema("plates", g.faq, g.steps)}>
+  <Fragment set:html={main} />
+  <Guide id="plates" />
+</Base>

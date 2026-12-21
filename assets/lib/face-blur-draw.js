@@ -15,11 +15,11 @@ function tmp2(w, h) { if (!scratch2) scratch2 = mk(w, h); if (scratch2.width < w
  * @param box {x,y,w,h} the (already grown) area in canvas pixels
  * @param {{mode:'blur'|'pixel'|'solid', strength:number}} style strength 1..10
  */
-export function hide(ctx, box, { mode = 'blur', strength = 6 } = {}) {
+export function hide(ctx, box, { mode = 'blur', strength = 6, shape = 'ellipse' } = {}) {
   const x = Math.floor(box.x), y = Math.floor(box.y), w = Math.ceil(box.w), h = Math.ceil(box.h);
   if (w < 2 || h < 2) return;
   if (mode === 'solid') {
-    ctx.save(); ctx.beginPath(); ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); ctx.clip();
+    ctx.save(); if (shape === 'rect') ctx.beginPath(); else { ctx.beginPath(); ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); ctx.clip(); }
     ctx.fillStyle = '#111'; ctx.fillRect(x, y, w, h); ctx.restore(); return;
   }
   // how many blocks fit across the face: few blocks = nobody can be recognised (strength 1 = 12 blocks, 10 = 3)
@@ -33,6 +33,7 @@ export function hide(ctx, box, { mode = 'blur', strength = 6 } = {}) {
   // stretch back to full size on a second canvas, then fade its edge so there is no hard outline
   const o = tmp2(w, h), u = o.getContext('2d'); u.globalCompositeOperation = 'source-over'; u.clearRect(0, 0, o.width, o.height);
   u.imageSmoothingEnabled = mode === 'blur'; u.imageSmoothingQuality = 'high'; u.drawImage(c, 0, 0, cw, ch, 0, 0, w, h);
+  if (shape === 'rect') { ctx.drawImage(o, 0, 0, w, h, x, y, w, h); return; }
   u.globalCompositeOperation = 'destination-in';
   u.save(); u.translate(w / 2, h / 2); u.scale(w / 2, h / 2);
   const g = u.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#000'); g.addColorStop(0.8, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');

@@ -1,0 +1,47 @@
+---
+// The markup shared by the before/after photo tools. Each page supplies its own wording and its option controls (slot "opts").
+const { h1, sub, hint, formats = 'JPG · PNG · WebP · 100% on your device', badges = ['No upload', 'No sign-up', 'Free'], cta = 'Choose a photo', side = 'Download PNG' } = Astro.props;
+---
+<main class="wrap tool" id="app" data-phase="idle">
+  <section class="start" id="start">
+    <h1>{h1}</h1>
+    <p class="sub">{sub}</p>
+    <div id="error" class="error" role="alert" hidden></div>
+    <label class="drop" id="zone" tabindex="0">
+      <span class="pick">{cta}</span>
+      <span class="or">or drag and drop it here. You can also paste a photo.</span>
+      <small class="mo">{formats}</small>
+      <input type="file" id="file" accept="image/*">
+    </label>
+    <p class="note">{hint}</p>
+    <div class="badges">{badges.map((b) => <span class="badge">{b}</span>)}</div>
+  </section>
+  <section id="work" hidden>
+    <div class="rm">
+      <section class="acard" id="stage">
+        <span class="mo" id="file-line"></span>
+        <div class="ba" id="ba" data-zoom="0">
+          <div class="ba-in" id="ba-in">
+            <canvas id="before" aria-label="Your photo before"></canvas>
+            <canvas id="after" class="after-c" aria-label="Your photo after"></canvas>
+            <span class="line" aria-hidden="true"></span>
+            <span class="tag l" aria-hidden="true"><slot name="before">Before</slot></span><span class="tag r" aria-hidden="true"><slot name="after">After</slot></span>
+          </div>
+        </div>
+        <div class="split-row"><label for="split">Compare</label><input type="range" id="split" min="0" max="100" value="50"></div>
+        <div class="rowbtns"><p class="hint2" id="hint">Drag the line on the photo, or use the slider, to compare.</p><button class="chip" id="zoom" type="button" aria-pressed="false">Zoom to 100%</button></div>
+        <p class="note2" id="size-note"></p>
+      </section>
+      <aside class="rm-side">
+        <div class="rm-head"><h2 id="title" hidden>Done</h2><p class="ok" id="summary"></p></div>
+        <div class="bar indeterminate" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
+        <p class="status" id="status" role="status"></p>
+        <button class="linkbtn" id="cancel" type="button">Cancel</button>
+        <div id="result" hidden>
+          <div id="opts"><slot name="opts" /></div>
+          <div class="rm-btns"><button class="btn big" id="save" type="button">⬇ {side}</button><button class="btn secondary" id="again" type="button">New photo</button></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>

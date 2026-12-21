@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import ImageTool from '../../layouts/ImageTool.astro';
+import Guide from '../../layouts/Guide.astro';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.colorize;
+---
+<Base title={'Free Photo Colorizer – Colorize Black and White Photos with AI (No Upload)'} description={'Add natural colour to black and white photos with AI, free. Runs in your browser, nothing is uploaded. No sign-up, no watermark.'} page="colorize" base="../" path="photo-colorizer/" script="app.js" schema={pageSchema("colorize", g.faq, g.steps)}>
+  <ImageTool h1={'Add colour to black and white photos'} sub={'Drop a black and white photo. Realistic colour is added automatically.'} hint={'Colours are a best guess, so you can compare before you save.'} formats="JPG · PNG · WebP · 100% on your device">
+    <Fragment slot="before">Black and white</Fragment><Fragment slot="after">Colourised</Fragment>
+    <Fragment slot="opts"><Fragment set:html={'<div class="fixcard"><label class="ctl-h" for="vivid">How vivid</label><input type="range" id="vivid" data-opt="vivid" min="20" max="160" value="100"><div class="ends"><span class="mo">Soft</span><span class="mo">Vivid</span></div></div>'} /></Fragment>
+  </ImageTool>
+  <Guide id="colorize" />
+</Base>

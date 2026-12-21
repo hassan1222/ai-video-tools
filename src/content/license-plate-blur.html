@@ -1,0 +1,44 @@
+  <main class="wrap tool" id="app" data-phase="idle">
+    <section class="start" id="start">
+      <h1>Hide license plates automatically</h1>
+      <p class="sub">Drop a photo. Every plate is found and hidden. You can keep any plate clear if you want.</p>
+      <div id="error" class="error" role="alert" hidden></div>
+      <label class="drop" id="zone" tabindex="0">
+        <span class="pick">Choose a photo</span>
+        <span class="or">or drag and drop it here. You can also paste a photo.</span>
+        <small class="mo">JPG · PNG · WebP · 100% on your device</small>
+        <input type="file" id="file" accept="image/*">
+      </label>
+      <p class="note">Check the result before you share it. A plate that is very small, dirty or at a sharp angle can be missed, and you can add it by hand.</p>
+      <div class="badges"><span class="badge">No upload</span><span class="badge">Found automatically</span><span class="badge">Free</span></div>
+    </section>
+    <section id="work" hidden>
+      <div class="rm">
+        <section class="acard" id="stage">
+          <span class="mo" id="file-line"></span>
+          <div class="pv" id="pv"><canvas id="view" aria-label="Your photo. Click a box to hide or show that plate."></canvas></div>
+          <p class="hint2" id="hint">Click a box to hide or show that plate. Drag on the photo to add a plate that was missed.</p>
+        </section>
+        <aside class="rm-side">
+          <div class="rm-head"><h2 id="title" hidden>Plates found</h2><p class="ok" id="summary"></p></div>
+          <div class="bar indeterminate" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
+          <p class="status" id="status" role="status"></p>
+          <button class="linkbtn" id="cancel" type="button">Cancel</button>
+          <div id="result" hidden>
+            <div class="fixcard">
+              <div class="ctl-h">Plates <span class="mo" id="count"></span></div>
+              <ul class="facelist" id="plates"></ul>
+              <div class="seg" role="group" aria-label="Quick choice"><button class="chip" id="all" type="button">Hide all</button><button class="chip" id="none" type="button">Hide none</button></div>
+            </div>
+            <div class="fixcard">
+              <div class="ctl-h">How to hide</div>
+              <div class="seg" role="group" aria-label="Style"><button class="chip" id="m-blur" type="button" aria-pressed="true">Blur</button><button class="chip" id="m-pixel" type="button" aria-pressed="false">Pixels</button><button class="chip" id="m-solid" type="button" aria-pressed="false">Solid</button></div>
+              <label class="ctl-h" for="strength">Strength</label>
+              <input type="range" id="strength" min="1" max="10" step="1" value="7">
+            </div>
+            <div class="rm-btns"><button class="btn big" id="save" type="button">⬇ Download photo</button><button class="btn secondary" id="again" type="button">New photo</button></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>

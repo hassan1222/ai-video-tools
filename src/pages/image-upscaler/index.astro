@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import ImageTool from '../../layouts/ImageTool.astro';
+import Guide from '../../layouts/Guide.astro';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.imgup;
+---
+<Base title={'Free Image Upscaler – Make Photos Bigger and Sharper with AI (No Upload)'} description={'Enlarge a photo 2× or 4× and sharpen it with AI, free. Runs in your browser, so the photo is never uploaded. No sign-up, no watermark.'} page="imgup" base="../" path="image-upscaler/" script="app.js" schema={pageSchema("imgup", g.faq, g.steps)}>
+  <ImageTool h1={'Make small photos bigger and sharper'} sub={'Drop a photo. It is made 2× or 4× larger and the detail is sharpened. Then you download the bigger photo.'} hint={'Works best on small, blurry or old photos. A faces-and-text photo comes out clearer too.'}>
+    <Fragment slot="before">Original</Fragment><Fragment slot="after">Enlarged</Fragment>
+    <Fragment slot="opts"><Fragment set:html={'<div class="fixcard"><div class="ctl-h">Make it</div><div class="seg" role="group" aria-label="Size"><button class="chip" type="button" data-opt="scale" data-val="2" aria-pressed="true">2× bigger</button><button class="chip" type="button" data-opt="scale" data-val="4" aria-pressed="false">4× bigger</button></div><p class="ctl-sub">4× takes longer but gives the biggest print.</p></div>'} /></Fragment>
+  </ImageTool>
+  <Guide id="imgup" />
+</Base>

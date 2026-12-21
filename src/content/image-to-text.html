@@ -1,0 +1,41 @@
+  <main class="wrap tool" id="app" data-phase="idle">
+    <section class="start" id="start">
+      <h1>Copy the text out of any picture</h1>
+      <p class="sub">Drop a photo, screenshot or scan. The text in it is read and ready to copy.</p>
+      <div id="error" class="error" role="alert" hidden></div>
+      <label class="drop" id="zone" tabindex="0">
+        <span class="pick">Choose a photo</span>
+        <span class="or">or drag and drop it here. You can also paste a screenshot.</span>
+        <small class="mo">JPG · PNG · WebP · 100% on your device</small>
+        <input type="file" id="file" accept="image/*">
+      </label>
+      <div class="langrow"><label for="lang0">Language of the text</label>
+        <select id="lang0"><option value="eng">English</option><option value="hin">Hindi</option><option value="spa">Spanish</option><option value="fra">French</option><option value="deu">German</option><option value="por">Portuguese</option><option value="ita">Italian</option><option value="ara">Arabic</option><option value="rus">Russian</option></select></div>
+      <p class="note">Works best with clear, printed text. Handwriting is not read well.</p>
+      <div class="badges"><span class="badge">No upload</span><span class="badge">Many languages</span><span class="badge">Free</span></div>
+    </section>
+    <section id="work" hidden>
+      <div class="rm">
+        <section class="acard" id="stage">
+          <span class="mo" id="file-line"></span>
+          <div class="pv" id="pv"><canvas id="view" aria-label="Your picture. Green boxes show where text was found."></canvas></div>
+          <p class="hint2" id="hint">Green boxes show where text was found.</p>
+        </section>
+        <aside class="rm-side">
+          <div class="rm-head"><h2 id="title" hidden>Text found</h2><p class="ok" id="summary"></p></div>
+          <div class="bar indeterminate" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
+          <p class="status" id="status" role="status"></p>
+          <button class="linkbtn" id="cancel" type="button">Cancel</button>
+          <div id="result" hidden>
+            <div class="fixcard">
+              <label class="ctl-h" for="text">The text <span class="mo" id="count"></span></label>
+              <textarea class="ocr-text" id="text" spellcheck="false"></textarea>
+              <p class="ctl-sub">Click in the box to fix a mistake before you copy.</p>
+              <div class="langrow"><label for="lang">Language</label><select id="lang"><option value="eng">English</option><option value="hin">Hindi</option><option value="spa">Spanish</option><option value="fra">French</option><option value="deu">German</option><option value="por">Portuguese</option><option value="ita">Italian</option><option value="ara">Arabic</option><option value="rus">Russian</option></select></div>
+            </div>
+            <div class="rm-btns"><button class="btn big" id="copy" type="button">Copy all text</button><button class="btn secondary" id="save" type="button">Download TXT</button><button class="btn secondary" id="again" type="button">New photo</button></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>

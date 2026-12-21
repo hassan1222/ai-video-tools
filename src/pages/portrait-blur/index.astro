@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import ImageTool from '../../layouts/ImageTool.astro';
+import Guide from '../../layouts/Guide.astro';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.portrait;
+---
+<Base title={'Free Portrait Blur – Blur Photo Backgrounds with AI (No Upload)'} description={'Blur the background of a portrait photo for free. The person is found automatically and stays sharp. Runs in your browser, nothing is uploaded.'} page="portrait" base="../" path="portrait-blur/" script="app.js" schema={pageSchema("portrait", g.faq, g.steps)}>
+  <ImageTool h1={'Blur the background behind a person'} sub={'Drop a photo of a person. They stay sharp and the background gets a soft blur.'} hint={'Works best with people. The person is found automatically.'}>
+    <Fragment slot="before">Original</Fragment><Fragment slot="after">Blurred background</Fragment>
+    <Fragment slot="opts"><Fragment set:html={'<div class="fixcard"><label class="ctl-h" for="amount">Blur amount</label><input type="range" id="amount" data-opt="amount" min="1" max="10" step="1" value="5"><div class="ends"><span class="mo">Light</span><span class="mo">Strong</span></div><label class="sw"><span>Keep hair and edges clean</span><input type="checkbox" data-opt="crisp" checked></label></div>'} /></Fragment>
+  </ImageTool>
+  <Guide id="portrait" />
+</Base>

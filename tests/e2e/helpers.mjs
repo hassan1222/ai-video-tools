@@ -39,6 +39,15 @@ export async function start({ webgpu = false, profile = null, cdn = true, args: 
     if (!existsSync(file)) return route.fulfill({ status: 404, body: `missing ${file}` });
     route.fulfill({ body: readFileSync(file), contentType: MIME[file.slice(file.lastIndexOf('.'))] ?? 'application/octet-stream', headers: { 'access-control-allow-origin': '*' } });
   });
+  // the text reader (Tesseract) and its language files are pinned on the CDN as well
+  const TESS = 'https://cdn.jsdelivr.net/npm/';
+  if (cdn) await context.route((u) => /^https:\/\/cdn\.jsdelivr\.net\/npm\/(tesseract\.js|tesseract\.js-core|@tesseract\.js-data\/)/.test(u.href), (route) => {
+    const rest = route.request().url().slice(TESS.length).split('?')[0];
+    const m = /^(tesseract\.js-core|tesseract\.js|@tesseract\.js-data\/[a-z_]+)@[^/]+\/(.*)$/.exec(rest);
+    const file = m && NM(`${m[1]}/${m[2]}`);
+    if (!file || !existsSync(file)) return route.fulfill({ status: 404, body: `missing ${rest}` });
+    route.fulfill({ body: readFileSync(file), contentType: MIME[file.slice(file.lastIndexOf('.'))] ?? 'application/octet-stream', headers: { 'access-control-allow-origin': '*' } });
+  });
   return { server, context, url: server.url, async close() { await context.close(); await server.close(); } };
 }
 

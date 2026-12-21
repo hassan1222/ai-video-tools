@@ -204,7 +204,7 @@
       "critical": 1,
       "total": 10
     },
-    "at": "2026-12-18T21:14:46.297Z"
+    "at": "2026-12-18T21:18:19.063Z"
   },
   "licences": {
     "libraries": {
@@ -217,14 +217,14 @@
       "Whisper tiny/base (OpenAI)": "MIT",
       "SlimSAM-77 (Xenova/slimsam-77-uniform)": "Apache-2.0"
     },
-    "at": "2026-12-18T21:14:46.299Z"
+    "at": "2026-12-18T21:18:19.184Z"
   },
   "external-urls": {
     "urls": [
       "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1",
       "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist"
     ],
-    "at": "2026-12-18T21:14:46.319Z"
+    "at": "2026-12-18T21:18:19.196Z"
   },
   "xss-remover": {
     "suggestedFilename": "a_txt.4pm-cutout.png",

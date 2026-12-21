@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import ImageTool from '../../layouts/ImageTool.astro';
+import Guide from '../../layouts/Guide.astro';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.denoise;
+---
+<Base title={'Free Photo Denoiser – Remove Noise and Grain from Photos with AI'} description={'Remove grain and noise from dark or low-light photos with AI, free. Runs in your browser, nothing is uploaded. No sign-up, no watermark.'} page="denoise" base="../" path="photo-denoiser/" script="app.js" schema={pageSchema("denoise", g.faq, g.steps)}>
+  <ImageTool h1={'Remove grain from dark or noisy photos'} sub={'Drop a photo taken in low light. The grain is cleaned up and the detail stays.'} hint={'Good for night shots, old phone photos and high ISO images.'}>
+    <Fragment slot="before">Noisy</Fragment><Fragment slot="after">Cleaned</Fragment>
+    <Fragment slot="opts"><Fragment set:html={'<div class="fixcard"><div class="ctl-h">How strong</div><div class="seg" role="group" aria-label="Strength"><button class="chip" type="button" data-opt="strength" data-val="gentle" aria-pressed="false">Gentle</button><button class="chip" type="button" data-opt="strength" data-val="balanced" aria-pressed="true">Balanced</button><button class="chip" type="button" data-opt="strength" data-val="strong" aria-pressed="false">Strong</button></div><p class="ctl-sub">Strong is smoother but can soften fine detail.</p></div>'} /></Fragment>
+  </ImageTool>
+  <Guide id="denoise" />
+</Base>

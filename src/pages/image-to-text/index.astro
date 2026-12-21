@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Guide from '../../layouts/Guide.astro';
+import main from '../../content/image-to-text.html?raw';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.ocr;
+---
+<Base title={'Free Image to Text – Copy Text from Photos and Screenshots (OCR, No Upload)'} description={'Extract text from a photo, screenshot or scan for free. Copy it or download a TXT file. Works in many languages and runs in your browser, so nothing is uploaded.'} page="ocr" base="../" path="image-to-text/" script="app.js" schema={pageSchema("ocr", g.faq, g.steps)}>
+  <Fragment set:html={main} />
+  <Guide id="ocr" />
+</Base>

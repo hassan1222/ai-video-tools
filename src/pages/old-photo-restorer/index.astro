@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import ImageTool from '../../layouts/ImageTool.astro';
+import Guide from '../../layouts/Guide.astro';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.restore;
+---
+<Base title={'Free Old Photo Restorer – Fix Scratches, Dust and Faded Photos (No Upload)'} description={'Repair old photos for free: remove scratches and dust, bring back faded contrast and sharpen. Runs in your browser, nothing is uploaded.'} page="restore" base="../" path="old-photo-restorer/" script="app.js" schema={pageSchema("restore", g.faq, g.steps)}>
+  <ImageTool h1={'Bring an old photo back to life'} sub={'Drop a scan or a photo. Scratches, dust and fading are repaired for you.'} hint={'Scan the photo flat and well lit for the best result.'}>
+    <Fragment slot="before">Original</Fragment><Fragment slot="after">Restored</Fragment>
+    <Fragment slot="opts"><Fragment set:html={'<div class="fixcard"><div class="ctl-h">What to fix</div><label class="sw"><span>Remove scratches and dust</span><input type="checkbox" data-opt="scratches" checked></label><label class="sw"><span>Bring back faded contrast</span><input type="checkbox" data-opt="fade" checked></label><label class="sw"><span>Make it sharper</span><input type="checkbox" data-opt="sharp"></label></div>'} /></Fragment>
+  </ImageTool>
+  <Guide id="restore" />
+</Base>

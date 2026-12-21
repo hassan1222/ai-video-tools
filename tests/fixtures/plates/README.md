@@ -1,0 +1,1 @@
+Photos and plate boxes (normalised x, y, w, h centre format) from the Algerian License Plates Detection Dataset (https://huggingface.co/datasets/tobni/algerian-license-plates), licensed CC BY 4.0. Used only to test License Plate Blur.
