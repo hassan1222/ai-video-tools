@@ -92,7 +92,7 @@ export function videoToolPage(cfg) {
       urlB = URL.createObjectURL(r.blob); el.va.src = urlB; if (el.va.readyState < 2) await when(el.va, 'loadeddata', 'error'); if (stale()) return;
       choose(); el.title.textContent = 'Your video is ready'; el.summary.textContent = `${cfg.done?.(s, r) ?? ''}${cfg.done ? ' · ' : ''}${formatBytes(r.blob.size)} · made in ${formatDuration(r.seconds)}${r.audioKept ? '' : ' · sound could not be kept'}`;
       show(el.go, false); show(el.save, true); el.save.textContent = `⬇ Download ${r.container.toUpperCase()}`; show(el.ab, true); view(el.va.error ? 'a' : 'b');
-      el.hint.textContent = el.va.error ? "This browser can't play the result here, but you can download it." : 'Change an option on the right to make it again.'; phase('done');
+      el.hint.textContent = el.va.error ? "This browser can't play the result here, but you can download it." : 'Change an option to make it again.'; phase('done');
     } catch (err) {
       if (stale() || err?.name === 'AbortError') return;
       console.error(err); choose(); setStatus(explain(err)); phase('failed');
