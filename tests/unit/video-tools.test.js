@@ -5,7 +5,7 @@ import fc from 'fast-check';
 import { planKeep, partAfter, moveFrame, total } from '../../assets/lib/silence.js';
 import { cropSize, newScene, targets, cameraPath, at } from '../../assets/lib/reframe-plan.js';
 import { route, LANGS, guessLanguage, groupCues, sentences, shareOut, tidy, isPlain } from '../../assets/lib/translate-plan.js';
-import { leave } from '../../assets/lib/plate-track.js';
+import { leave, greyOf, followAll } from '../../assets/lib/plate-track.js';
 import { buildTracks } from '../../assets/lib/face-track.js';
 
 const vadOf = (sec, ...speech) => { const v = new Float32Array(Math.round(sec * 100)); for (const [a, b] of speech) v.fill(1, Math.round(a * 100), Math.round(b * 100)); return v; };
@@ -49,7 +49,8 @@ test('translate: every offered pair has models, and other languages go through E
 });
 test('translate: languages are recognised', () => {
   const T = { en: 'And so my fellow Americans, ask not what your country can do for you.', hi: 'आज मैं आपको चावल बनाना सिखाऊंगा।', ur: 'آج میں آپ کو چاول پکانا سکھاؤں گا۔', ar: 'سأريكم اليوم كيف تطبخون الأرز.', es: 'Hoy voy a enseñarles a cocinar el arroz con pollo.', fr: 'Aujourd’hui je vais vous montrer une recette avec du riz.', de: 'Heute zeige ich euch, wie man das macht und nicht verbrennt.', pt: 'Hoje eu vou mostrar para vocês como fazer isso, não é difícil.', it: 'Oggi vi mostro come si cucina il riso, che non è difficile.', nl: 'Vandaag laat ik je zien hoe het moet en dat is niet moeilijk.', ru: 'Сегодня я покажу вам, как готовить рис.', uk: 'Сьогодні я покажу вам, як готувати її.', zh: '今天我要教你们怎么煮米饭。', ja: '今日はご飯の炊き方を教えます。', ko: '오늘은 밥 짓는 법을 알려 드리겠습니다.', tr: 'Bugün size bir yemek göstereceğim ve bu çok kolay.', pl: 'Dziś pokażę wam jak to się robi, ale nie jest to trudne.', vi: 'Hôm nay tôi sẽ chỉ cho các bạn cách nấu cơm.', id: 'Hari ini saya akan menunjukkan cara memasak nasi yang enak untuk kita.' };
-  for (const [k, v] of Object.entries(T)) assert.equal(guessLanguage(v), k, v); assert.equal(guessLanguage('♪ 123 …'), null); assert.equal(guessLanguage(''), null);
+  for (const [k, v] of Object.entries(T)) assert.equal(guessLanguage(v), k, v); for (const [k, v] of Object.entries({ es: 'Hoy voy a enseñarles a cocinar arroz. ¿A dónde vas?', fr: 'Je vais vous montrer comment cuisiner le riz. Où vas-tu ?', de: 'Heute zeige ich euch, wie man Reis kocht. Wohin gehst du?', pt: 'Hoje vou mostrar como cozinhar arroz. Onde você vai?', it: 'Oggi vi mostro come cucinare il riso. Dove vai?', cs: 'Dnes vám ukážu, jak uvařit rýži. Kam jdeš? Příště budeme péct chléb, a to je těžké.', sv: 'Idag ska jag visa er hur man kokar ris. Vart ska du? Det är inte svårt.', da: 'I dag vil jeg vise jer, hvordan man koger ris. Hvor skal du hen? Det er ikke svært.', ro: 'Astăzi o să vă arăt cum să gătiți orez. Unde te duci?', tr: 'Bugün size pilav yapmayı göstereceğim. Nereye gidiyorsun?', pl: 'Dziś pokażę wam, jak ugotować ryż. Dokąd idziesz?', en: 'Today I am going to show you how to cook rice. Where are you going?' })) assert.equal(guessLanguage(v), k, v);
+  assert.equal(guessLanguage('♪ 123 …'), null); assert.equal(guessLanguage(''), null);
 });
 const cue = (start, end, text) => ({ start, end, text });
 test('translate: captions of one sentence are joined, others are not', () => {
@@ -76,4 +77,11 @@ test('plates: one leaving the picture stays covered until it is gone; one in the
 test('plates: a quick plate is one track, two plates side by side stay two', () => {
   const f = Array.from({ length: 8 }, (_, i) => ({ t: i / 10, faces: [{ x: i * 120, y: 50, w: 80, h: 25, score: 1 }] })); assert.equal(buildTracks(f, { reach: 2 }).length, 1);
   const g = Array.from({ length: 8 }, (_, i) => ({ t: i / 10, faces: [{ x: i * 30, y: 50, w: 80, h: 25, score: 1 }, { x: 130 + i * 30, y: 50, w: 80, h: 25, score: 1 }] })), t = buildTracks(g, { reach: 2 }); assert.equal(t.length, 2); assert.ok(t.every((k) => k.samples.every((p, i) => !i || Math.abs(p.x - k.samples[i - 1].x) === 30)));
+});
+test('plates: when the detector loses a plate, its look is followed both ways, not over a cut, and two halves are joined', () => {
+  const W = 480, H = 270, times = Array.from({ length: 30 }, (_, i) => i / 10), at = (i) => ({ x: 60 + i * 6, y: 100 + i, w: 60, h: 18 });
+  const pic = (i, other) => { const p = new Uint8ClampedArray(W * H * 4), b = at(i); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = x - b.x, v = y - b.y, inn = u >= 0 && v >= 0 && u < b.w && v < b.h, car = u > -30 && u < 90 && v > -30 && v < 45, g = other ? (x * 13 + y * 7) % 255 : inn ? (Math.floor(u / 5) * 7 % 3 ? 235 : 20) : car ? 110 + v : 60 + ((x >> 4) * 37 + (y >> 4) * 11) % 50, o = (y * W + x) * 4; p[o] = p[o + 1] = p[o + 2] = g; } return p; };
+  const greys = times.map((_, i) => greyOf(pic(i, i >= 26), W, H)), tr = (id, a, b) => ({ id, samples: times.slice(a, b).map((t, i) => ({ t, ...at(a + i), score: 1 })), first: times[a], last: times[b - 1] });
+  const r = followAll([tr(1, 8, 11), tr(2, 20, 22)], greys, times); assert.equal(r.length, 1); assert.equal(r[0].first, 0); assert.equal(r[0].last, 2.5);
+  for (const p of r[0].samples) { const w = at(Math.round(p.t * 10)); assert.ok(Math.abs(p.x - w.x) < 4 && Math.abs(p.y - w.y) < 4, JSON.stringify([p, w])); }
 });

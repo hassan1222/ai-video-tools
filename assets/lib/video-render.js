@@ -1,5 +1,6 @@
 // The shared engine of the video tools: read frames (WebCodecs) -> let a model look at each one (several at a time) -> draw -> encode -> mux.
 // Sound is passed through untouched unless the tool changes it. Nothing is uploaded.
+import { keepSound } from './keep-sound.js';
 import { Output, Conversion, BufferTarget, Mp4OutputFormat, WebMOutputFormat, getFirstEncodableVideoCodec, QUALITY_HIGH, VideoSample, EncodedPacketSink } from '../vendor/mediabunny.min.mjs';
 import { openVideo } from './blur-video.js';
 import { openOutputTarget } from './output-target.js';
@@ -26,7 +27,7 @@ export function convertVideo(file, build, { onProgress, disk = true } = {}) {
       const started = performance.now(), container = plan.container ?? 'mp4';
       store = disk ? await openOutputTarget() : null; stop();
       output = new Output({ format: container === 'mp4' ? new Mp4OutputFormat() : new WebMOutputFormat(), target: store?.target ?? new BufferTarget() });
-      conversion = await Conversion.init({ input: video.input, output, ...(plan.video && { video: plan.video }), ...(plan.audio && { audio: plan.audio }), showWarnings: false }); stop();
+      conversion = await Conversion.init({ input: video.input, output, ...(plan.video && { video: plan.video }), ...(plan.audio ? { audio: plan.audio } : await keepSound(video.input, container)), showWarnings: false }); stop();
       if (!conversion.isValid || conversion.discardedTracks.some((d) => d.track === video.track)) throw new MediaError('conversion-invalid', "This video couldn't be converted in your browser. Try Chrome or Edge.");
       const audioKept = !conversion.discardedTracks.some((d) => d.track.type === 'audio');
       if (plan.needsAudio && !audioKept) throw new MediaError('no-audio-encoder', "This browser can't write the new sound into a video. Try the latest Chrome or Edge.");

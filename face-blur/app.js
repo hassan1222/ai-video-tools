@@ -5,6 +5,7 @@ import { meanEmbedding } from '../assets/lib/face-align.js';
 import { hide } from '../assets/lib/face-blur-draw.js';
 import { openVideo, scanFrames, frameAt, blurVideo } from '../assets/lib/blur-video.js';
 import { MediaError } from '../assets/lib/audio-extract.js';
+import { preflight, applyPreflight } from '../assets/lib/preflight.js';
 import { explain } from '../assets/lib/video-errors.js';
 import { formatBytes, formatDuration, etaSeconds } from '../assets/lib/upscale-plan.js';
 
@@ -134,7 +135,7 @@ async function scanVideo(file, f, stale, signal) {
   const video = (state.video = await openVideo(file)); if (stale()) return;
   state.url = URL.createObjectURL(file);
   const vel = (state.vel = document.createElement('video')); vel.muted = true; vel.playsInline = true; vel.preload = 'auto'; vel.src = state.url;
-  await new Promise((ok, fail) => { vel.onloadeddata = ok; vel.onerror = () => fail(new MediaError('unsupported-codec', "This browser can't play this video, so it can't be previewed. Try Chrome or Edge.")); });
+  await new Promise((ok, fail) => { vel.onloadeddata = ok; vel.onerror = () => fail(new MediaError('unsupported-codec', "This browser can't play this video. It may be damaged, or in a format this browser doesn't know. Try another copy of it, or use Chrome or Edge.")); });
   const long = Math.min(1280, Math.max(video.width, video.height)); const k = long / Math.max(video.width, video.height);
   el.view.width = Math.round(video.width * k); el.view.height = Math.round(video.height * k); el.view.classList.add('vid');
   const step = video.duration <= 600 ? 0.2 : 0.5, frames = []; const t0 = performance.now();
@@ -217,3 +218,4 @@ const reset = () => { state.runId++; state.abort?.abort(); state.job?.cancel(); 
 el.again.onclick = reset;
 el.cancel.onclick = reset;
 acceptFiles({ zone: el.zone, input: el.file, accept: [VIDEO_PAGE ? 'video/*' : 'image/*'], onFile: start });
+if (VIDEO_PAGE) preflight('video').then((r) => applyPreflight(r, { zone: el.zone, input: el.file, error: el.error, note: document.querySelector('#note') }));   // photos work in every browser

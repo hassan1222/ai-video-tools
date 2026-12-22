@@ -49,6 +49,7 @@ export function facts(file) { const p = ffprobe(file), v = p.streams.find((s) =>
 /** Problems of a finished video compared with its source, as plain words. */
 export function check(tool, src, out) {
   const bad = [], a = facts(src), b = facts(out), e = decodeErrors(out); if (e) bad.push(`the result does not play cleanly: ${e.slice(0, 120)}`); if (!b.frames) bad.push('no pictures in the result');
+  if (/\.mp4$/.test(out) && /vorbis|pcm/.test(b.acodec ?? '')) bad.push(`${b.acodec} sound in an MP4 is silent in many players`);
   if (a.audio && !b.audio) bad.push('the sound is missing'); if (tool !== 'silence' && Math.abs(a.duration - b.duration) > Math.max(0.12, a.duration * 0.02)) bad.push(`length ${a.duration.toFixed(2)} s became ${b.duration.toFixed(2)} s`);
   if (!['silence', 'fps'].includes(tool) && Math.abs(a.frames - b.frames) > 1) bad.push(`${a.frames} frames became ${b.frames}`); if (tool === 'fps' && b.frames < a.frames) bad.push(`${a.frames} frames became only ${b.frames}`);
   if (!['reframe', 'upscaler'].includes(tool) && (Math.abs(a.width - b.width) > 2 || Math.abs(a.height - b.height) > 2)) bad.push(`size ${Math.round(a.width)}×${a.height} became ${Math.round(b.width)}×${b.height}`);

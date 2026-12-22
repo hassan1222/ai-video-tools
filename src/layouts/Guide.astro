@@ -10,7 +10,7 @@ const related = (g?.related ?? []).map((r) => TOOLS.find((t) => t.id === r)).fil
     <h2 id="guide-h">About this tool</h2>
     <p class="answer">{g.answer}</p>
     <h3>How to use it</h3>
-    <ol class="how">{g.steps.map(([t, d]) => <li><b>{t}.</b> {d}</li>)}</ol>
+    <ol class="how">{g.steps.map(([t, d]) => <li><b>{t}.</b>{' '}{d}</li>)}</ol>
     <div class="cols">
       <div><h3>Works well for</h3><ul>{g.good.map((x) => <li>{x}</li>)}</ul></div>
       <div><h3>Good to know</h3><ul>{g.limits.map((x) => <li>{x}</li>)}</ul></div>

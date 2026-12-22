@@ -12,13 +12,13 @@ const TECH = /Something went wrong|undefined|null|NaN|\[object|Error:|TypeError|
 let ctx = await start({ profile: join(OUT, `profile-v-${name}`) });
 for (const tool of tools) for (const f of Object.values(G)) {
   if (f.big || (pick && !pick.includes(f.id))) continue; const T = TOOLS[tool], t0 = Date.now(); let status = 'pass', actual = '', want, page = null;
-  const speechOk = f.audioOnly && tool === 'subtr' && f.id === 'wav', capWav = f.audioOnly && tool === 'captions';
+  const speechOk = f.audioOnly && tool === 'subtr', capWav = f.audioOnly && tool === 'captions';
   const max = tool === 'upscaler' && f.id === '4k';                                                  // 4K is the largest size it makes, so it has to say so
-  want = max ? 'A clear message: already 4K' : f.reject || (f.audioOnly && !speechOk) ? 'A clear message' : f.noAudio && T.sound ? 'A clear message: no sound' : f.either ? 'Works, or a clear message' : 'Works';
+  want = max ? 'A clear message: already 4K' : f.reject || (f.audioOnly && !speechOk) ? 'A clear message' : f.noAudio && (T.sound || tool === 'subtr') ? 'A clear message: no sound' : f.either ? 'Works, or a clear message' : 'Works';
   try {
     const o = await openPage(ctx, `/${T.path}/`); page = o.page; const r = await use(page, tool, f.file, { full: FULL.has(f.id) });
     if (r.kind === 'message') { actual = `Message: “${r.text}”`; if (!r.text || TECH.test(r.text)) { status = 'fail'; actual += ' (not clear to a user)'; } else if (want === 'Works' && !(tool === 'subtr' && f.noSpeech) && !(tool === 'fps' && /already plays|too short|one frame|single/i.test(r.text))) status = 'fail'; }
-    else if (r.kind === 'nothing') { actual = `Opened. “${r.text}”`; if (/^A clear/.test(want) && !(tool === 'subtr' && f.noAudio && !FULL.has(f.id))) status = 'fail'; }
+    else if (r.kind === 'nothing') { actual = `Opened. “${r.text}”`; if (/^A clear/.test(want)) status = 'fail'; }
     else if (tool === 'subtr') { const s = readFileSync(r.file, 'utf8'); actual = `Translated: ${s.split('\n').filter((l) => l && !/^\d+$|-->/.test(l)).join(' / ').slice(0, 80)}`; if (!/-->/.test(s) || /^A clear/.test(want)) status = 'fail'; }
     else { const c = check(tool, f.file, r.file); actual = `Made: ${c.say}`; if (/^A clear/.test(want)) { status = 'fail'; } if (c.bad.length) { if (f.either) actual += ` (source is damaged: ${c.bad.join('; ')})`; else { status = 'fail'; actual += `. Problem: ${c.bad.join('; ')}`; } } }
     const boom = o.errors.filter((e) => /pageerror/.test(e)); if (boom.length) { status = 'fail'; actual += ` Page error: ${boom[0].slice(0, 120)}`; }

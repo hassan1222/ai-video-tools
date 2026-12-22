@@ -9,6 +9,7 @@ import { burnSubtitles } from '../assets/lib/burn-in.js';
 import { formatBytes, formatDuration, etaSeconds } from '../assets/lib/upscale-plan.js';
 import { LANGS, langName, guessLanguage } from '../assets/lib/translate-plan.js';
 import { translateCues } from '../assets/lib/translator.js';
+import { Input, BlobSource, ALL_FORMATS } from '../assets/vendor/mediabunny.min.mjs';
 import { explain } from '../assets/lib/video-errors.js';
 
 renderChrome('subtr');
@@ -64,7 +65,12 @@ async function open(file) {
       if (file.type.startsWith('image/')) return fail("That's a picture. Try a video, or an SRT or VTT caption file.");
       if (!looksLikeMedia(new Uint8Array(await file.slice(0, 200).arrayBuffer()))) return fail("This doesn't look like a video or a caption file. Try MP4, MOV, WebM, SRT or VTT."); if (stale()) return;
       state.kind = file.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|flac|aac)$/i.test(file.name) ? 'audio' : 'video';
-      if (state.kind === 'video') { state.url = URL.createObjectURL(file); el.video.src = state.url; }
+      if (state.kind === 'video') {
+        // Look inside now, so a broken file is not first noticed after the languages are chosen.
+        const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS }); let sound;
+        try { sound = await input.getPrimaryAudioTrack(); } catch (e) { console.warn(e); throw new MediaError('unreadable', "This file couldn't be opened as a video. It may be damaged, or not a video at all. Try MP4, MOV or WebM."); } finally { input.dispose?.(); }
+        if (stale()) return; if (!sound) throw new MediaError('no-audio', 'This video has no sound, so there are no words to translate.');
+        state.url = URL.createObjectURL(file); el.video.src = state.url; }
     }
     state.file = file; el['file-line'].textContent = `${file.name} · ${formatBytes(file.size)}`; show(el.player, state.kind === 'video'); show(el.start, false); show(el.work, true); show(el.cues, !!state.cues);
     if (state.cues) { const g = guessLanguage(state.cues.map((c) => c.text).join(' ')); el.from.value = g ?? 'auto'; renderCues(); } else el.from.value = 'auto';

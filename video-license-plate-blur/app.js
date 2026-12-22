@@ -3,7 +3,7 @@ import { openVideo, scanFrames, frameAt, blurVideo } from '../assets/lib/blur-vi
 import { openFastPool } from '../assets/lib/fast-pool.js';
 import { findPlates } from '../assets/lib/image-ai.js';
 import { buildTracks, coverAt, grow, rangesOf } from '../assets/lib/face-track.js';
-import { leave } from '../assets/lib/plate-track.js';
+import { leave, greyOf, followAll } from '../assets/lib/plate-track.js';
 import { hide } from '../assets/lib/face-blur-draw.js';
 
 const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
@@ -15,15 +15,16 @@ const s = videoToolPage({
     const stop = () => pool.dispose(); signal.addEventListener('abort', stop, { once: true });
     let video = null;
     try {
-      video = await openVideo(s.file); const step = video.duration <= 120 ? 0.1 : video.duration <= 600 ? 0.2 : 0.4, frames = [], busy = new Set(); s.data.step = step;
+      video = await openVideo(s.file); const step = video.duration <= 120 ? 0.1 : video.duration <= 600 ? 0.2 : 0.4, frames = [], greys = [], small = video.duration / step > 600 ? 360 : 480, busy = new Set(); s.data.step = step;
       await scanFrames(video, { step, long: 1280, signal, onProgress: (p) => progress('Looking for number plates…', Math.min(p, 0.99)),
         onFrame: async (canvas, t, k) => {
-          const { width, height } = canvas, rgba = canvas.getContext('2d').getImageData(0, 0, width, height).data, f = { t, faces: [] }; frames.push(f);
+          const { width, height } = canvas, rgba = canvas.getContext('2d').getImageData(0, 0, width, height).data, f = { t, faces: [] }; frames.push(f); greys.push(greyOf(rgba, width, height, small));
           const job = findPlates(pool, { rgba, width, height, threshold: 0.15 }).then((b) => { f.faces = b.map((x) => ({ x: x.x / k, y: x.y / k, w: x.w / k, h: x.h / k, score: x.score })); }).finally(() => busy.delete(job)); busy.add(job); job.catch(() => {});
           if (busy.size > pool.lanes) await Promise.race(busy);
         } });
       await Promise.all(busy);
-      const tracks = buildTracks(frames, { maxGap: Math.max(1, step * 4), reach: 2 }).filter((k) => Math.max(...k.samples.map((x) => x.score)) >= 0.45 && (k.samples.length >= 2 || frames.length < 4));     // seen twice, and clearly at least once
+      let tracks = buildTracks(frames, { maxGap: Math.max(1, step * 4), reach: 2 }).filter((k) => Math.max(...k.samples.map((x) => x.score)) >= 0.45 && (k.samples.length >= 2 || frames.length < 4));     // seen twice, and clearly at least once
+      tracks = followAll(tracks, greys, frames.map((f) => f.t));
       for (const k of tracks) { const b = k.samples.reduce((a, c) => (c.score * c.w > a.score * a.w ? c : a)); k.thumb = crop(await frameAt(video, b.t, Math.min(1280, video.width)), b, video.width); }
       for (const k of tracks) k.path = leave(k, video.width, video.height);
       s.data.tracks = tracks.sort((a, b) => a.first - b.first); s.data.on = new Set(tracks.map((k) => k.id)); s.data.next = 100000; list(s);
@@ -51,7 +52,7 @@ const scale = (b, k, w, h) => grow({ x: b.x * k, y: b.y * k, w: b.w * k, h: b.h 
 function crop(img, b, width) { const c = document.createElement('canvas'); c.width = 64; c.height = 40; if (!img) return c; const k = img.width / width, z = Math.min(64 / (b.w * k), 40 / (b.h * k)); c.getContext('2d').drawImage(img, b.x * k, b.y * k, b.w * k, b.h * k, (64 - b.w * k * z) / 2, (40 - b.h * k * z) / 2, b.w * k * z, b.h * k * z); return c; }
 function list(s) {
   s.el.plates.replaceChildren(...s.data.tracks.map((tr, i) => {
-    const li = document.createElement('li'), b = Object.assign(document.createElement('button'), { type: 'button', className: 'fbtn' }), c = document.createElement('canvas'), r = rangesOf(tr.samples), tx = document.createElement('span');
+    const li = document.createElement('li'), b = Object.assign(document.createElement('button'), { type: 'button', className: 'fbtn' }), c = document.createElement('canvas'), r = rangesOf((tr.path ?? tr).samples), tx = document.createElement('span');
     c.width = 64; c.height = 40; if (tr.thumb) c.getContext('2d').drawImage(tr.thumb, 0, 0);
     tx.append(Object.assign(document.createElement('b'), { textContent: tr.fixed ? `Area ${i + 1}` : `Plate ${i + 1}` }), Object.assign(document.createElement('small'), { className: 'mo', textContent: tr.fixed ? 'whole video' : `${clock(r[0][0])}–${clock(Math.max(r.at(-1)[1], r[0][0] + 1))}` }));
     b.setAttribute('aria-pressed', String(s.data.on.has(tr.id))); b.append(c, tx, Object.assign(document.createElement('i'), { className: 'tick' })); b.onclick = () => toggle(tr.id); li.append(b); return li;

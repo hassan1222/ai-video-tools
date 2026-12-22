@@ -1,5 +1,6 @@
 // Burn subtitles into a video: demux + decode (WebCodecs) -> draw the frame and the caption on a 2D canvas -> encode -> mux.
 // Audio is passed through untouched. Everything runs locally; nothing is uploaded.
+import { keepSound } from './keep-sound.js';
 import { Output, Conversion, BufferTarget, Mp4OutputFormat, WebMOutputFormat, getFirstEncodableVideoCodec, QUALITY_HIGH, VideoSample } from '../vendor/mediabunny.min.mjs';
 import { probeVideo } from './video-upscale.js';
 import { openOutputTarget } from './output-target.js';
@@ -32,7 +33,7 @@ export function burnSubtitles(file, cues, style = DEFAULT_STYLE, { onProgress, d
     const perf = (globalThis.__perf ??= { frames: 0 });
     try {
       conversion = await Conversion.init({
-        input: probe.input, output,
+        input: probe.input, output, ...(await keepSound(probe.input, container)),
         video: {
           codec, quality: QUALITY_HIGH, processedWidth: width, processedHeight: height,
           process: (sample) => {

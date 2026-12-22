@@ -8,3 +8,4 @@ dist/
 .astro/
 tests/.hf-cache/
 tests/fixtures/video/
+tests/video/results/

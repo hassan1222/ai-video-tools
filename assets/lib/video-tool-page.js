@@ -72,7 +72,7 @@ export function videoToolPage(cfg) {
       urlA = URL.createObjectURL(file); el.vb.src = urlA; show(el.start, false); show(el.work, true); show(el.title, false); show(el.opts, false); show(el.btns, false); show(el.cancel, true); el.summary.textContent = ''; el.hint.textContent = ''; el.cancel.onclick = reset;
       view('a'); setStatus('Reading the video…', null); phase('working');
       if (el.vb.readyState < 2) await when(el.vb, 'loadeddata', 'error'); if (stale()) return;
-      if (el.vb.error && cfg.preview) throw new MediaError('unsupported-codec', "This browser can't play this video. Try Chrome or Edge.");
+      if (el.vb.error && cfg.preview) throw new MediaError('unsupported-codec', "This browser can't play this video. It may be damaged, or in a format this browser doesn't know. Try another copy of it, or use Chrome or Edge.");
       if (el.view) { const k = Math.min(1, 1280 / Math.max(info.width, info.height)); el.view.width = Math.max(2, Math.round(info.width * k)); el.view.height = Math.max(2, Math.round(info.height * k)); }
       let t0 = performance.now(), label = '';
       await cfg.analyse?.(s, { signal, progress: (text, f) => { if (stale()) return; if (text !== label) { label = text; t0 = performance.now(); } setStatus(f == null ? text : withEta(text, f, t0), f ?? null); } });

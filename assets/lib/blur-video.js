@@ -1,4 +1,5 @@
 // Face-blur video pipeline: read frames (WebCodecs) -> hide the chosen faces -> encode -> mux. Audio is passed through untouched. Nothing is uploaded.
+import { keepSound } from './keep-sound.js';
 import { Input, BlobSource, ALL_FORMATS, CanvasSink, Output, Conversion, BufferTarget, Mp4OutputFormat, WebMOutputFormat, getFirstEncodableVideoCodec, QUALITY_HIGH, VideoSample } from '../vendor/mediabunny.min.mjs';
 import { openOutputTarget } from './output-target.js';
 import { MediaError } from './audio-extract.js';
@@ -56,7 +57,7 @@ export function blurVideo(file, hideAt, { onProgress, disk = true } = {}) {
     const canvas = new OffscreenCanvas(width, height), ctx = canvas.getContext('2d', { alpha: false });
     try {
       conversion = await Conversion.init({
-        input: video.input, output,
+        input: video.input, output, ...(await keepSound(video.input, container)),
         video: {
           codec, quality: QUALITY_HIGH, processedWidth: width, processedHeight: height,
           process: (sample) => {

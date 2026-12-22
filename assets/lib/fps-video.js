@@ -1,5 +1,6 @@
 // FPS booster pipeline: read frames (WebCodecs) -> AI finds the motion on a small copy -> new frames drawn at full size (WebGL) -> encode.
 // Sound is passed through untouched. Nothing is uploaded.
+import { keepSound } from './keep-sound.js';
 import { Output, Conversion, BufferTarget, Mp4OutputFormat, WebMOutputFormat, getFirstEncodableVideoCodec, QUALITY_HIGH, VideoSample, EncodedPacketSink } from '../vendor/mediabunny.min.mjs';
 import { openVideo } from './blur-video.js';
 import { openOutputTarget } from './output-target.js';
@@ -41,7 +42,7 @@ export function boostFps(file, { target, onProgress, onStage, disk = true, force
       const shrink = (src) => { small.drawImage(src, 0, 0, w, h); const d = small.getImageData(0, 0, w, h).data, n = w * h, o = new Float32Array(3 * n); for (let i = 0; i < n; i++) { o[i] = d[i * 4] / 255; o[n + i] = d[i * 4 + 1] / 255; o[2 * n + i] = d[i * 4 + 2] / 255; } return o; };
 
       const lastPacket = await new EncodedPacketSink(video.track).getPacket(Infinity, { metadataOnly: true }), firstTs = await video.track.getFirstTimestamp();
-      const span = lastPacket.timestamp - firstTs;                       // first frame to last frame: tells us when to empty the queue
+      const span = lastPacket ? lastPacket.timestamp - firstTs : 0;                       // first frame to last frame: tells us when to empty the queue
       const container = codec === 'avc' ? 'mp4' : 'webm';
       store = disk ? await openOutputTarget() : null; stop();
       output = new Output({ format: container === 'mp4' ? new Mp4OutputFormat() : new WebMOutputFormat(), target: store?.target ?? new BufferTarget() });
@@ -59,7 +60,7 @@ export function boostFps(file, { target, onProgress, onStage, disk = true, force
         return out;
       };
       conversion = await Conversion.init({
-        input: video.input, output,
+        input: video.input, output, ...(await keepSound(video.input, container)),
         video: {
           codec, quality: QUALITY_HIGH, processedWidth: width, processedHeight: height,
           process: async (sample) => {

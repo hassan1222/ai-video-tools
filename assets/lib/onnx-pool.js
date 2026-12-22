@@ -7,6 +7,7 @@ export function defaultWorkers(modelBytes = 0) {
   return Math.max(1, Math.min(cores - 1, 4, byMemory));
 }
 
+const stopped = () => Object.assign(new Error('Stopped'), { name: 'AbortError' });
 export class OnnxPool {
   constructor(size = 1) {
     this.size = size; this.pending = new Map(); this.queue = []; this.idle = [];
@@ -43,10 +44,12 @@ export class OnnxPool {
   }
   /** feeds: {name:{data:Float32Array, dims:number[]}}. The feed buffers are handed over (not copied). */
   run(feeds) {
+    if (this.stopped) return Promise.reject(stopped());
     return new Promise((resolve, reject) => {
       this.queue.push({ feeds, transfer: Object.values(feeds).map((f) => f.data.buffer), resolve, reject });
       this.#pump();
     }).then((m) => m.outputs);
   }
-  dispose() { for (const w of this.workers) w.terminate(); for (const p of this.pending.values()) p.reject(Object.assign(new Error('Stopped'), { name: 'AbortError' })); this.pending.clear(); this.queue = []; }
+  /** Stops everything. Work that was running or waiting is answered with an AbortError, so nobody waits forever. */
+  dispose() { this.stopped = true; for (const w of this.workers) w.terminate(); for (const p of [...this.pending.values(), ...this.queue]) p.reject(stopped()); this.pending.clear(); this.queue = []; }
 }

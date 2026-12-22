@@ -40,22 +40,24 @@ export function route(from, to) {
 }
 
 const STOP = {
-  en: 'the and you is to of that it what this have for are with not we your was', es: 'el la que de y en los se no es por una para con está pero como muy', fr: 'le la les et des que est pas vous je une dans pour nous il avec ce sur',
-  de: 'der die und ich das ist nicht sie es ein wir du mit zu auf eine den war', pt: 'o que não de e uma você para com os é em um mas isso eu muito são', it: 'il che non di è la un per sono con una ma ho mi della questo gli più',
+  en: 'the and you is to of that it what this have for are with not we your was', es: 'el la que de y en los se no es por una para con está pero como muy a hoy qué dónde me te mi más si este esta son lo al del ya', fr: 'le la les et des que est pas vous je une dans pour nous il avec ce sur où vais tu à mon ça',
+  de: 'der die und ich das ist nicht sie es ein wir du mit zu auf eine den war wie wo euch hast was dir mir', pt: 'o que não de e uma você para com os é em um mas isso eu muito são a do da vou hoje onde meu você', it: 'il che non di è la un per sono con una ma ho mi della questo gli più a dove oggi come sei ti lo',
   nl: 'de het een en ik je dat van is niet we op zijn maar met hebben voor ook', id: 'yang dan di ini itu saya tidak untuk dengan kita anda akan ada dari ke bisa kamu juga', ro: 'și nu este în de la un să o cu pe că ce mai sunt pentru din eu',
   sv: 'och att det är jag en som på inte för med har du vi till den av men', da: 'og at det er jeg en på ikke for med har du vi til den af men der', cs: 'a je to se na že v jsem si ale jak tak co jsme pro když ne by',
   pl: 'nie to się i w na jest że co jak do z tak ale mnie za już jestem', tr: 'bir ve bu ne için de da çok ben mi değil var o ama daha gibi sen evet',
 };
 const WORDS = Object.fromEntries(Object.entries(STOP).map(([k, v]) => [k, new Set(v.split(' '))]));
+// Letters that only a few languages use say more than short words do.
+const LETTERS = { es: /[¿¡ñ]/g, pt: /[ãõ]/g, de: /ß/g, cs: /[ěřů]/g, pl: /[ąęłżźśćń]/g, tr: /[ığş]/g, ro: /[țşșă]/g, da: /[æø]/g, sv: /[äö]/g };
 /** Best guess of the language of some text, or null. */
 export function guessLanguage(text) {
   const n = (re) => (text.match(re) ?? []).length, all = n(/\p{L}/gu); if (!all) return null;
   if (n(/[\u3040-\u30ff]/g) > all * 0.1) return 'ja'; if (n(/[\uac00-\ud7af]/g) > all * 0.3) return 'ko'; if (n(/[\u4e00-\u9fff]/g) > all * 0.3) return 'zh'; if (n(/[\u0900-\u097f]/g) > all * 0.3) return 'hi';
   if (n(/[\u0600-\u06ff]/g) > all * 0.3) return n(/[ٹڈڑےںہھگپچ]/g) > all * 0.04 ? 'ur' : 'ar';
   if (n(/[\u0400-\u04ff]/g) > all * 0.3) return /[іїєґ]/i.test(text) ? 'uk' : 'ru';
-  if (n(/[ăơưđạảấầẩẫậắằẳẵặẹẻẽếềểễệịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) > all * 0.06) return 'vi';
-  const words = text.toLowerCase().match(/\p{L}+/gu) ?? []; let best = null, top = 0, second = 0;
-  for (const [k, set] of Object.entries(WORDS)) { const s = words.filter((w, i) => set.has(w) && words.indexOf(w) === i).length; if (s > top) { second = top; top = s; best = k; } else if (s > second) second = s; }
+  if (n(/[ơưđạảấầẩẫậắằẳẵặẹẻẽếềểễệịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) > all * 0.06) return 'vi';
+  const low = text.toLowerCase(), words = low.match(/\p{L}+/gu) ?? []; let best = null, top = 0, second = 0;
+  for (const [k, set] of Object.entries(WORDS)) { const s = words.filter((w, i) => set.has(w) && words.indexOf(w) === i).length + 2 * new Set(low.match(LETTERS[k]) ?? []).size; if (s > top) { second = top; top = s; best = k; } else if (s > second) second = s; }
   return top && (top > second || words.length < 4) ? best : null;
 }
 

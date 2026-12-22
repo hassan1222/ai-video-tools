@@ -1,5 +1,6 @@
 // Video upscaling pipeline: demux + decode (WebCodecs) -> GPU upscale -> encode (WebCodecs) -> mux.
 // Audio is passed through untouched. Everything runs locally; nothing is uploaded.
+import { keepSound } from './keep-sound.js';
 import {
   Input, Output, Conversion, BlobSource, ALL_FORMATS, BufferTarget, Mp4OutputFormat, WebMOutputFormat,
   getFirstEncodableVideoCodec, QUALITY_HIGH, VideoSample,
@@ -62,6 +63,7 @@ export function upscaleVideo(file, { scale, onProgress, sharpness, disk = true }
       conversion = await Conversion.init({
         input: probe.input,
         output,
+        ...(await keepSound(probe.input, container)),
         video: {
           codec,
           quality: QUALITY_HIGH,
