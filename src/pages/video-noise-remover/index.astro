@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import Guide from '../../layouts/Guide.astro';
+import VideoTool from '../../layouts/VideoTool.astro';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.vnoise;
+---
+<Base title={'Free Video Noise Remover – Clean Background Noise with AI (No Upload)'} description={'Remove hiss, fan, wind and traffic noise from the sound of a video. AI keeps the voice, the picture is untouched. Free, no upload, no watermark.'} page="vnoise" base="../" path="video-noise-remover/" script="app.js" schema={pageSchema("vnoise", g.faq, g.steps)}>
+  <VideoTool h1={'Remove noise from a video'} sub={'Drop a video. The AI cleans the hiss, fans and traffic behind the voice and puts the clean sound back.'} make={'Make the video'}>
+    <div slot="opts" class="vt-opts">
+      <div class="fixcard">
+      <label class="ctl-h" for="wet">How much noise to remove <span class='mo' id='wet-val'>100%</span></label>
+      <input type="range" id="wet" min="10" max="100" step="5" value="100">
+      <p class="ctl-sub">Lower it if the voice sounds thin. This is made for speech, so music gets quieter too.</p>
+      </div>
+    </div>
+  </VideoTool>
+  <Guide id="vnoise" />
+</Base>

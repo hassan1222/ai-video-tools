@@ -7,6 +7,13 @@ Free tools that run **entirely in the browser** (no server, no upload):
 | Captions & Subtitles | `/captions/` | Drop a video/audio file → Whisper writes the captions → edit → either burn them into the video (size, position, look, animation, live preview) or download SRT / VTT / TXT. `/subtitles/` redirects here. |
 | Video Upscaler | `/upscaler/` | Drop a video → best scale picked automatically → GPU upscale to real 4K (3840×2160 where the source allows), sharpened for visible detail, audio kept → before/after video slider → download |
 | AI FPS Booster | `/fps-booster/` | Drop a video → pick 60, 90 or 120 fps → AI (RIFE) draws the in-between frames, audio kept → before/after slider with slow motion → download |
+| Video Background Remover | `/video-background-remover/` | Drop a video → AI (MODNet) cuts people out → colour, picture or transparent (WebM) → download |
+| Video Background Blur | `/video-background-blur/` | Same cut-out, everything behind the people is blurred |
+| Auto Reframe | `/auto-reframe/` | Wide video → 9:16, 4:5, 1:1 or 16:9; the frame follows the person, cuts are respected |
+| Subtitle Translator | `/subtitle-translator/` | SRT/VTT or a talking video → captions in 18 languages (OPUS-MT) → SRT, VTT, TXT or on the video |
+| Video Noise Remover | `/video-noise-remover/` | RNNoise cleans the sound; the picture is copied, not re-encoded |
+| Silence Remover | `/silence-remover/` | Finds talking, cuts the pauses out of picture and sound |
+| Video License Plate Blur | `/video-license-plate-blur/` | Finds and follows number plates → choose which to hide → download |
 | Video Face Blur | `/video-face-blur/` | Drop a video → every person is found, followed and listed once → choose who to blur → download with sound |
 | Photo Face Blur | `/face-blur/` | The same for photos (one program, `face-blur/app.js`, serves both pages) |
 | Background Remover | `/remover/` | Drop a photo → the background is removed automatically → click to bring objects back (or remove them), or use the Paint back / Erase brush for text and fine detail → download PNG |

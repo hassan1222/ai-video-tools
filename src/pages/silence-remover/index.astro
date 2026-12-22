@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import Guide from '../../layouts/Guide.astro';
+import VideoTool from '../../layouts/VideoTool.astro';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.silence;
+---
+<Base title={'Free Silence Remover for Video – Cut Pauses with AI (No Upload)'} description={'Cut the silent parts out of a video automatically. AI listens for speech and removes the pauses. Free, no upload, no watermark.'} page="silence" base="../" path="silence-remover/" script="app.js" schema={pageSchema("silence", g.faq, g.steps)}>
+  <VideoTool h1={'Cut the silence out of a video'} sub={'Drop a video. The AI listens for talking and cuts the pauses, so your video gets shorter and faster.'} make={'Cut the silence'}>
+    <div slot="opts" class="vt-opts">
+      <div class="fixcard">
+      <canvas id="map" class="map" role="img" aria-label="Green parts stay, grey parts are cut"></canvas>
+      <p class="ctl-sub">Green parts stay. Grey parts are cut.</p>
+      <dl class="stats"><div><dt>Now</dt><dd class="mo" id="stat-orig"></dd></div><div><dt>After</dt><dd class="mo" id="stat-kept"></dd></div><div><dt>Cut</dt><dd class="mo" id="stat-cut"></dd></div></dl>
+      <label class="ctl-h" for="pause">Cut pauses longer than <span class='mo' id='pause-val'>0.5 s</span></label>
+      <input type="range" id="pause" min="0.2" max="3" step="0.1" value="0.5">
+      <label class="ctl-h" for="pad">Keep around the words <span class='mo' id='pad-val'>0.15 s</span></label>
+      <input type="range" id="pad" min="0" max="0.5" step="0.05" value="0.15">
+      </div>
+    </div>
+  </VideoTool>
+  <Guide id="silence" />
+</Base>

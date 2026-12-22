@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Guide from '../../layouts/Guide.astro';
+import main from '../../content/subtitle-translator.html?raw';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.subtr;
+---
+<Base title={'Free Subtitle Translator – Translate SRT, VTT or Video Captions (No Upload)'} description={'Translate subtitles into 18 languages with AI in your browser. Drop an SRT, VTT or a video. Timing is kept, nothing is uploaded, no sign-up.'} page="subtr" base="../" path="subtitle-translator/" script="app.js" schema={pageSchema("subtr", g.faq, g.steps)}>
+  <Fragment set:html={main} />
+  <Guide id="subtr" />
+</Base>

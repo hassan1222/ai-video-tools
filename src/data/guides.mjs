@@ -204,6 +204,64 @@ GUIDES.vblur = {
   related: ['fps', 'blur'],
 };
 
+const CHROME = 'It needs a recent Chrome or Edge.';
+GUIDES.vbg = {
+  answer: 'Video Background Remover cuts people out of a video without a green screen. An AI model finds the person in every frame, and you put a colour, your own picture or nothing at all behind them. It runs in your browser, so the video is not uploaded.',
+  steps: [['Add a video', 'Drop an MP4, MOV or WebM file with a person in it.'], ['Pick the background', 'Choose a colour, your own picture, or Transparent. The preview shows it at once.'], ['Check a few moments', 'Move the slider to see how clean the edges are.'], ['Make the video', 'Every frame is worked on, so it takes a while. You see the time left.'], ['Download', 'Colour and picture backgrounds give an MP4. Transparent gives a WebM.']],
+  good: ['Talking heads, webcam clips, tutorials and product talks', 'One or a few people who stand clear of the background', 'Clips you want to place over other video in an editor'],
+  limits: ['It is made for people. Animals and objects are usually removed with the background.', 'Things a person holds, thin hair and fast hands can flicker or go missing.', 'It is heavy work. Start with a short clip, especially without a graphics chip.', CHROME],
+  faq: [free, privacy, ['Do I need a green screen?', 'No. The AI finds the person in an ordinary video.'], ['Which file has the transparent background?', 'A WebM file (VP9 with transparency). Chrome, Firefox, OBS and many editors can use it. If your editor cannot, choose the green colour and key it out.'], ['Is the sound kept?', 'Yes.']],
+  related: ['vblurbg', 'remover'],
+};
+GUIDES.vblurbg = {
+  answer: 'Video Background Blur keeps people sharp and blurs everything behind them, in every frame. It hides a messy room and puts the attention on the speaker. The AI runs in your browser and the video is not uploaded.',
+  steps: [['Add a video', 'Drop an MP4, MOV or WebM file with a person in it.'], ['Set the blur', 'Move the slider from light to strong. The preview changes with it.'], ['Blur the background', 'The AI looks at every frame, so it takes a while.'], ['Download', 'The new video keeps its size and its sound.']],
+  good: ['Interviews, video calls, vlogs and course videos', 'Hiding a messy or private room', 'Making a phone video look like a big camera'],
+  limits: ['People in the background can stay sharp too.', 'Things a person holds may be blurred.', 'Do not rely on it to hide secrets, such as a password on a wall. Check the result.', CHROME],
+  faq: [free, privacy, ['Can I blur faces instead?', 'Yes, with Video Face Blur.'], ['Is the sound kept?', 'Yes, the original sound stays in the video.']],
+  related: ['vbg', 'vblur'],
+};
+GUIDES.reframe = {
+  answer: 'Auto Reframe turns a wide video into a vertical or square one and keeps the person in the picture. An AI finds faces, follows the main person and moves the frame smoothly. It runs in your browser, with no upload.',
+  steps: [['Add a video', 'Drop an MP4, MOV or WebM file.'], ['Wait while people are found', 'The whole video is looked through once.'], ['Pick the shape', '9:16 for Shorts, Reels and TikTok, 4:5 or 1:1 for posts, 16:9 for wide.'], ['Choose who to follow', 'If there are several people, leave it on Automatic or pick one.'], ['Download', 'The new video keeps its sound.']],
+  good: ['Interviews, podcasts, talks and vlogs', 'Making short vertical clips from long wide videos', 'Videos with cuts: the frame jumps at a cut instead of sliding'],
+  limits: ['The sides of the picture are cut off, so wide text or two people far apart may not fit.', 'If no person is found, the middle of the picture is kept.', 'Nothing is enlarged: a 1920×1080 video becomes 608×1080. Use the Video Upscaler if you need more.', CHROME],
+  faq: [free, privacy, ['What size is the result?', 'The largest piece of that shape that fits in your video. A 1920×1080 video gives 608×1080 at 9:16.'], ['Can I choose which person is followed?', 'Yes. When more than one person is found, a list lets you pick.']],
+  related: ['captions', 'upscaler'],
+};
+GUIDES.vnoise = {
+  answer: 'Video Noise Remover cleans the background noise from the sound of a video: hiss, fans, air conditioning, wind and traffic. The voice stays and the picture is copied without any change. It all happens in your browser.',
+  steps: [['Add a video', 'Drop an MP4, MOV or WebM file with sound.'], ['Wait while the sound is cleaned', 'This is quick, usually much faster than playing the video.'], ['Set the amount', 'Full cleaning is the default. Lower it if the voice sounds thin.'], ['Compare', 'Make the video, then switch between Original and Result.'], ['Download', 'The picture has the same quality as before.']],
+  good: ['Talks, lessons, interviews and phone videos', 'Steady noise such as hiss, fans and traffic', 'Large files, because the picture is not made again'],
+  limits: ['It is made for speech. Music and nature sounds are treated as noise.', 'The new sound is mono (one channel).', 'It cannot bring back words that the noise fully covers.', CHROME],
+  faq: [free, privacy, ['Does the picture lose quality?', 'No. The picture is copied as it is. Only the sound is new.'], ['Can I clean an audio file?', 'Yes, with the Noise Remover in the Audio tools.']],
+  related: ['silence', 'noise'],
+};
+GUIDES.silence = {
+  answer: 'Silence Remover finds the parts of a video where nobody is talking and cuts them out, in picture and sound together. It listens for speech with AI, so a noisy room still counts as silence. Nothing is uploaded.',
+  steps: [['Add a video', 'Drop an MP4, MOV or WebM file with someone talking.'], ['See what will go', 'The bar shows the parts that stay in green and the cuts in grey.'], ['Play it', 'The preview already skips the pauses.'], ['Adjust', 'Choose how long a pause must be before it is cut, and how much to keep around the words.'], ['Download', 'You get a shorter video.']],
+  good: ['Talking videos, lessons, podcasts and screen recordings', 'Taking out long thinking pauses before editing', 'Making short videos feel faster'],
+  limits: ['Parts with only music or action count as silence and are cut.', 'Cuts can be seen as small jumps in the picture. That is normal for this style.', CHROME],
+  faq: [free, privacy, ['Will it cut into my words?', 'A little quiet is kept around the words. If a word sounds clipped, raise "Keep around the words".'], ['Can I get only the speech as audio?', 'Yes, with the Speech Extractor in the Audio tools.']],
+  related: ['vnoise', 'extract'],
+};
+GUIDES.vplates = {
+  answer: 'Video License Plate Blur finds number plates in a video, follows them as they move, and hides the ones you choose with blur, pixels or a solid block. The video stays on your device.',
+  steps: [['Add a video', 'Drop an MP4, MOV or WebM file.'], ['Wait while plates are found', 'The first time, the AI model (36 MB) is downloaded and kept.'], ['Choose what to hide', 'Every plate starts hidden. Click one to show it again.'], ['Add what was missed', 'Drag on the picture to hide that area for the whole video.'], ['Download', 'The new video keeps its sound.']],
+  good: ['Dashcam and street videos', 'Selling a car, parking and garage videos', 'Vlogs with cars in the picture'],
+  limits: ['No finder is perfect. Watch the whole result before you share it.', 'Small, dirty, blurred or steeply angled plates can be missed.', 'An area you draw does not move. It covers the same place in the whole video.', CHROME],
+  faq: [free, privacy, ['Can I blur plates in a photo?', 'Yes, with License Plate Blur in the Image tools.'], ['Can a blurred plate be read again?', 'Light blur can sometimes be guessed. Use a high strength or Solid for anything sensitive.']],
+  related: ['vblur', 'plates'],
+};
+GUIDES.subtr = {
+  answer: 'Subtitle Translator turns captions into another language and keeps their timing. Drop an SRT or VTT file, or a video with speech: the speech is written down first, then translated. The AI runs in your browser, so nothing is uploaded.',
+  steps: [['Add a file', 'Drop an SRT or VTT file, or a video or recording with speech.'], ['Choose the languages', 'The original language is recognised, or you can pick it.'], ['Translate', 'The first time, a language model of about 110 MB is downloaded and kept. Going between two languages other than English needs two.'], ['Read it through', 'Click a line to change it.'], ['Download', 'Save SRT, VTT or TXT, or put the captions on the video.']],
+  good: ['Reaching viewers in other countries', 'Understanding a video in a language you do not speak', 'Caption files you already have'],
+  limits: ['Machine translation makes mistakes, mostly with names, jokes and slang. Ask someone who knows the language to check important text. Hindi is weaker than Spanish or French.', 'Between two languages other than English, the text goes through English, which adds mistakes.', 'It can translate from Urdu, Turkish, Polish, Japanese and Korean, but not into them, because the free models are not good enough yet.'],
+  faq: [free, privacy, ['Which languages can I translate into?', 'English, Hindi, Spanish, French, German, Portuguese, Italian, Arabic, Chinese, Russian, Ukrainian, Indonesian, Dutch, Vietnamese, Czech, Swedish, Danish and Romanian.'], ['Is the timing kept?', 'Yes. Every caption keeps its start and end time.'], ['Which AI does it use?', 'The open OPUS-MT models by the Language Technology group at the University of Helsinki, under the Apache 2.0 and CC BY 4.0 licences. Speech is written down with Whisper.']],
+  related: ['captions', 'speech'],
+};
+
 export const HOME_FAQ = [
   ['What is All Free AI Tools?', 'It is a set of free AI tools for video, images and audio that run entirely in your web browser. You can write captions, upscale video to 4K, remove a photo background, blur faces in photos and videos, remove noise from a voice, cut a recording down to the speech, enhance a voice and turn audio into text.'],
   ['Are the tools really free?', 'Yes. There is no sign-up, no watermark and no limit on how many files you use.'],

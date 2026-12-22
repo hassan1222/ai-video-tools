@@ -33,7 +33,7 @@ export async function detectCapabilities(env = globalThis) {
 
 /**
  * Decide, per tool, whether it can run and what to warn about. Pure function of the capabilities object.
- * @returns {{captions, upscaler, remover, subtitles, fps}} each { ok: boolean, reasons: string[] (blockers), warnings: string[], mode?: string }
+ * @returns {{captions, upscaler, remover, subtitles, fps, video, videoai}} each { ok: boolean, reasons: string[] (blockers), warnings: string[], mode?: string }
  */
 export function assessSupport(c) {
   const verdict = () => ({ ok: true, reasons: [], warnings: [] });
@@ -87,7 +87,18 @@ export function assessSupport(c) {
   if (fps.ok && !c.encode?.h264) fps.warnings.push('MP4 (H.264) encoding is not available here, so the result will be a WebM file.');
   if (mobile) fps.warnings.push('Phones can run out of memory on long or large videos. Try short clips.');
   warnMemory(fps, 'the FPS booster');
-  return { captions, upscaler, remover, subtitles, fps };
+  // The other video tools: read and write video, some with an AI model.
+  const video = verdict();
+  need(video, c.wasm?.supported && c.workers?.worker && c.workers?.moduleWorker, 'This browser cannot run the AI model. Use the latest Chrome or Edge.');
+  need(video, c.webcodecs?.videoDecoder && c.webcodecs?.videoEncoder && c.webcodecs?.videoFrame, 'This browser does not support WebCodecs video, which this tool needs. Use the latest Chrome or Edge.');
+  if (video.ok) need(video, c.encode && (c.encode.h264 || c.encode.vp9 || c.encode.av1), 'This browser cannot encode video at HD sizes.');
+  need(video, c.canvas?.offscreen, 'This browser does not support OffscreenCanvas.');
+  if (video.ok && !c.encode?.h264) video.warnings.push('MP4 (H.264) encoding is not available here, so the result will be a WebM file.');
+  if (mobile) video.warnings.push('Phones can run out of memory on long or large videos. Try short clips.');
+  warnMemory(video, 'this tool');
+  // ... and the ones whose model looks at every single frame.
+  const videoai = { ...video, reasons: [...video.reasons], warnings: [...(c.webgpu?.adapter ? [] : ['No graphics chip access here (WebGPU), so the AI runs on the processor. It works, but it is slower: start with a short clip.']), ...video.warnings] };
+  return { captions, upscaler, remover, subtitles, fps, video, videoai };
 }
 
 /** One readable message when a tool cannot run, or null. */

@@ -6,9 +6,9 @@ import { MediaError } from './audio-extract.js';
 const even = (n) => Math.max(2, Math.round(n / 2) * 2);
 
 export async function openVideo(file) {
-  if (typeof VideoDecoder === 'undefined' || typeof VideoEncoder === 'undefined') throw new MediaError('no-webcodecs', 'Your browser does not support WebCodecs, which video needs. Try the latest Chrome or Edge. Photos work in every browser.');
+  if (typeof VideoDecoder === 'undefined' || typeof VideoEncoder === 'undefined') throw new MediaError('no-webcodecs', 'Your browser does not support WebCodecs, which video needs. Try the latest Chrome or Edge.');
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
-  let track; try { track = await input.getPrimaryVideoTrack(); } catch { input.dispose?.(); throw new MediaError('not-media', "This doesn't look like a video or photo. Try JPG, PNG, WebP, MP4, MOV or WebM."); }
+  let track; try { track = await input.getPrimaryVideoTrack(); } catch { input.dispose?.(); throw new MediaError('not-media', "This file couldn't be opened as a video. It may be damaged, or not a video at all. Try MP4, MOV or WebM."); }
   if (!track) { input.dispose?.(); throw new MediaError('no-video', 'No video was found in this file.'); }
   if (!(await track.canDecode())) { input.dispose?.(); throw new MediaError('unsupported-codec', `Your browser can't read this video's format (${track.codec ?? 'unknown'}). Chrome or Edge can usually open it, or convert it to MP4 first.`); }
   return { input, track, width: track.displayWidth, height: track.displayHeight, duration: await input.computeDuration() };

@@ -1,7 +1,7 @@
 // Ask the browser up front whether a tool can run, so the visitor learns BEFORE dropping a file (not after a long failure).
 import { detectCapabilities, assessSupport, blockerMessage } from './device-capabilities.js';
 
-/** @param {'captions'|'upscaler'|'remover'|'subtitles'|'fps'} tool */
+/** @param {'captions'|'upscaler'|'remover'|'subtitles'|'fps'|'video'|'videoai'} tool */
 export async function preflight(tool) {
   let caps;
   try { caps = await detectCapabilities(); } catch { return { ok: true, message: null, warnings: [] }; }   // never block on a detection failure

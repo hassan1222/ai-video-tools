@@ -1,0 +1,79 @@
+// The pure logic of the newer video tools.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fc from 'fast-check';
+import { planKeep, partAfter, moveFrame, total } from '../../assets/lib/silence.js';
+import { cropSize, newScene, targets, cameraPath, at } from '../../assets/lib/reframe-plan.js';
+import { route, LANGS, guessLanguage, groupCues, sentences, shareOut, tidy, isPlain } from '../../assets/lib/translate-plan.js';
+import { leave } from '../../assets/lib/plate-track.js';
+import { buildTracks } from '../../assets/lib/face-track.js';
+
+const vadOf = (sec, ...speech) => { const v = new Float32Array(Math.round(sec * 100)); for (const [a, b] of speech) v.fill(1, Math.round(a * 100), Math.round(b * 100)); return v; };
+const near = (a, b, e = 0.011) => assert.ok(Math.abs(a - b) <= e, `${a} is not ${b}`);
+
+test('silence: long pauses go, short ones stay, quiet is kept around words', () => {
+  const k = planKeep(vadOf(10, [1, 2], [2.3, 3], [6, 8]), { minPause: 0.5, pad: 0.15, duration: 10 });
+  assert.equal(k.length, 2); near(k[0].start, 0.85); near(k[0].end, 3.15); near(k[1].start, 5.85); near(k[1].at, 2.3); near(total(k), 4.6);
+});
+test('silence: no speech keeps nothing, all speech keeps everything, a click is not speech', () => {
+  assert.deepEqual(planKeep(vadOf(5), { duration: 5 }), []); assert.deepEqual(planKeep(vadOf(5, [2, 2.05]), { duration: 5 }), []); near(total(planKeep(vadOf(5, [0, 5]), { duration: 5 })), 5);
+});
+test('silence: sound that starts later than the picture is placed right', () => { const k = planKeep(vadOf(3, [1, 2]), { pad: 0.1, offset: 2, duration: 5 }); near(k[0].start, 2.9); near(k[0].end, 4.1); });
+test('silence: whatever the settings, parts are in order, inside the video, and frames never overlap or go back', () => {
+  fc.assert(fc.property(fc.array(fc.tuple(fc.double({ min: 0, max: 29, noNaN: true }), fc.double({ min: 0.02, max: 4, noNaN: true })), { maxLength: 12 }), fc.double({ min: 0.2, max: 3, noNaN: true }), fc.double({ min: 0, max: 0.5, noNaN: true }), (sp, minPause, pad) => {
+    const k = planKeep(vadOf(30, ...sp.map(([a, l]) => [a, Math.min(30, a + l)])), { minPause, pad, duration: 30 }); let end = 0, last = -1;
+    for (const p of k) { assert.ok(p.start >= end && p.end > p.start && p.end <= 30 + 1e-9); end = p.end; }
+    for (let t = 0; t < 30; t += 0.04) { const m = moveFrame(k, t, t + 0.04); if (m) { assert.ok(m.start >= last - 1e-9); last = m.start + m.duration; } } assert.ok(last <= total(k) + 1e-6);
+  }), { numRuns: 200 });
+});
+test('silence: partAfter finds the part that is running or comes next', () => { const k = [{ start: 1, end: 2, at: 0 }, { start: 4, end: 5, at: 1 }]; assert.equal(partAfter(k, 0), k[0]); assert.equal(partAfter(k, 1.5), k[0]); assert.equal(partAfter(k, 2), k[1]); assert.equal(partAfter(k, 5), null); });
+
+test('reframe: the window has the right shape, even sizes, and fits', () => {
+  assert.deepEqual(cropSize(1920, 1080, 9, 16), { w: 606, h: 1080 }); assert.deepEqual(cropSize(1080, 1920, 16, 9), { w: 1080, h: 606 }); assert.deepEqual(cropSize(1920, 1080, 1, 1), { w: 1080, h: 1080 });
+  fc.assert(fc.property(fc.integer({ min: 16, max: 5000 }), fc.integer({ min: 16, max: 5000 }), fc.constantFrom([9, 16], [4, 5], [1, 1], [16, 9]), (w, h, [a, b]) => { const c = cropSize(w, h, a, b); assert.ok(c.w <= w && c.h <= h && c.w % 2 === 0 && c.h % 2 === 0 && c.w >= 2); }));
+});
+test('reframe: a cut is a cut, a moving camera is not', () => { assert.equal(newScene(0.4, [0.01, 0.02, 0.01]), true); assert.equal(newScene(0.2, [0.18, 0.2, 0.19]), false); assert.equal(newScene(0.05, []), false); });
+test('reframe: follows the main person, or the chosen one, and never leaves the picture', () => {
+  const looks = Array.from({ length: 20 }, (_, i) => ({ t: i * 0.25, faces: [{ id: 1, x: 100 + i * 40, y: 100, w: 120, h: 120 }, { id: 2, x: 1700, y: 100, w: 60, h: 60 }], body: null }));
+  const p = targets(looks, []); assert.equal(p[0].p.x, 160); const path = cameraPath(p, 'x', 606, 1920); assert.ok(path.at(-1).v > path[0].v + 300); for (const q of path) assert.ok(q.v >= 0 && q.v <= 1920 - 606);
+  assert.equal(targets(looks, [], 2)[3].p.x, 1730);
+});
+test('reframe: jumps at a cut instead of sliding; nobody there means the middle', () => {
+  const looks = [0, 0.25, 0.5, 0.75].map((t) => ({ t, faces: [{ id: t < 0.5 ? 1 : 2, x: t < 0.5 ? 0 : 1800, y: 0, w: 100, h: 100 }], body: null })), path = cameraPath(targets(looks, [0.5]), 'x', 600, 1920);
+  assert.equal(at(path, [0.5], 0.49), 0); near(at(path, [0.5], 0.5), 1320); assert.equal(cameraPath([{ t: 0, scene: 0, p: null }], 'x', 600, 1920)[0].v, 660);
+});
+
+test('translate: every offered pair has models, and other languages go through English', () => {
+  for (const a of LANGS) for (const b of LANGS) if (a.id !== b.id && b.to) { const r = route(a.id, b.id); assert.equal(r.length, a.id === 'en' || b.id === 'en' ? 1 : 2); for (const m of r) assert.match(m.revision, /^[0-9a-f]{40}$/); }
+  assert.deepEqual(route('en', 'en'), []); assert.throws(() => route('en', 'ja'));
+});
+test('translate: languages are recognised', () => {
+  const T = { en: 'And so my fellow Americans, ask not what your country can do for you.', hi: 'आज मैं आपको चावल बनाना सिखाऊंगा।', ur: 'آج میں آپ کو چاول پکانا سکھاؤں گا۔', ar: 'سأريكم اليوم كيف تطبخون الأرز.', es: 'Hoy voy a enseñarles a cocinar el arroz con pollo.', fr: 'Aujourd’hui je vais vous montrer une recette avec du riz.', de: 'Heute zeige ich euch, wie man das macht und nicht verbrennt.', pt: 'Hoje eu vou mostrar para vocês como fazer isso, não é difícil.', it: 'Oggi vi mostro come si cucina il riso, che non è difficile.', nl: 'Vandaag laat ik je zien hoe het moet en dat is niet moeilijk.', ru: 'Сегодня я покажу вам, как готовить рис.', uk: 'Сьогодні я покажу вам, як готувати її.', zh: '今天我要教你们怎么煮米饭。', ja: '今日はご飯の炊き方を教えます。', ko: '오늘은 밥 짓는 법을 알려 드리겠습니다.', tr: 'Bugün size bir yemek göstereceğim ve bu çok kolay.', pl: 'Dziś pokażę wam jak to się robi, ale nie jest to trudne.', vi: 'Hôm nay tôi sẽ chỉ cho các bạn cách nấu cơm.', id: 'Hari ini saya akan menunjukkan cara memasak nasi yang enak untuk kita.' };
+  for (const [k, v] of Object.entries(T)) assert.equal(guessLanguage(v), k, v); assert.equal(guessLanguage('♪ 123 …'), null); assert.equal(guessLanguage(''), null);
+});
+const cue = (start, end, text) => ({ start, end, text });
+test('translate: captions of one sentence are joined, others are not', () => {
+  assert.deepEqual(groupCues([cue(0, 1, 'And so my fellow'), cue(1, 2, 'Americans, ask not.'), cue(2, 3, 'Yes.'), cue(6, 7, 'later on'), cue(9, 10, 'much later')]), [[0, 1], [2], [3], [4]]);
+  assert.deepEqual(groupCues([cue(0, 1, '- Hi'), cue(1, 2, '- Hello')]), [[0], [1]]);
+});
+test('translate: text is cut into sentences without losing anything', () => {
+  assert.deepEqual(sentences('Hello there. How are you? It costs 3.5 dollars!'), ['Hello there.', 'How are you?', 'It costs 3.5 dollars!']); assert.deepEqual(sentences('Wait... what?'), ['Wait...', 'what?']); assert.deepEqual(sentences('今天好。明天见。'), ['今天好。', '明天见。']); assert.deepEqual(sentences(''), []);
+  fc.assert(fc.property(fc.string({ maxLength: 400 }), (x) => { const s = sentences(x, 60); assert.equal(s.join('').replace(/\s/g, ''), x.replace(/\s/g, '')); assert.ok(s.every((p) => p.length <= 60)); }), { numRuns: 500 });
+});
+test('translate: a translation is shared over its captions, in order and complete', () => {
+  assert.deepEqual(shareOut('no lo que tu país puede hacer por ti, pregunta', [30, 8]), ['no lo que tu país puede hacer por ti,', 'pregunta']); assert.deepEqual(shareOut('uno', [5, 5]), ['uno', '']);
+  fc.assert(fc.property(fc.array(fc.string({ minLength: 1, maxLength: 9 }).filter((x) => /^\S+$/.test(x)), { minLength: 1, maxLength: 40 }), fc.array(fc.integer({ min: 1, max: 80 }), { minLength: 1, maxLength: 6 }), (w, k) => { const r = shareOut(w.join(' '), k); assert.equal(r.length, k.length); assert.equal(r.join('').replace(/\s/g, ''), w.join('')); if (w.length >= k.length) assert.ok(r.every(Boolean)); }), { numRuns: 500 });
+});
+test('translate: rambling is trimmed, normal text is not touched', () => {
+  assert.equal(tidy('Olá a todos. Olá. Olá. Olá.', 'Hello.'), 'Olá a todos. Olá.'); assert.equal(tidy('Este teléfono cuesta doscientos dólares...', 'It costs $200.'), 'Este teléfono cuesta doscientos dólares.'); assert.equal(tidy('Espera…', 'Wait...'), 'Espera…'); assert.equal(tidy('hasta luego.', 'see you'), 'hasta luego'); assert.equal(tidy('It is 10,000 and 100.', 'x 10,000 y 100.'), 'It is 10,000 and 100.'); assert.ok(isPlain('♪ 12 …')); assert.ok(!isPlain('hi'));
+});
+
+test('plates: one leaving the picture stays covered until it is gone; one in the middle is not moved', () => {
+  const tr = { id: 1, first: 0, last: 1, samples: Array.from({ length: 11 }, (_, i) => ({ t: i / 10, x: 300 - 25 * i, y: 200, w: 100, h: 30, score: 1 })) }, l = leave(tr, 2000, 360);
+  assert.ok(l.last >= 1.55 && l.last < 1.8, String(l.last)); assert.ok(l.samples.at(-1).x === 0 && l.samples.at(-1).w < 40); assert.equal(l.first, 0);
+  const still = { ...tr, samples: tr.samples.map((s) => ({ ...s, x: 300 })) }; assert.equal(leave(still, 640, 360).samples.length, 11);
+});
+test('plates: a quick plate is one track, two plates side by side stay two', () => {
+  const f = Array.from({ length: 8 }, (_, i) => ({ t: i / 10, faces: [{ x: i * 120, y: 50, w: 80, h: 25, score: 1 }] })); assert.equal(buildTracks(f, { reach: 2 }).length, 1);
+  const g = Array.from({ length: 8 }, (_, i) => ({ t: i / 10, faces: [{ x: i * 30, y: 50, w: 80, h: 25, score: 1 }, { x: 130 + i * 30, y: 50, w: 80, h: 25, score: 1 }] })), t = buildTracks(g, { reach: 2 }); assert.equal(t.length, 2); assert.ok(t.every((k) => k.samples.every((p, i) => !i || Math.abs(p.x - k.samples[i - 1].x) === 30)));
+});

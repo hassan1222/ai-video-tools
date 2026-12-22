@@ -1,0 +1,47 @@
+---
+// The markup shared by the video tools: drop a video -> see it and choose -> press the button -> result with a before/after switch.
+// Each page gives its own wording and its option controls (slot "opts").
+const { h1, sub, formats = 'MP4 · MOV · WebM · sound is kept · 100% on your device', badges = ['No upload', 'No watermark', 'Free'], make, canvas = false } = Astro.props;
+---
+<main class="wrap tool" id="app" data-phase="idle">
+  <section class="start" id="start">
+    <h1>{h1}</h1>
+    <p class="sub">{sub}</p>
+    <div id="error" class="error" role="alert" hidden></div>
+    <label class="drop" id="zone" tabindex="0">
+      <span class="pick">Choose a video</span>
+      <span class="or">or drag and drop it here</span>
+      <small class="mo">{formats}</small>
+      <input type="file" id="file" accept="video/*,.mkv,.mov">
+    </label>
+    <p class="note" id="note" hidden></p>
+    <div class="badges">{badges.map((b) => <span class="badge">{b}</span>)}</div>
+  </section>
+  <section id="work" hidden>
+    <div class="rm">
+      <section class="acard" id="stage">
+        <span class="mo" id="file-line"></span>
+        <div class="vt-stage">
+          <video id="vb" playsinline preload="auto" controls aria-label="Your video"></video>
+          <video id="va" playsinline preload="auto" controls aria-label="The new video" hidden></video>
+          {canvas && <canvas id="view" aria-label="Preview of the result" hidden></canvas>}
+        </div>
+        {canvas && <div class="aplayer" id="vctl" hidden><input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Position in the video" class="grow"><span class="mo" id="time">0:00 / 0:00</span></div>}
+        <div class="seg" id="ab" role="group" aria-label="Compare" hidden><button class="chip" id="show-a" type="button" aria-pressed="false">Original</button><button class="chip" id="show-b" type="button" aria-pressed="true">Result</button></div>
+        <p class="hint2" id="hint"></p>
+      </section>
+      <aside class="rm-side">
+        <div class="rm-head"><h2 id="title" hidden></h2><p class="ok" id="summary"></p></div>
+        <div class="bar indeterminate" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
+        <p class="status" id="status" role="status"></p>
+        <button class="linkbtn" id="cancel" type="button">Cancel</button>
+        <div id="opts" hidden><slot name="opts" /></div>
+        <div class="rm-btns" id="btns" hidden>
+          <button class="btn big" id="save" type="button" hidden>⬇ Download</button>
+          <button class="btn big" id="go" type="button">{make}</button>
+          <button class="btn secondary" id="again" type="button">New video</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>

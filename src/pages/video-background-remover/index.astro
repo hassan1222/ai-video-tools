@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import Guide from '../../layouts/Guide.astro';
+import VideoTool from '../../layouts/VideoTool.astro';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.vbg;
+---
+<Base title={'Free Video Background Remover – AI, No Green Screen (No Upload)'} description={'Remove or replace the background of a video with AI. No green screen, no upload, no watermark. Pick a colour, your own picture or a transparent background.'} page="vbg" base="../" path="video-background-remover/" script="app.js" schema={pageSchema("vbg", g.faq, g.steps)}>
+  <VideoTool h1={'Remove the background of a video'} sub={'Drop a video with a person in it. The AI cuts them out, with no green screen, and you choose what goes behind them.'} make={'Make the video'} canvas>
+    <div slot="opts" class="vt-opts">
+      <div class="fixcard">
+      <div class="ctl-h">New background</div>
+      <div class="seg" id="mode" role="group" aria-label="New background"><button class="chip" type="button" data-val="color" aria-pressed="true">Colour</button><button class="chip" type="button" data-val="image" aria-pressed="false">Picture</button><button class="chip" type="button" data-val="none" aria-pressed="false">Transparent</button></div>
+      <div id="row-color"><div class="swatches" id="swatches"><button type="button" class="sw" data-color="#00b140" aria-label="Green screen"></button><button type="button" class="sw" data-color="#ffffff" aria-label="White"></button><button type="button" class="sw" data-color="#000000" aria-label="Black"></button><button type="button" class="sw" data-color="#1e5bff" aria-label="Blue"></button><button type="button" class="sw" data-color="#ffd400" aria-label="Yellow"></button><button type="button" class="sw" data-color="#ff5a5f" aria-label="Red"></button><label class="swc">Your own <input type="color" id="color" value="#00b140" aria-label="Your own colour"></label></div></div>
+      <div id="row-image" hidden><button class="btn secondary" id="pick" type="button">Choose a picture</button> <small class="mo" id="picname">JPG, PNG or WebP</small><input type="file" id="bgfile" accept="image/*" hidden aria-label="Background picture"></div>
+      <p class="ctl-sub" id="row-none" hidden>Saved as WebM with transparency, for video editors and websites. Most phones and players show it on black.</p>
+      </div>
+    </div>
+  </VideoTool>
+  <Guide id="vbg" />
+</Base>

@@ -3,21 +3,22 @@ import { iou } from './face-detect.js';
 import { cosine, normalize } from './face-align.js';
 
 const centre = (b) => [b.x + b.w / 2, b.y + b.h / 2];
-const near = (a, b) => { const [ax, ay] = centre(a), [bx, by] = centre(b); return Math.hypot(ax - bx, ay - by) < 0.75 * Math.max(a.w, a.h, b.w, b.h); };
+const near = (a, b, reach = 0.75) => { const [ax, ay] = centre(a), [bx, by] = centre(b); return Math.hypot(ax - bx, ay - by) < reach * Math.max(a.w, a.h, b.w, b.h); };
 
 /**
  * @param {{t:number, faces:{x,y,w,h,score}[]}[]} frames in time order
  * @param {{maxGap?:number}} opts a face that is missing for longer than maxGap seconds starts a new track when it comes back
+ *   `reach`: how far (in box sizes) the box may jump between two looks
  * @returns {{id:number, samples:{t,x,y,w,h,score}[], first:number, last:number}[]}
  */
-export function buildTracks(frames, { maxGap = 1.5 } = {}) {
+export function buildTracks(frames, { maxGap = 1.5, reach = 0.75 } = {}) {
   const tracks = []; let nextId = 1;
   for (const { t, faces } of frames) {
     const open = tracks.filter((k) => t - k.last <= maxGap), used = new Set();
     const pairs = [];
     faces.forEach((f, fi) => open.forEach((k) => {
       const last = k.samples[k.samples.length - 1], o = iou(last, f);
-      if (o > 0.15 || near(last, f)) pairs.push({ fi, k, s: o + (near(last, f) ? 0.2 : 0) });
+      if (o > 0.15 || near(last, f, reach)) pairs.push({ fi, k, s: o + (near(last, f) ? 0.2 : 0) - 1e-4 * Math.hypot(centre(last)[0] - centre(f)[0], centre(last)[1] - centre(f)[1]) / Math.max(f.w, f.h, 1) });
     }));
     pairs.sort((a, b) => b.s - a.s);
     const taken = new Set();

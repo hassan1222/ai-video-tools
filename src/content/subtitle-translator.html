@@ -1,0 +1,45 @@
+  <main class="wrap tool" id="app" data-phase="idle">
+    <section class="start" id="start">
+      <h1>Translate subtitles</h1>
+      <p class="sub">Drop a video or a caption file. The AI writes the captions in another language, with the same timing.</p>
+      <div id="error" class="error" role="alert" hidden></div>
+      <label class="drop" id="zone" tabindex="0">
+        <span class="pick">Choose a video, SRT or VTT file</span>
+        <span class="or">or drag and drop it here</span>
+        <small class="mo">MP4 · MOV · WebM · SRT · VTT · 100% on your device</small>
+        <input type="file" id="file" accept="video/*,audio/*,.mkv,.mov,.srt,.vtt">
+      </label>
+      <p class="note" id="note" hidden></p>
+      <div class="badges"><span class="badge">No upload</span><span class="badge">No sign-up</span><span class="badge">Free</span></div>
+    </section>
+    <section id="work" hidden>
+      <div class="rm">
+        <section class="acard" id="stage">
+          <span class="mo" id="file-line"></span>
+          <div class="vt-stage" id="player" hidden><video id="video" playsinline preload="auto" controls aria-label="Your video"></video><canvas id="ov" aria-hidden="true"></canvas></div>
+          <ol class="cues tr-cues" id="cues" aria-label="Captions" tabindex="0"></ol>
+        </section>
+        <aside class="rm-side">
+          <div class="rm-head"><h2 id="title" hidden></h2><p class="ok" id="summary"></p></div>
+          <div class="bar indeterminate" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
+          <p class="status" id="status" role="status"></p>
+          <button class="linkbtn" id="cancel" type="button">Cancel</button>
+          <div class="fixcard" id="opts" hidden>
+            <label class="ctl-h" for="from" id="from-what">Language of the captions</label>
+            <select id="from"></select>
+            <label class="ctl-h" for="to">Translate to</label>
+            <select id="to"></select>
+          </div>
+          <div class="rm-btns" id="btns" hidden>
+            <button class="btn big" id="go" type="button">Translate</button>
+          </div>
+          <div class="fixcard" id="out" hidden>
+            <div class="ctl-h">Download the captions</div>
+            <div class="seg" role="group" aria-label="File type"><button class="chip" id="srt" type="button">SRT</button><button class="chip" id="vtt" type="button">VTT</button><button class="chip" id="txt" type="button">TXT</button></div>
+            <button class="btn" id="burn" type="button" hidden>Put them on the video</button>
+          </div>
+          <div class="rm-btns"><button class="btn secondary" id="again" type="button">New file</button></div>
+        </aside>
+      </div>
+    </section>
+  </main>

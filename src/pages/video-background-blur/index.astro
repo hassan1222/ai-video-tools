@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import Guide from '../../layouts/Guide.astro';
+import VideoTool from '../../layouts/VideoTool.astro';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.vblurbg;
+---
+<Base title={'Free Video Background Blur – Blur Behind People with AI (No Upload)'} description={'Blur the background of a video while people stay sharp. AI finds the person in every frame. Free, no upload, no watermark, sound kept.'} page="vblurbg" base="../" path="video-background-blur/" script="app.js" schema={pageSchema("vblurbg", g.faq, g.steps)}>
+  <VideoTool h1={'Blur the background of a video'} sub={'Drop a video. The AI keeps the people sharp and blurs everything behind them, like a big camera lens.'} make={'Blur the background'} canvas>
+    <div slot="opts" class="vt-opts">
+      <div class="fixcard">
+      <label class="ctl-h" for="strength">How strong</label>
+      <input type="range" id="strength" min="1" max="10" step="1" value="5">
+      </div>
+    </div>
+  </VideoTool>
+  <Guide id="vblurbg" />
+</Base>

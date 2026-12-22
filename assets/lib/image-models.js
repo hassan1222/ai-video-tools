@@ -17,6 +17,8 @@ export const MODELS = {
   ddcolor: { label: 'colorizer', workers: 1, files: [{ url: hf('animateoldphotosai/ddcolor-tiny-onnx', 'cf914c7c2c213a270e3a7f723cb827cec941c296', 'model.onnx'), sha256: '5ca87ea29b3ee557ee8aaf33cddb75f9c2f924d7ad09a592136ac70a0265d5d7', size: 135602344 }] },
   // MODNet portrait matting (Apache-2.0)
   modnet: { label: 'person finder', workers: 1, files: [{ url: hf('Xenova/modnet', 'fa2fa546052fba4c08921230a26cc69a333fca12', 'onnx/model.onnx'), sha256: '07c308cf0fc7e6e8b2065a12ed7fc07e1de8febb7dc7839d7b7f15dd66584df9', size: 25888640 }] },
+  // MediaPipe Selfie Segmentation (Apache-2.0): a quick, rough body finder, for when no face is visible
+  selfie: { label: 'person finder', workers: 1, files: [{ url: hf('onnx-community/mediapipe_selfie_segmentation', 'be49485c8e027524be38591817fc5cd31bd9d00e', 'onnx/model.onnx'), sha256: '3241ac4ad8aa35bdaf33946776db29f7c283a413aa0b0dacb9483594b4531aad', size: 462352 }] },
   // YOLOX-S license plate detector (Apache-2.0)
   plates: { label: 'plate finder', workers: 1, files: [{ url: hf('autolane/yolox-s-alpr', '72332940134a1afd244576e09f84dc8fe94414a2', 'yolox_plates_s.onnx'), sha256: 'f9302f8c9a951861cf5e1266951d3962ce299b6636e73fa32032ffe38fe90ee7', size: 35753707 }] },
 };

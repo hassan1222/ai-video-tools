@@ -6,3 +6,4 @@ tests/out/
 tests/.scratch*
 dist/
 .astro/
+tests/.hf-cache/

@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import Guide from '../../layouts/Guide.astro';
+import VideoTool from '../../layouts/VideoTool.astro';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.vplates;
+---
+<Base title={'Free Video License Plate Blur – Hide Number Plates with AI (No Upload)'} description={'Blur license plates in a video. AI finds and follows every number plate, and you choose which to hide. Free, no upload, no watermark, sound kept.'} page="vplates" base="../" path="video-license-plate-blur/" script="app.js" schema={pageSchema("vplates", g.faq, g.steps)}>
+  <VideoTool h1={'Blur license plates in a video'} sub={'Drop a video. The AI finds and follows the number plates. Choose which to hide, then download.'} make={'Hide the plates'} canvas>
+    <div slot="opts" class="vt-opts">
+      <div class="fixcard">
+      <div class="ctl-h">What to hide <span class="mo" id="count"></span></div>
+      <ul class="facelist" id="plates"></ul>
+      <div class="seg" role="group" aria-label="Quick choice"><button class="chip" id="all" type="button">Hide all</button><button class="chip" id="none" type="button">Hide none</button></div>
+      </div>
+      <div class="fixcard">
+      <div class="ctl-h">How to hide</div>
+      <div class="seg" id="mode" role="group" aria-label="Style"><button class="chip" type="button" data-val="blur" aria-pressed="true">Blur</button><button class="chip" type="button" data-val="pixel" aria-pressed="false">Pixels</button><button class="chip" type="button" data-val="solid" aria-pressed="false">Solid</button></div>
+      <label class="ctl-h" for="strength">Strength</label>
+      <input type="range" id="strength" min="1" max="10" step="1" value="8">
+      </div>
+    </div>
+  </VideoTool>
+  <Guide id="vplates" />
+</Base>

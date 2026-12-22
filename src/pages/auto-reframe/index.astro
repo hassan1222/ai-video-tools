@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import Guide from '../../layouts/Guide.astro';
+import VideoTool from '../../layouts/VideoTool.astro';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.reframe;
+---
+<Base title={'Free Auto Reframe – Turn Wide Video into 9:16 with AI (No Upload)'} description={'Turn a landscape video into a vertical 9:16, 4:5 or square video. AI follows the person so they stay in the picture. Free, no upload, no watermark.'} page="reframe" base="../" path="auto-reframe/" script="app.js" schema={pageSchema("reframe", g.faq, g.steps)}>
+  <VideoTool h1={'Turn a wide video into a vertical one'} sub={'Drop a video. The AI finds the person and moves the frame with them, ready for Shorts, Reels and TikTok.'} make={'Reframe the video'} canvas>
+    <div slot="opts" class="vt-opts">
+      <div class="fixcard">
+      <div class="ctl-h">New shape</div>
+      <div class="seg" id="shape" role="group" aria-label="New shape"><button class="chip" type="button" data-val="9:16" aria-pressed="true">9:16</button><button class="chip" type="button" data-val="4:5" aria-pressed="false">4:5</button><button class="chip" type="button" data-val="1:1" aria-pressed="false">1:1</button><button class="chip" type="button" data-val="16:9" aria-pressed="false">16:9</button></div>
+      </div>
+      <div class="fixcard" id="who-card" hidden><div class="ctl-h">Who to follow</div><ul class="facelist" id="who"></ul></div>
+    </div>
+  </VideoTool>
+  <Guide id="reframe" />
+</Base>

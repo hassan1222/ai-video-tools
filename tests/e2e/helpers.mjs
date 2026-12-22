@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, existsSync } from 'node:fs';
+import { execFileSync, spawnSync, spawn } from 'node:child_process';
+import { mkdirSync, readFileSync, existsSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer } from '../serve.mjs';
@@ -47,6 +47,16 @@ export async function start({ webgpu = false, profile = null, cdn = true, args: 
     const file = m && NM(`${m[1]}/${m[2]}`);
     if (!file || !existsSync(file)) return route.fulfill({ status: 404, body: `missing ${rest}` });
     route.fulfill({ body: readFileSync(file), contentType: MIME[file.slice(file.lastIndexOf('.'))] ?? 'application/octet-stream', headers: { 'access-control-allow-origin': '*' } });
+  });
+  // Model files come from Hugging Face for real, once: after that from tests/.hf-cache, so many test browsers do not hit its rate limit.
+  if (cdn) await context.route(/^https:\/\/huggingface\.co\/.+\/resolve\//, async (route) => {
+    const u = new URL(route.request().url()), file = join(ROOT, 'tests/.hf-cache', u.pathname);
+    if (!existsSync(file)) {
+      mkdirSync(join(file, '..'), { recursive: true }); const part = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}`;
+      const code = await new Promise((ok) => { const c = spawn('curl', ['-sSL', '--fail', '--retry', '6', '--retry-all-errors', '--retry-delay', '10', '-o', part, u.href]); c.on('close', ok); });
+      if (code) return route.fulfill({ status: 404, body: '', headers: { 'access-control-allow-origin': '*' } }); renameSync(part, file);
+    }
+    route.fulfill({ body: readFileSync(file), contentType: 'application/octet-stream', headers: { 'access-control-allow-origin': '*' } });
   });
   return { server, context, url: server.url, async close() { await context.close(); await server.close(); } };
 }
