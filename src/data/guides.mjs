@@ -158,28 +158,50 @@ export const GUIDES = {
 };
 for (const g of Object.values(GUIDES)) if (!g.faq.some((f) => f[0] === free[0]) && !g.faq.some((f) => /free/i.test(f[0]))) g.faq.unshift(free);
 
+const SAFE = ['Is a blurred face safe to share?', 'Strong blur or Solid hides a face well. Light blur on a large face can sometimes be partly reversed. Use a higher strength or Solid for anything sensitive, and check the result.'];
 GUIDES.blur = {
-  answer: 'Face Blur finds every face in a photo or video and hides the ones you choose. All faces are blurred automatically first. Then you click any face to show it again, or add one the finder missed. You download the photo or video with the chosen faces blurred, pixelated or covered. Your file never leaves your device.',
+  answer: 'Photo Face Blur finds every face in a photo and hides the ones you choose. All faces are blurred automatically first. Then you click any face to show it again, or add one the finder missed. You download the photo with the chosen faces blurred, pixelated or covered. Your photo never leaves your device.',
   steps: [
-    ['Add a photo or video', 'Drop a JPG, PNG, WebP, MP4, MOV or WebM file, or choose one.'],
-    ['Wait while faces are found', 'A small face finder (under 1 MB) runs on your device. For a video, it looks through the whole video, follows each person, and matches faces that look like the same person, so each person is listed once. That second step downloads a small model (about 10 MB) the first time.'],
-    ['Choose who to hide', 'Every face starts hidden. Click a face in the picture, or its picture in the list, to hide or show it. In a video this switches every appearance of that person. Use Hide all or Hide none for a quick start.'],
-    ['Add a face that was missed', 'On a photo, drag a box over the face to add it.'],
+    ['Add a photo', 'Drop a JPG, PNG or WebP photo, or choose one.'],
+    ['Wait while faces are found', 'A small face finder (under 1 MB) runs on your device.'],
+    ['Choose who to hide', 'Every face starts hidden. Click a face in the picture, or its picture in the list, to hide or show it. Use Hide all or Hide none for a quick start.'],
+    ['Add a face that was missed', 'Drag a box over the face to add it.'],
     ['Pick the style', 'Choose Blur, Pixels or Solid, and set how strong it is. The preview updates at once.'],
-    ['Download', 'Save the photo, or create the new video. A video keeps its sound.'],
+    ['Download', 'Save the photo at its original size.'],
   ],
-  good: ['Photos and videos with several people, where only some should be hidden', 'Sharing a crowd scene, a classroom, an event or a street video', 'Hiding children, bystanders or customers before you post'],
-  limits: ['No finder is perfect. Look at the preview, and check every part of a video before you share it.', 'Faces that are very small, turned away, covered or in heavy shadow can be missed. On a photo you can add them by hand.', 'In a video, a face is followed from sighting to sighting, so someone moving very fast may need extra care.', 'Video needs a recent Chrome or Edge. Photos work in every modern browser.'],
+  good: ['Photos with several people, where only some should be hidden', 'Sharing a crowd scene, a classroom or an event', 'Hiding children, bystanders or customers before you post'],
+  limits: ['No finder is perfect. Look at the preview before you share the photo.', 'Faces that are very small, turned away, covered or in heavy shadow can be missed. You can add them by hand.'],
   faq: [
-    ['Is Face Blur free?', 'Yes. There is no sign-up, no watermark and no limit on files.'],
-    ['Is my photo or video uploaded?', 'No. Faces are found and blurred inside your browser, on your device. Nothing is sent to a server.'],
+    ['Is Photo Face Blur free?', 'Yes. There is no sign-up, no watermark and no limit on photos.'],
+    ['Is my photo uploaded?', 'No. Faces are found and blurred inside your browser, on your device. Nothing is sent to a server.'],
     ['Can I blur only some of the faces?', 'Yes. All faces start hidden. Click a face to show it again, or use Hide none and click only the ones to hide.'],
-    ['Can it find faces that were missed?', 'On a photo, drag a box over the face to add it. On a video, check the preview and lower the risk by using a clearer or larger copy.'],
-    ['Does it list each person once in a video?', 'Yes, when it can tell. Faces that look like the same person are grouped, so one click hides or shows that person everywhere. Grouping is careful and can leave one person split into two entries, for example a side view and a front view. If you prefer, turn off "Group the same person" to see every appearance on its own.'],
-    ['Does it work on video?', 'Yes, in recent Chrome and Edge. It follows each person through the video, and the sound is kept.'],
-    ['Is a blurred face safe to share?', 'Strong blur or Solid hides a face well. Light blur on a large face can sometimes be partly reversed. Use a higher strength or Solid for anything sensitive, and check the result.'],
+    ['Can I add a face that was missed?', 'Yes. Drag a box over the face to add it.'],
+    ['Can I blur faces in a video?', 'Yes, with Video Face Blur, in the Video tools. It follows each person through the video.'],
+    SAFE,
   ],
-  related: ['remover', 'upscaler'],
+  related: ['vblur', 'plates'],
+};
+GUIDES.vblur = {
+  answer: 'Video Face Blur finds every person in a video, follows them, and hides the faces you choose. Each person is listed once, so one click blurs or shows that person in the whole video. You download the new video with its sound. Your video never leaves your device.',
+  steps: [
+    ['Add a video', 'Drop an MP4, MOV or WebM file, or choose one.'],
+    ['Wait while people are found', 'The tool looks through the whole video, follows each person, and matches faces that look like the same person. The first time, a small model (about 10 MB) is downloaded.'],
+    ['Choose who to blur', 'Every face starts hidden. Click a person in the list, or their face in the picture, to hide or show them. You can pick as many people as you like.'],
+    ['Pick the style', 'Choose Blur, Pixels or Solid, and set how strong it is. Play the video to check it.'],
+    ['Download', 'The new video is made on your device and keeps its sound.'],
+  ],
+  good: ['Videos with several people, where only some should be hidden', 'Street videos, interviews, vlogs, classrooms and events', 'Hiding children, bystanders or customers before you post'],
+  limits: ['No finder is perfect. Check every part of the video before you share it.', 'Faces that are very small, turned away, covered or in heavy shadow can be missed.', 'A face is followed from sighting to sighting, so someone moving very fast may need extra care.', 'It needs a recent Chrome or Edge.'],
+  faq: [
+    ['Is Video Face Blur free?', 'Yes. There is no sign-up, no watermark and no limit on videos.'],
+    ['Is my video uploaded?', 'No. Faces are found and blurred inside your browser, on your device. Nothing is sent to a server.'],
+    ['Can I blur one person and leave the others?', 'Yes. Use Hide none, then click only the people to hide. You can choose one person or several.'],
+    ['Does it list each person once?', 'Yes, when it can tell. Faces that look like the same person are grouped, so one click hides or shows that person everywhere. Grouping is careful and can leave one person split into two entries, for example a side view and a front view. If you prefer, turn off "Group the same person" to see every appearance on its own.'],
+    ['Is the sound kept?', 'Yes. The original sound stays in the new video.'],
+    ['Can I blur faces in a photo?', 'Yes, with Photo Face Blur, in the Image tools.'],
+    SAFE,
+  ],
+  related: ['fps', 'blur'],
 };
 
 export const HOME_FAQ = [

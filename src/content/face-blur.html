@@ -1,13 +1,13 @@
   <main class="wrap tool" id="app" data-phase="idle">
     <section class="start" id="start">
-      <h1>Blur faces in photos and videos</h1>
-      <p class="sub">Drop a photo or video. Every face is found for you. Choose which ones to hide, then download.</p>
+      <h1>Blur faces in a photo</h1>
+      <p class="sub">Drop a photo. Every face is found for you. Choose which ones to hide, then download.</p>
       <div id="error" class="error" role="alert" hidden></div>
       <label class="drop" id="zone" tabindex="0">
-        <span class="pick">Choose a photo or video</span>
+        <span class="pick">Choose a photo</span>
         <span class="or">or drag and drop it here</span>
-        <small class="mo">JPG · PNG · WebP · MP4 · MOV · WebM · 100% on your device</small>
-        <input type="file" id="file" accept="image/*,video/*">
+        <small class="mo">JPG · PNG · WebP · 100% on your device</small>
+        <input type="file" id="file" accept="image/*">
       </label>
       <p class="note" id="note" hidden></p>
       <div class="badges"><span class="badge">No upload</span><span class="badge">No sign-up</span><span class="badge">Free</span></div>
@@ -42,7 +42,7 @@
               <label class="ctl-h" for="strength">Strength</label>
               <input type="range" id="strength" min="1" max="10" step="1" value="7">
             </div>
-            <div class="rm-btns"><button class="btn big" id="save" type="button">⬇ Download</button><button class="btn secondary" id="again" type="button">New file</button></div>
+            <div class="rm-btns"><button class="btn big" id="save" type="button">⬇ Download</button><button class="btn secondary" id="again" type="button">New photo</button></div>
           </div>
         </aside>
       </div>

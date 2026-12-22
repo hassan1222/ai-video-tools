@@ -1,0 +1,50 @@
+  <main class="wrap tool" id="app" data-phase="idle">
+    <section class="start" id="start">
+      <h1>Blur faces in a video</h1>
+      <p class="sub">Drop a video. Every person is found and followed for you. Choose who to blur and who to show, then download.</p>
+      <div id="error" class="error" role="alert" hidden></div>
+      <label class="drop" id="zone" tabindex="0">
+        <span class="pick">Choose a video</span>
+        <span class="or">or drag and drop it here</span>
+        <small class="mo">MP4 · MOV · WebM · sound is kept · 100% on your device</small>
+        <input type="file" id="file" accept="video/*,.mkv,.mov">
+      </label>
+      <p class="note" id="note" hidden></p>
+      <div class="badges"><span class="badge">No upload</span><span class="badge">No sign-up</span><span class="badge">Free</span></div>
+    </section>
+    <section id="work" hidden>
+      <div class="rm">
+        <section class="acard" id="stage">
+          <span class="mo" id="file-line"></span>
+          <div class="fb-stage"><canvas id="view" aria-label="Your picture. Click a face to blur it or show it."></canvas></div>
+          <div class="aplayer" id="vctl" hidden>
+            <button class="play" id="play" type="button" aria-label="Play"><svg class="i-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+            <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Position in the video" class="grow">
+            <span class="mo" id="time">0:00 / 0:00</span>
+          </div>
+          <p class="hint2" id="hint"></p>
+        </section>
+        <aside class="rm-side">
+          <div class="rm-head"><h2 id="title" hidden>Faces found</h2><p class="ok" id="summary"></p></div>
+          <div class="bar indeterminate" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
+          <p class="status" id="status" role="status"></p>
+          <button class="linkbtn" id="cancel" type="button">Cancel</button>
+          <div id="result" hidden>
+            <div class="fixcard">
+              <div class="ctl-h">Who to hide <span class="mo" id="count"></span></div>
+              <div id="grouprow" hidden><button class="chip" id="group" type="button" aria-pressed="true">Group the same person</button> <small class="mo">Faces that look like the same person are listed once.</small></div>
+              <ul class="facelist" id="faces"></ul>
+              <div class="seg" role="group" aria-label="Quick choice"><button class="chip" id="all" type="button">Hide all</button><button class="chip" id="none" type="button">Hide none</button></div>
+            </div>
+            <div class="fixcard">
+              <div class="ctl-h">How to hide</div>
+              <div class="seg" role="group" aria-label="Style"><button class="chip" id="m-blur" type="button" aria-pressed="true">Blur</button><button class="chip" id="m-pixel" type="button" aria-pressed="false">Pixels</button><button class="chip" id="m-solid" type="button" aria-pressed="false">Solid</button></div>
+              <label class="ctl-h" for="strength">Strength</label>
+              <input type="range" id="strength" min="1" max="10" step="1" value="7">
+            </div>
+            <div class="rm-btns"><button class="btn big" id="save" type="button">⬇ Download</button><button class="btn secondary" id="again" type="button">New video</button></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>

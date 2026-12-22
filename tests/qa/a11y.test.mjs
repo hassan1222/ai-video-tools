@@ -24,7 +24,7 @@ async function axe(page, label) {
   record('a11y', label, { violations: v, passes: r.passes.length });
   return v;
 }
-const PAGES = [['/', 'home'], ['/captions/', 'captions-start'], ['/upscaler/', 'upscaler-start'], ['/fps-booster/', 'fps-start'], ['/remover/', 'remover-start'], ['/noise-remover/', 'noise-start'], ['/speech-extractor/', 'extract-start'], ['/speech-enhancer/', 'enhance-start'], ['/audio-to-text/', 'text-start'], ['/face-blur/', 'blur-start'], ['/diagnostics/', 'diagnostics']];
+const PAGES = [['/', 'home'], ['/captions/', 'captions-start'], ['/upscaler/', 'upscaler-start'], ['/fps-booster/', 'fps-start'], ['/remover/', 'remover-start'], ['/noise-remover/', 'noise-start'], ['/speech-extractor/', 'extract-start'], ['/speech-enhancer/', 'enhance-start'], ['/audio-to-text/', 'text-start'], ['/face-blur/', 'blur-start'], ['/video-face-blur/', 'vblur-start'], ['/diagnostics/', 'diagnostics']];
 for (const scheme of ['light', 'dark']) {
   for (const [path, name] of PAGES) {
     test(`axe [${scheme}] ${name}: no serious or critical violations`, async (t) => {

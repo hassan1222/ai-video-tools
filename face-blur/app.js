@@ -7,7 +7,8 @@ import { openVideo, scanFrames, frameAt, blurVideo } from '../assets/lib/blur-vi
 import { MediaError } from '../assets/lib/audio-extract.js';
 import { formatBytes, formatDuration, etaSeconds } from '../assets/lib/upscale-plan.js';
 
-renderChrome('blur');
+const VIDEO_PAGE = document.body.dataset.page === 'vblur';     // one program, two pages: photos in Image, videos in Video
+renderChrome(VIDEO_PAGE ? 'vblur' : 'blur');
 const el = Object.fromEntries(['app', 'start', 'work', 'error', 'note', 'bar', 'status', 'title', 'summary', 'cancel', 'result', 'view', 'faces', 'count', 'all', 'none', 'strength', 'save', 'again', 'zone', 'file', 'file-line', 'vctl', 'play', 'seek', 'time', 'hint', 'group', 'grouprow'].map((k) => [k, document.getElementById(k)]));
 const ctx = el.view.getContext('2d');
 const clock = (s) => { s = Math.max(0, Math.floor(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -91,7 +92,12 @@ async function start(file, ok) {
   if (state.url) URL.revokeObjectURL(state.url);
   const isImg = file.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(file.name);
   const isVid = file.type.startsWith('video/') || /\.(mp4|m4v|mov|webm|mkv)$/i.test(file.name);
-  if (!isImg && !isVid) return showError('That is not a photo or a video. Try JPG, PNG, WebP, MP4, MOV or WebM.');
+  if (VIDEO_PAGE ? !isVid : !isImg) {
+    if (!isImg && !isVid) return showError(VIDEO_PAGE ? 'That is not a video. Try MP4, MOV or WebM.' : 'That is not a photo. Try JPG, PNG or WebP.');
+    showError(VIDEO_PAGE ? 'That is a photo. For photos, use ' : 'That is a video. For videos, use ');
+    el.error.append(Object.assign(document.createElement('a'), { href: VIDEO_PAGE ? '../face-blur/' : '../video-face-blur/', textContent: VIDEO_PAGE ? 'Photo Face Blur' : 'Video Face Blur' }), '.');
+    return;
+  }
   state.file = file; state.kind = isImg ? 'image' : 'video'; state.tracks = []; state.groups = []; state.sel = new Set(); state.t = 0; state.nextManual = 1; state.groupOn = true;
   el['file-line'].textContent = `${file.name} · ${formatBytes(file.size)}`;
   show(el.start, false); show(el.work, true); show(el.result, false); show(el.cancel, true); show(el.title, false); show(el.vctl, false); el.summary.textContent = ''; el.hint.textContent = '';
@@ -210,4 +216,4 @@ el.save.onclick = async () => {
 const reset = () => { state.runId++; state.abort?.abort(); state.job?.cancel(); state.vel?.pause(); state.video?.input?.dispose?.(); state.video = null; state.vel = null; state.kind = null; state.tracks = []; show(el.work, false); show(el.start, true); show(el.error, false); el.app.dataset.phase = 'idle'; };
 el.again.onclick = reset;
 el.cancel.onclick = reset;
-acceptFiles({ zone: el.zone, input: el.file, accept: ['image/*', 'video/*'], onFile: start });
+acceptFiles({ zone: el.zone, input: el.file, accept: [VIDEO_PAGE ? 'video/*' : 'image/*'], onFile: start });

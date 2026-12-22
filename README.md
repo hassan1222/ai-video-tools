@@ -7,6 +7,8 @@ Free tools that run **entirely in the browser** (no server, no upload):
 | Captions & Subtitles | `/captions/` | Drop a video/audio file → Whisper writes the captions → edit → either burn them into the video (size, position, look, animation, live preview) or download SRT / VTT / TXT. `/subtitles/` redirects here. |
 | Video Upscaler | `/upscaler/` | Drop a video → best scale picked automatically → GPU upscale to real 4K (3840×2160 where the source allows), sharpened for visible detail, audio kept → before/after video slider → download |
 | AI FPS Booster | `/fps-booster/` | Drop a video → pick 60, 90 or 120 fps → AI (RIFE) draws the in-between frames, audio kept → before/after slider with slow motion → download |
+| Video Face Blur | `/video-face-blur/` | Drop a video → every person is found, followed and listed once → choose who to blur → download with sound |
+| Photo Face Blur | `/face-blur/` | The same for photos (one program, `face-blur/app.js`, serves both pages) |
 | Background Remover | `/remover/` | Drop a photo → the background is removed automatically → click to bring objects back (or remove them), or use the Paint back / Erase brush for text and fine detail → download PNG |
 
 It is a static site: host the folder on GitHub Pages, Cloudflare Pages or anything else. Change the site name in

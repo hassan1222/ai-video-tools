@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Guide from '../../layouts/Guide.astro';
+import main from '../../content/video-face-blur.html?raw';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.vblur;
+---
+<Base title={'Free Video Face Blur – Blur Faces in a Video with AI (No Upload)'} description={'Blur faces in a video for free. AI finds and follows each person, and you choose who to blur and who to show. Sound is kept, nothing is uploaded, no watermark.'} page="vblur" base="../" path="video-face-blur/" script="app.js" schema={pageSchema("vblur", g.faq, g.steps)}>
+  <Fragment set:html={main} />
+  <Guide id="vblur" />
+</Base>

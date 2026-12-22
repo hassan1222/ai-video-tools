@@ -67,7 +67,7 @@ test('photo without faces says so and a text file is refused', async () => {
 });
 
 test('video: follows people, lets you choose, and exports a video with the sound', { timeout: 300_000 }, async () => {
-  const { page, errors } = await openPage(ctx, '/face-blur/');
+  const { page, errors } = await openPage(ctx, '/video-face-blur/');
   await page.setInputFiles('#file', movie); await page.waitForSelector(READY, { timeout: 180_000 });
   assert.equal(await page.isVisible('#error'), false, await page.textContent('#error'));
   const n = await page.locator('#faces .fbtn').count(); assert.ok(n >= 1 && n <= 4, `people found: ${n}`);
@@ -84,7 +84,7 @@ test('video: follows people, lets you choose, and exports a video with the sound
 });
 
 test('video: the same person in two scenes is listed once, and one click hides or shows both appearances', { timeout: 300_000 }, async () => {
-  const { page, errors } = await openPage(ctx, '/face-blur/');
+  const { page, errors } = await openPage(ctx, '/video-face-blur/');
   await page.setInputFiles('#file', twice); await page.waitForSelector(READY, { timeout: 180_000 });
   assert.equal(await page.isVisible('#error'), false, await page.textContent('#error'));
   const st = await page.evaluate(() => ({ tracks: globalThis.__faceblur.tracks.length, groups: globalThis.__faceblur.groups.length }));
@@ -97,4 +97,15 @@ test('video: the same person in two scenes is listed once, and one click hides o
   assert.equal(await page.locator('#faces .fbtn').count(), 2);
   await page.click('#faces .fbtn >> nth=0'); assert.equal(await page.evaluate(() => globalThis.__faceblur.sel.size), 1);
   assert.deepEqual(errors.filter((e) => !/favicon/.test(e)), []);
+});
+
+test('photos and videos each have their own page, and the wrong one points to the right one', async () => {
+  for (const [path, file, link] of [['/face-blur/', movie, '/video-face-blur/'], ['/video-face-blur/', 'tests/fixtures/faces/three.jpg', '/face-blur/']]) {
+    const { page } = await openPage(ctx, path);
+    await page.setInputFiles('#file', file); await page.waitForSelector('#error a');
+    await page.click('#error a'); await page.waitForURL(`**${link}`); assert.ok(await page.isVisible('#zone')); await page.close();
+  }
+  const { page } = await openPage(ctx, '/#video');
+  const names = await page.locator('#tools > li:not([hidden]) h2').allTextContents();
+  assert.ok(names.includes('Video Face Blur') && !names.includes('Photo Face Blur'), names.join(', '));
 });
