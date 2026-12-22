@@ -32,7 +32,7 @@ test('captions: the whole flow works with the mock and is fast (no model needed)
   assert.deepEqual(errors.filter((e) => !/favicon/.test(e)), []);
 });
 test('captions: model download progress is shown while downloading', async () => {
-  await mock({ progress: true, progressMs: 150 }); const { page } = await openPage(ctx, '/captions/');
+  await mock({ progress: true, progressMs: 500 }); const { page } = await openPage(ctx, '/captions/');
   await page.setInputFiles('#file', cap.mp4);
   await page.waitForFunction(() => /Downloading the AI model/.test(document.querySelector('#status').textContent), null, { timeout: 20_000 });
   const w1 = await page.$eval('#bar', (b) => b.style.getPropertyValue('--p')); await page.waitForTimeout(500);
