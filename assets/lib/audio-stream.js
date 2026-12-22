@@ -22,7 +22,8 @@ export class Blocker {
 }
 
 /**
- * Async generator of Float32Array pieces (mono, 48 kHz). `info.duration` is filled in (seconds, best guess) as soon as it is known.
+ * Async generator of Float32Array pieces (mono, 48 kHz). `info.duration` is filled in (seconds, best guess) as soon as it is known,
+ * and `info.start` is the moment of the first sample. Samples follow the file's clock: what lies before 0 is left out (AAC has such a lead-in), and gaps are filled with silence.
  * Throws MediaError for files with no audio, empty files and files that cannot be read.
  */
 export async function* readMono48k(file, info = {}, signal) {
@@ -48,17 +49,18 @@ async function* viaStream(file, info, signal) {
     if (!(await track.canDecode())) throw new MediaError('unsupported-codec', 'unsupported audio codec');
     try { info.duration = (await track.computeDuration()) || info.duration; } catch { /* unknown: filled in at the end */ }
     const sink = new AudioSampleSink(track);
-    let rs = null, mix = null, pieces = new Blocker(PIECE);
+    let rs = null, mix = null, at = null, pieces = new Blocker(PIECE);
     for await (const s of sink.samples()) {
       if (signal?.aborted) { s.close(); throw Object.assign(new Error('cancelled'), { name: 'AbortError' }); }
-      const n = s.numberOfFrames, ch = s.numberOfChannels;
+      const n = s.numberOfFrames, ch = s.numberOfChannels, skip = s.timestamp < 0 ? Math.min(n, Math.round(-s.timestamp * s.sampleRate)) : 0; if (skip === n) { s.close(); continue; }
       if (!rs) rs = new LinearResampler(s.sampleRate, RATE);
       if (!mix || mix.length < n) mix = new Float32Array(n);
       const mono = mix.subarray(0, n); mono.fill(0);
       const plane = new Float32Array(n);
       for (let c = 0; c < ch; c++) { s.copyTo(plane, { planeIndex: c, format: 'f32-planar' }); for (let i = 0; i < n; i++) mono[i] += plane[i] / ch; }
-      s.close();
-      const r = rs.process(mono);
+      const begin = s.timestamp + skip / s.sampleRate, gap = at === null ? 0 : begin - at; info.start ??= begin; at = begin + (n - skip) / s.sampleRate; s.close();
+      if (gap > 0.03 && gap < 3600) for (let left = Math.round(gap * RATE); left > 0; left -= PIECE) for (const block of pieces.push(new Float32Array(Math.min(left, PIECE)))) yield block;
+      const r = rs.process(mono.subarray(skip));
       for (const block of pieces.push(r)) yield block;
     }
     const rest = pieces.flush(); if (rest) yield rest;

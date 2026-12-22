@@ -1,0 +1,213 @@
+[
+ {
+  "id": "vnoise/steady-noise-behind-a-speaker",
+  "tool": "Video Noise Remover",
+  "group": "Does its job",
+  "test": "Steady noise behind a speaker",
+  "input": "",
+  "expected": "Noise in the pauses drops by 15 dB or more, the voice stays",
+  "actual": "Noise -40 → -105 dB. Voice -10 → -11 dB",
+  "status": "pass",
+  "seconds": 2.4
+ },
+ {
+  "id": "vnoise/lips-and-sound-stay-together",
+  "tool": "Video Noise Remover",
+  "group": "Does its job",
+  "test": "Lips and sound stay together",
+  "input": "",
+  "expected": "Sound moves by less than 40 ms, from start to end",
+  "actual": "Shift at three places: 0 ms, 0 ms, 0 ms",
+  "status": "pass",
+  "seconds": 3,
+  "fixed": "[{\"ms\":41.25,\"match\":0.8783503877081479},{\"ms\":41.25,\"match\":0.907831957385925},{\"ms\":41.25,\"match\":0.9162253780261728}]"
+ },
+ {
+  "id": "vnoise/the-picture-is-not-touched",
+  "tool": "Video Noise Remover",
+  "group": "Does its job",
+  "test": "The picture is not touched",
+  "input": "",
+  "expected": "Every picture is identical to the source",
+  "actual": "425 of 425 pictures are bit-for-bit the same",
+  "status": "pass",
+  "seconds": 3.3
+ },
+ {
+  "id": "vnoise/amount-10-against-100-",
+  "tool": "Video Noise Remover",
+  "group": "Options",
+  "test": "Amount 10% against 100%",
+  "input": "",
+  "expected": "10% leaves clearly more noise",
+  "actual": "Only 0.9 dB is removed at 10%",
+  "status": "pass",
+  "seconds": 2.9
+ },
+ {
+  "id": "vnoise/sound-that-starts-after-the-picture",
+  "tool": "Video Noise Remover",
+  "group": "Does its job",
+  "test": "Sound that starts after the picture",
+  "input": "",
+  "expected": "The delay is kept",
+  "actual": "Voice is 21 ms from where it should be",
+  "status": "pass",
+  "seconds": 2.1
+ },
+ {
+  "id": "vnoise/cancel-while-it-works-then-make-it-again",
+  "tool": "Video Noise Remover",
+  "group": "Unusual use",
+  "test": "Cancel while it works, then make it again",
+  "input": "",
+  "expected": "Goes back at once, and the second try works",
+  "actual": "Stopped within 5 s. The next run finished",
+  "status": "pass",
+  "seconds": 2.9
+ },
+ {
+  "id": "vnoise/cancel-then-press-the-button-again-on-the-same-pag",
+  "tool": "Video Noise Remover",
+  "group": "Unusual use",
+  "test": "Cancel, then press the button again on the same page",
+  "input": "",
+  "expected": "Works without choosing the file again",
+  "actual": "640×360, 17.01 s, 425 frames, h264 + opus",
+  "status": "pass",
+  "seconds": 4.2
+ },
+ {
+  "id": "vnoise/a-second-file-right-after-the-first-is-finished",
+  "tool": "Video Noise Remover",
+  "group": "Unusual use",
+  "test": "A second file right after the first is finished",
+  "input": "",
+  "expected": "The second result is for the second file",
+  "actual": "base-clean-sound.mp4 then tall-clean-sound.mp4",
+  "status": "pass",
+  "seconds": 2.5
+ },
+ {
+  "id": "vnoise/a-good-file-right-after-a-wrong-one",
+  "tool": "Video Noise Remover",
+  "group": "Unusual use",
+  "test": "A good file right after a wrong one",
+  "input": "",
+  "expected": "The message goes away and the good file works",
+  "actual": "Error shown, then the video was made",
+  "status": "pass",
+  "seconds": 1.2
+ },
+ {
+  "id": "vnoise/two-files-dropped-quickly-one-after-the-other",
+  "tool": "Video Noise Remover",
+  "group": "Unusual use",
+  "test": "Two files dropped quickly one after the other",
+  "input": "",
+  "expected": "The last one counts",
+  "actual": "Result: HOLIDAY-clean-sound.mp4",
+  "status": "pass",
+  "seconds": 1.5
+ },
+ {
+  "id": "vnoise/file-dragged-onto-the-page",
+  "tool": "Video Noise Remover",
+  "group": "Unusual use",
+  "test": "File dragged onto the page",
+  "input": "",
+  "expected": "Opens like a chosen file",
+  "actual": "Opened",
+  "status": "pass",
+  "seconds": 0.5
+ },
+ {
+  "id": "vnoise/keyboard-only",
+  "tool": "Video Noise Remover",
+  "group": "Phone and accessibility",
+  "test": "Keyboard only",
+  "input": "",
+  "expected": "Tab reaches the box, Enter opens the file window",
+  "actual": "File window opens",
+  "status": "pass",
+  "seconds": 1.6,
+  "fixed": "page.waitForEvent: Timeout 5000ms exceeded while waiting for event \"filechooser\" =========================== logs =========================== waiting for event \"filechooser\" ============================================================"
+ },
+ {
+  "id": "vnoise/small-phone-360-px-wide-",
+  "tool": "Video Noise Remover",
+  "group": "Phone and accessibility",
+  "test": "Small phone (360 px wide)",
+  "input": "",
+  "expected": "Nothing sticks out sideways, at the start, while choosing and when done",
+  "actual": "Fits at every step",
+  "status": "pass",
+  "seconds": 1.1
+ },
+ {
+  "id": "vnoise/screen-reader-check-while-choosing-and-when-done",
+  "tool": "Video Noise Remover",
+  "group": "Phone and accessibility",
+  "test": "Screen reader check while choosing and when done",
+  "input": "",
+  "expected": "No accessibility mistakes (axe)",
+  "actual": "No mistakes",
+  "status": "pass",
+  "seconds": 2
+ },
+ {
+  "id": "vnoise/nothing-is-uploaded",
+  "tool": "Video Noise Remover",
+  "group": "Browser and network",
+  "test": "Nothing is uploaded",
+  "input": "",
+  "expected": "Only model files are fetched, nothing is sent",
+  "actual": "0 uploads. Other hosts used: none",
+  "status": "pass",
+  "seconds": 1.7
+ },
+ {
+  "id": "vnoise/browser-without-video-support-webcodecs-",
+  "tool": "Video Noise Remover",
+  "group": "Browser and network",
+  "test": "Browser without video support (WebCodecs)",
+  "input": "",
+  "expected": "Told before choosing a file, or a clear message",
+  "actual": "This browser does not support WebCodecs video, which this tool needs. Use the latest Chrome or Edge.",
+  "status": "pass",
+  "seconds": 1.2
+ },
+ {
+  "id": "vnoise/browser-without-file-storage",
+  "tool": "Video Noise Remover",
+  "group": "Browser and network",
+  "test": "Browser without file storage",
+  "input": "",
+  "expected": "Works in memory instead",
+  "actual": "640×360, 1.01 s, 25 frames, h264 + opus",
+  "status": "pass",
+  "seconds": 2.1
+ },
+ {
+  "id": "vnoise/two-tabs-at-the-same-time",
+  "tool": "Video Noise Remover",
+  "group": "Unusual use",
+  "test": "Two tabs at the same time",
+  "input": "",
+  "expected": "Both finish with a good file",
+  "actual": "Two good files",
+  "status": "pass",
+  "seconds": 3.1
+ },
+ {
+  "id": "vnoise/5-minutes-720p-53-mb",
+  "tool": "Video Noise Remover",
+  "group": "Big and long files",
+  "test": "5 minutes, 720p, 53 MB",
+  "input": "",
+  "expected": "Finishes, plays cleanly, sound kept",
+  "actual": "Command failed: ffprobe -v error -count_frames -show_streams -show_format -of json /home/user/ai-video-tools/tests/out/video/2892-3fxlw.mp4",
+  "status": "fail",
+  "seconds": 60.1
+ }
+]

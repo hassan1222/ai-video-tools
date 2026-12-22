@@ -1,5 +1,6 @@
 import { renderChrome, $, acceptFiles, download, baseName, show, setProgress } from '../assets/lib/ui.js';
 import { preflight, applyPreflight } from '../assets/lib/preflight.js';
+import { explain } from '../assets/lib/video-errors.js';
 import { extractAudio, MediaError, looksLikeMedia } from '../assets/lib/audio-extract.js';
 import { Transcriber } from '../assets/lib/transcriber.js';
 import { buildCues, activeCue, srtTime, toSrt, toVtt, toTxt } from '../assets/lib/captions-format.js';
@@ -71,9 +72,7 @@ function setStatus(html, fraction) {
   el.bar.classList.toggle('indeterminate', fraction == null);
   if (fraction != null) setProgress(el.bar, fraction);
 }
-const friendly = (err) => err instanceof MediaError ? err.message
-  : /decoder|decode|bitstream|corrupt|invalid data|malformed/i.test(String(err?.message || err)) ? 'This video seems to be damaged: it stops being readable partway through. Try another copy of it, or re-export it from the app that made it.'
-  : `Something went wrong: ${err?.message || err}`;
+const friendly = explain;
 
 /* ---------- live preview: the SAME drawing code that is used for the exported video ---------- */
 const ovCtx = el.ov.getContext('2d');

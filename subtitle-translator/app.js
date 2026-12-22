@@ -9,7 +9,7 @@ import { burnSubtitles } from '../assets/lib/burn-in.js';
 import { formatBytes, formatDuration, etaSeconds } from '../assets/lib/upscale-plan.js';
 import { LANGS, langName, guessLanguage } from '../assets/lib/translate-plan.js';
 import { translateCues } from '../assets/lib/translator.js';
-import { explain } from '../assets/lib/video-tool-page.js';
+import { explain } from '../assets/lib/video-errors.js';
 
 renderChrome('subtr');
 const el = Object.fromEntries([...document.querySelectorAll('#app [id]')].map((e) => [e.id, e])); el.app = document.getElementById('app');

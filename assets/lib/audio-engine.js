@@ -5,6 +5,7 @@ import { float32ToInt16, wavBlob, PeakMeter, Biquad, rmsOf } from './dsp.js';
 export { RATE };
 
 const FRAME = 480, BLOCK = FRAME * 100 * 30;   // 30 s blocks, a whole number of 10 ms frames
+const LATE = 2;                                 // the network answers 2 frames (20 ms) late; this is taken out again so the cleaned sound stays in step
 
 export class NoiseWorker {
   constructor(url = new URL('../workers/rnnoise.worker.js', import.meta.url)) {
@@ -25,19 +26,22 @@ export class NoiseWorker {
 /**
  * Process a whole file once. The result keeps the original audio and the cleaned audio (as Blob pieces, which the browser stores
  * outside the page's memory) plus a speech score per 10 ms, so the tools can change their settings afterwards without decoding again.
- * @returns { rate, samples, duration, orig: Blob[], proc: Blob[], pieceSamples: number[], vad: Float32Array, speechRms, peaksIn, peaksProc }
+ * @returns { rate, start (seconds on the file's clock), samples, duration, orig: Blob[], proc: Blob[], pieceSamples: number[], vad: Float32Array, speechRms, peaksIn, peaksProc }
  */
 export async function processFile(file, { onProgress, signal, worker = new NoiseWorker() } = {}) {
   const info = { duration: 0 };
   const orig = [], proc = [], pieceSamples = [], vads = [];
   let samples = 0, meterIn = null, meterOut = null, speechSum = 0, speechCount = 0;
   const pending = [];                                       // pieces handed to the worker, finished in order
+  let held = null;                                          // the last answer, waiting for its final 20 ms from the next one
   const finish = async (job) => {
-    const r = await job.p, cleaned = r.out.subarray(0, job.len);
+    const next = await job.p, last = held; held = { ...next, len: job.len }; if (!last) return;
+    const shift = (a, b, n) => { const o = new Float32Array(a.length); o.set(a.subarray(n)); o.set(b.subarray(0, n), a.length - n); return o; };
+    const r = { out: shift(last.out, next.out, LATE * FRAME), vad: shift(last.vad, next.vad, LATE) }, cleaned = r.out.subarray(0, last.len);
     vads.push(r.vad);
     for (let i = 0; i < r.vad.length; i++) if (r.vad[i] > 0.6) { speechSum += rmsOf(cleaned.subarray(i * FRAME, (i + 1) * FRAME)) ** 2; speechCount++; }
     (meterOut ??= new PeakMeter(Math.max(1, Math.round((info.duration || 1) * RATE)), 600)).add(cleaned);
-    proc.push(new Blob([float32ToInt16(cleaned)])); pieceSamples.push(job.len); samples += job.len;
+    proc.push(new Blob([float32ToInt16(cleaned)])); pieceSamples.push(last.len); samples += last.len;
     onProgress?.(info.duration ? Math.min(0.99, samples / RATE / info.duration) : 0);
   };
   const blocker = new Blocker(BLOCK);
@@ -56,11 +60,12 @@ export async function processFile(file, { onProgress, signal, worker = new Noise
       for (const b of blocker.push(piece)) await submit(b, b.length);
     }
     const rest = blocker.flush(); if (rest) await submit(rest, rest.length);
+    if (orig.length) pending.push({ len: 0, p: worker.process(new Float32Array(LATE * FRAME), { wet: 1, gate: false }) });
     while (pending.length) await finish(pending.shift());
   } finally { worker.terminate?.(); }
   if (!samples) throw Object.assign(new Error('no audio'), { code: 'no-audio' });
   const vad = new Float32Array(vads.reduce((n, v) => n + v.length, 0)); let at = 0; for (const v of vads) { vad.set(v, at); at += v.length; }
-  return { rate: RATE, samples, duration: samples / RATE, orig, proc, pieceSamples, vad, speechRms: speechCount ? Math.sqrt(speechSum / speechCount) : 0, peaksIn: meterIn?.peaks, peaksProc: meterOut?.peaks };
+  return { rate: RATE, start: info.start ?? 0, samples, duration: samples / RATE, orig, proc, pieceSamples, vad, speechRms: speechCount ? Math.sqrt(speechSum / speechCount) : 0, peaksIn: meterIn?.peaks, peaksProc: meterOut?.peaks };
 }
 
 /**

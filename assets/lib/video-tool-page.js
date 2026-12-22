@@ -3,22 +3,13 @@
 import { renderChrome, acceptFiles, download, baseName, show, setProgress } from './ui.js';
 import { openVideo } from './blur-video.js';
 import { MediaError, looksLikeMedia } from './audio-extract.js';
-import { ModelError } from './model-store.js';
+import { explain } from './video-errors.js';
 import { formatBytes, formatDuration, etaSeconds } from './upscale-plan.js';
 import { preflight, applyPreflight } from './preflight.js';
 
 const clock = (s) => { s = Math.max(0, Math.floor(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const when = (t, ...events) => new Promise((ok) => { for (const e of events) t.addEventListener(e, ok, { once: true }); });
 
-export function explain(err) {
-  const m = String(err?.message || err);
-  if (err instanceof MediaError || err instanceof ModelError) return err.message;
-  if (err?.code === 'no-audio' || m === 'no audio') return 'This video has no sound, and this tool works on the sound.';
-  if (/dynamically imported|Failed to fetch|NetworkError|importScripts/i.test(m)) return "Couldn't load the AI engine. It needs an internet connection the first time. Check your connection and try again.";
-  if (/decoder|decode|decoding|bitstream|corrupt|invalid data|malformed/i.test(m)) return 'This video seems to be damaged: it stops being readable partway through. Try another copy of it, or re-export it from the app that made it.';
-  if (/memory|allocation/i.test(m)) return 'This device ran out of memory. Close other tabs, or try a shorter or smaller video.';
-  return `Something went wrong: ${m}`;
-}
 
 /**
  * @param cfg.page tool id; cfg.suffix added to the file name; cfg.working text while the video is made

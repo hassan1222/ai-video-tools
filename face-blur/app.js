@@ -5,6 +5,7 @@ import { meanEmbedding } from '../assets/lib/face-align.js';
 import { hide } from '../assets/lib/face-blur-draw.js';
 import { openVideo, scanFrames, frameAt, blurVideo } from '../assets/lib/blur-video.js';
 import { MediaError } from '../assets/lib/audio-extract.js';
+import { explain } from '../assets/lib/video-errors.js';
 import { formatBytes, formatDuration, etaSeconds } from '../assets/lib/upscale-plan.js';
 
 const VIDEO_PAGE = document.body.dataset.page === 'vblur';     // one program, two pages: photos in Image, videos in Video
@@ -116,8 +117,7 @@ async function start(file, ok) {
   } catch (err) {
     if (stale() || err?.name === 'AbortError') return;
     console.error(err);
-    const msg = String(err?.message || err);
-    showError(err instanceof MediaError ? err.message : /dynamically imported|Failed to fetch|NetworkError|importScripts|wasm/i.test(msg) ? "Couldn't load the face finder. It needs an internet connection the first time. Check your connection and try again." : `Something went wrong: ${msg}`);
+    showError(explain(err, 'the face finder'));
   }
 }
 
@@ -210,7 +210,7 @@ el.save.onclick = async () => {
   } catch (err) {
     if (stale() || err?.name === 'AbortError') return;
     console.error(err); show(el.cancel, false); show(el.result, true); el.app.dataset.phase = 'ready'; el.bar.hidden = true;
-    el.cancel.onclick = reset; setStatus(`<span class="err">${err instanceof MediaError ? err.message : `Something went wrong: ${err?.message || err}`}</span>`);
+    el.cancel.onclick = reset; setStatus(`<span class="err">${explain(err)}</span>`);
   }
 };
 const reset = () => { state.runId++; state.abort?.abort(); state.job?.cancel(); state.vel?.pause(); state.video?.input?.dispose?.(); state.video = null; state.vel = null; state.kind = null; state.tracks = []; show(el.work, false); show(el.start, true); show(el.error, false); el.app.dataset.phase = 'idle'; };

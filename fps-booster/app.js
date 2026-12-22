@@ -3,8 +3,8 @@ import { probeFps, boostFps } from '../assets/lib/fps-video.js';
 import { planFps } from '../assets/lib/fps-plan.js';
 import { formatDuration, formatBytes, etaSeconds } from '../assets/lib/upscale-plan.js';
 import { MediaError, looksLikeMedia } from '../assets/lib/audio-extract.js';
-import { ModelError } from '../assets/lib/model-store.js';
 import { preflight, applyPreflight } from '../assets/lib/preflight.js';
+import { explain } from '../assets/lib/video-errors.js';
 
 renderChrome('fps');
 const el = Object.fromEntries(['app', 'start', 'work', 'error', 'note', 'compare', 'vb', 'va', 'pane-after', 'handle', 'tag-before', 'tag-after', 'fromto', 'rates', 'choose', 'choose-text', 'go', 'other', 'progress-box', 'bar', 'status', 'cancel', 'pbar', 'pp', 'seek', 'time', 'slow', 'done', 'done-text', 'save', 'again', 'zone', 'file'].map((k) => [k, document.getElementById(k)]));
@@ -29,10 +29,6 @@ function reset() {
   state.file = null; show(el.work, false); show(el.start, true); show(el.error, false); el.app.classList.remove('working'); phase('idle');
 }
 function showError(msg) { reset(); el.error.textContent = msg; show(el.error, true); phase('error'); }
-const explain = (err) => (err instanceof MediaError || err instanceof ModelError ? err.message
-  : /dynamically imported|Failed to fetch|NetworkError|importScripts/i.test(String(err?.message || err)) ? "Couldn't load the AI engine. It needs an internet connection the first time. Check your connection and try again."
-  : /decoder|decode|bitstream|corrupt|invalid data|malformed/i.test(String(err?.message || err)) ? 'This video seems to be damaged: it stops being readable partway through. Try another copy of it.'
-  : `Something went wrong: ${err?.message || err}`);
 
 /* ---------- choose ---------- */
 function paintChoice() {

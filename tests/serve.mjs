@@ -4,7 +4,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = resolve(fileURLToPath(new URL('../dist', import.meta.url)));   // the built site: run `npm run build` first
+const ROOT = resolve(process.env.SITE_DIR || fileURLToPath(new URL('../dist', import.meta.url)));   // the built site: run `npm run build` first. SITE_DIR tests another copy
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 
 export function startServer(port = 0) {

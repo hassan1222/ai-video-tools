@@ -3,6 +3,7 @@ import { probeVideo, upscaleVideo } from '../assets/lib/video-upscale.js';
 import { planUpscale, qualityLabel, formatDuration, formatBytes, etaSeconds, noUpscaleMessage } from '../assets/lib/upscale-plan.js';
 import { MediaError, looksLikeMedia } from '../assets/lib/audio-extract.js';
 import { preflight, applyPreflight } from '../assets/lib/preflight.js';
+import { explain } from '../assets/lib/video-errors.js';
 
 renderChrome('upscaler');
 
@@ -220,9 +221,7 @@ async function start(file, supported, forcedScale) {
   } catch (err) {
     if (stale() || err?.name === 'AbortError') return;
     console.error(err);
-    showError(err instanceof MediaError ? err.message
-      : /decoder|decode|bitstream|corrupt|invalid data|malformed/i.test(String(err?.message || err)) ? 'This video seems to be damaged: it stops being readable partway through. Try another copy of it, or re-export it from the app that made it.'
-      : `Something went wrong: ${err?.message || err}`);
+    showError(explain(err));
   }
 }
 

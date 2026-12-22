@@ -25,13 +25,15 @@ class Pieces {
 /** Same picture (not re-encoded), cleaned sound. `clean` is the result of processFile(); wet 0..1 is the share of the cleaned sound. */
 export function replaceSound(file, clean, { wet = 1 } = {}, opts) {
   return convertVideo(file, async (video) => {
-    const dry = new Pieces(clean.orig, clean.pieceSamples), done = new Pieces(clean.proc, clean.pieceSamples); let pos = 0;
+    const dry = new Pieces(clean.orig, clean.pieceSamples), done = new Pieces(clean.proc, clean.pieceSamples); let pos = null; const offset = await startOf(video);
     return {
       container: boxFor(video.track.codec), needsAudio: true,
       audio: {
         numberOfChannels: 1, sampleRate: RATE, forceTranscode: true, processedNumberOfChannels: 1, processedSampleRate: RATE,
         process: async (s) => {
-          const n = s.numberOfFrames, a = await dry.read(pos, new Float32Array(n)), b = await done.read(pos, new Float32Array(n)); pos += n;
+          // The place in the cleaned sound comes from the clock, so a late start or a gap cannot shift it. Tiny rounding differences are ignored.
+          const n = s.numberOfFrames, want = Math.max(0, Math.round((s.timestamp + offset - clean.start) * RATE)); if (pos === null || want - pos > RATE * 0.02) pos = want;
+          const a = await dry.read(pos, new Float32Array(n)), b = await done.read(pos, new Float32Array(n)); pos += n;
           for (let i = 0; i < n; i++) a[i] += (b[i] - a[i]) * wet;
           return new AudioSample({ data: a, format: 'f32', numberOfChannels: 1, sampleRate: RATE, timestamp: s.timestamp });
         },

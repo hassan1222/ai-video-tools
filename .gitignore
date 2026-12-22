@@ -7,3 +7,4 @@ tests/.scratch*
 dist/
 .astro/
 tests/.hf-cache/
+tests/fixtures/video/
