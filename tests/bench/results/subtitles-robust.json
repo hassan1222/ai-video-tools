@@ -1,107 +1,107 @@
 {
   "ai-path": {
     "wer": 0,
-    "seconds": 8.406,
+    "seconds": 9.852,
     "text": "And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
-    "at": "2026-12-18T12:07:32.584Z"
+    "at": "2026-12-22T16:05:57.115Z"
   },
   "no-speech": {
     "phase": "ready",
     "msg": "No speech was found. You can use your own subtitle file instead. Running on the CPU on one thread: expect about 0.7x real time (a 10 minute video takes roughly 7 minutes).",
-    "at": "2026-12-18T12:07:39.859Z"
+    "at": "2026-12-22T16:06:07.028Z"
   },
   "corrupt-truncated-50": {
     "phase": "ready",
-    "seconds": 0.084,
+    "seconds": 0.119,
     "msg": "This doesn't look like a video file. Try MP4, MOV or WebM. ",
-    "at": "2026-12-18T12:07:40.227Z"
+    "at": "2026-12-22T16:06:08.105Z"
   },
   "corrupt-truncated-90": {
     "phase": "ready",
-    "seconds": 0.104,
+    "seconds": 0.102,
     "msg": "This doesn't look like a video file. Try MP4, MOV or WebM. ",
-    "at": "2026-12-18T12:07:41.538Z"
+    "at": "2026-12-22T16:06:08.535Z"
   },
   "corrupt-header-only": {
     "phase": "ready",
-    "seconds": 0.128,
+    "seconds": 0.107,
     "msg": "This doesn't look like a video file. Try MP4, MOV or WebM. ",
-    "at": "2026-12-18T12:07:42.859Z"
+    "at": "2026-12-22T16:06:09.016Z"
   },
   "corrupt-zero-bytes": {
     "phase": "ready",
-    "seconds": 0.085,
+    "seconds": 0.11,
     "msg": "This doesn't look like a video file. Try MP4, MOV or WebM. ",
-    "at": "2026-12-18T12:07:44.118Z"
+    "at": "2026-12-22T16:06:09.464Z"
   },
   "corrupt-zero-filled": {
     "phase": "ready",
-    "seconds": 0.097,
+    "seconds": 0.111,
     "msg": "This doesn't look like a video file. Try MP4, MOV or WebM. ",
-    "at": "2026-12-18T12:07:45.374Z"
+    "at": "2026-12-22T16:06:09.911Z"
   },
   "corrupt-garbage-middle": {
     "phase": "ready",
-    "seconds": 0.272,
+    "seconds": 0.383,
     "msg": "This video seems to be damaged: it stops being readable partway through. Try another copy of it, or re-export it from the app that made it. ",
-    "at": "2026-12-18T12:07:46.810Z"
+    "at": "2026-12-22T16:06:10.636Z"
   },
   "corrupt-random-bytes": {
     "phase": "ready",
-    "seconds": 0.114,
+    "seconds": 0.115,
     "msg": "This doesn't look like a video file. Try MP4, MOV or WebM. ",
-    "at": "2026-12-18T12:07:47.251Z"
+    "at": "2026-12-22T16:06:11.091Z"
   },
   "corrupt-wrong-extension": {
     "phase": "ready",
-    "seconds": 0.09,
+    "seconds": 0.1,
     "msg": "This doesn't look like a video file. Try MP4, MOV or WebM. ",
-    "at": "2026-12-18T12:07:48.506Z"
+    "at": "2026-12-22T16:06:11.524Z"
   },
   "corrupt-flipped-header": {
     "phase": "ready",
-    "seconds": 0.098,
+    "seconds": 0.12,
     "msg": "This doesn't look like a video file. Try MP4, MOV or WebM. ",
-    "at": "2026-12-18T12:07:49.788Z"
+    "at": "2026-12-22T16:06:12.003Z"
   },
   "bad-srt-empty": {
     "note": "That file doesn't contain any subtitles I can read. Use an .srt or .vtt file.",
-    "at": "2026-12-18T12:07:51.574Z"
+    "at": "2026-12-22T16:06:13.424Z"
   },
   "bad-srt-junk": {
     "note": "That file doesn't contain any subtitles I can read. Use an .srt or .vtt file.",
-    "at": "2026-12-18T12:07:52.193Z"
+    "at": "2026-12-22T16:06:14.053Z"
   },
   "bad-srt-binary": {
     "note": "That file doesn't contain any subtitles I can read. Use an .srt or .vtt file.",
-    "at": "2026-12-18T12:07:52.835Z"
+    "at": "2026-12-22T16:06:14.676Z"
   },
   "bad-srt-huge": {
     "note": "60000 lines loaded from bad-huge.srt. Check them, then choose what to do.",
-    "at": "2026-12-18T12:07:55.144Z"
+    "at": "2026-12-22T16:06:17.560Z"
   },
   "speed-640x360": {
-    "seconds": 0.643,
-    "fps": 466.5629860031104,
+    "seconds": 0.798,
+    "fps": 375.9398496240601,
     "sec": 10,
-    "at": "2026-12-18T12:07:59.668Z"
+    "at": "2026-12-22T16:06:23.684Z"
   },
   "speed-1280x720": {
-    "seconds": 1.737,
-    "fps": 172.71157167530222,
+    "seconds": 1.636,
+    "fps": 183.37408312958436,
     "sec": 10,
-    "at": "2026-12-18T12:08:01.627Z"
+    "at": "2026-12-22T16:06:26.988Z"
   },
   "speed-1920x1080": {
-    "seconds": 2.918,
-    "fps": 102.8101439342015,
+    "seconds": 2.773,
+    "fps": 108.18608005769924,
     "sec": 10,
-    "at": "2026-12-18T12:08:04.776Z"
+    "at": "2026-12-22T16:06:31.975Z"
   },
   "speed-3840x2160": {
-    "seconds": 3.771,
-    "fps": 23.86634844868735,
+    "seconds": 3.211,
+    "fps": 28.028651510432887,
     "sec": 3,
-    "at": "2026-12-18T12:08:08.794Z"
+    "at": "2026-12-22T16:06:36.949Z"
   }
 }

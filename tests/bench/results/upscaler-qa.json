@@ -103,68 +103,68 @@
     "outputDisplay": "1280x720",
     "outputRotationTag": 0,
     "psnr": 24.2,
-    "at": "2026-12-18T12:31:59.262Z"
+    "at": "2026-12-22T15:58:36.782Z"
   },
   "rotation-270": {
     "sourceDisplay": "180x320",
     "outputDisplay": "720x1280",
     "outputRotationTag": 0,
     "psnr": 24.2,
-    "at": "2026-12-18T12:32:08.453Z"
+    "at": "2026-12-22T15:58:48.498Z"
   },
   "two-audio-tracks": {
     "tracksIn": 2,
     "tracksOut": 2,
-    "at": "2026-12-18T12:32:17.007Z"
+    "at": "2026-12-22T15:59:00.494Z"
   },
   "shape-cinema": {
     "phase": "done",
     "error": null,
-    "at": "2026-12-18T12:32:27.551Z"
+    "at": "2026-12-22T15:59:14.502Z"
   },
   "shape-square": {
     "phase": "done",
     "error": null,
-    "at": "2026-12-18T12:32:31.231Z"
+    "at": "2026-12-22T15:59:19.286Z"
   },
   "shape-tall": {
     "phase": "done",
     "error": null,
-    "at": "2026-12-18T12:32:34.617Z"
+    "at": "2026-12-22T15:59:24.538Z"
   },
   "shape-tiny64": {
     "phase": "done",
     "error": null,
-    "at": "2026-12-18T12:32:35.397Z"
+    "at": "2026-12-22T15:59:25.902Z"
   },
   "shape-tiny16": {
     "phase": "done",
     "error": null,
-    "at": "2026-12-18T12:32:35.830Z"
+    "at": "2026-12-22T15:59:26.736Z"
   },
   "color-bt601": {
     "psnr": 31.4,
     "bias": [
-      -0.56,
-      0.43,
-      -0.17
+      -0.57,
+      0.44,
+      -0.18
     ],
     "outPixFmt": "yuvj420p",
     "outRange": "pc",
     "outSpace": "bt709",
-    "at": "2026-12-18T12:32:37.949Z"
+    "at": "2026-12-22T15:59:29.722Z"
   },
   "color-bt709": {
     "psnr": 31.7,
     "bias": [
-      -0.61,
+      -0.6,
       0.44,
-      -0.43
+      -0.39
     ],
     "outPixFmt": "yuvj420p",
     "outRange": "pc",
     "outSpace": "bt709",
-    "at": "2026-12-18T12:32:39.992Z"
+    "at": "2026-12-22T15:59:32.059Z"
   },
   "color-bt2020": {
     "psnr": 31.3,
@@ -176,28 +176,28 @@
     "outPixFmt": "yuvj420p",
     "outRange": "pc",
     "outSpace": "bt709",
-    "at": "2026-12-18T12:32:41.900Z"
+    "at": "2026-12-22T15:59:34.712Z"
   },
   "stress-highBitrate": {
-    "seconds": 5.1,
-    "peakRssMb": 1311,
+    "seconds": 6.5,
+    "peakRssMb": 1217,
     "outMB": 1.22,
     "inMB": 1.14,
-    "at": "2026-12-18T12:32:47.731Z"
+    "at": "2026-12-22T15:59:42.025Z"
   },
   "stress-dark": {
-    "seconds": 2.6,
-    "peakRssMb": 1245,
+    "seconds": 3.8,
+    "peakRssMb": 1196,
     "outMB": 0.66,
     "inMB": 1.37,
-    "at": "2026-12-18T12:32:51.364Z"
+    "at": "2026-12-22T15:59:47.125Z"
   },
   "stress-motion": {
-    "seconds": 3.3,
-    "peakRssMb": 1130,
+    "seconds": 4.2,
+    "peakRssMb": 1204,
     "outMB": 1.05,
     "inMB": 0.24,
-    "at": "2026-12-18T12:32:55.530Z"
+    "at": "2026-12-22T15:59:52.465Z"
   },
   "av-sync": {
     "flashIn": [
@@ -220,7 +220,7 @@
       0,
       0
     ],
-    "at": "2026-12-18T12:33:00.231Z"
+    "at": "2026-12-22T15:59:58.917Z"
   },
   "cancel": {
     "framesAtCancel": 17,
@@ -228,18 +228,18 @@
     "of": 240,
     "glCreated": 1,
     "glDisposed": 1,
-    "at": "2026-12-18T12:33:09.278Z"
+    "at": "2026-12-22T16:00:10.340Z"
   },
   "leak-8-runs": {
     "rssMb": [
-      1262,
-      1274,
-      1288,
-      1299,
+      1255,
+      1268,
+      1293,
+      1294,
+      1319,
+      1312,
       1313,
-      1317,
-      1316,
-      1315
+      1314
     ],
     "jsHeapMb": [
       10,
@@ -254,6 +254,6 @@
     "outstandingBlobUrls": 0,
     "glCreated": 8,
     "glDisposed": 8,
-    "at": "2026-12-18T12:34:24.246Z"
+    "at": "2026-12-22T16:01:48.850Z"
   }
 }

@@ -21,6 +21,7 @@
  "limits": [
   ["All tools", "Tested in Chromium on Linux on a computer without a graphics chip. Safari, Firefox, real phones and computers with a graphics chip were not tested."],
   ["All tools", "The speed in this file is slower than on a normal computer: several tests ran at the same time and there was no graphics chip."],
+  ["All tools", "The results show the state after the problems on the other sheet were fixed and the tests were run again. Most file type tests use a clip of about 1 second; longer videos are in the group Big and long files."],
   ["All tools", "AVI files are not supported. The tools say so."],
   ["All tools", "HEVC (new iPhone videos) works only where the browser can play it. The test browser cannot, so here only the message was tested."],
   ["Damaged videos", "When a video is cut off, some tools save the part that can still be read, so the result is shorter than the original."],
