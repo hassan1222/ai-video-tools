@@ -28,6 +28,6 @@
   ["Subtitle Translator", "Urdu, Turkish, Polish, Japanese and Korean can be translated from, but not to: the free models that run in a browser are not good enough. Hindi as the target is usable, but weaker than Spanish or French."],
   ["Subtitle Translator", "The tests check that the language and the key words are right. They do not judge the style of every sentence."],
   ["Captions & Subtitles", "Long noisy gaps without speech can produce an invented short line. Read the captions through."],
-  ["Big files", "The background tools, FPS Booster and Video Upscaler were tested on the 58 MB 4K video only for starting, showing the time left and stopping, not to the end."]
+  ["Big files", "The two background tools and FPS Booster were tested on the 58 MB 4K video, and Video Upscaler on the 53 MB 5-minute video, only for starting, showing the time left and stopping, not to the end."]
  ]
 }
