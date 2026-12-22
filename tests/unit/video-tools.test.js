@@ -59,7 +59,7 @@ test('translate: captions of one sentence are joined, others are not', () => {
   assert.deepEqual(groupCues([cue(0, 1, '- Hi'), cue(1, 2, '- Hello')]), [[0], [1]]);
 });
 test('translate: text is cut into sentences without losing anything', () => {
-  assert.deepEqual(sentences('Hello there. How are you? It costs 3.5 dollars!'), ['Hello there.', 'How are you?', 'It costs 3.5 dollars!']); assert.deepEqual(sentences('Wait... what?'), ['Wait...', 'what?']); assert.deepEqual(sentences('今天好。明天见。'), ['今天好。', '明天见。']); assert.deepEqual(sentences(''), []);
+  assert.deepEqual(sentences('Hello there. How are you? It costs 3.5 dollars!'), ['Hello there.', 'How are you?', 'It costs 3.5 dollars!']); assert.deepEqual(sentences('Wait... what?'), ['Wait...', 'what?']); assert.deepEqual(sentences('今天好。明天见。'), ['今天好。', '明天见。']); assert.deepEqual(sentences(''), []); assert.deepEqual(sentences('John: I am here. At 5:30 we go.'), ['John:', 'I am here.', 'At 5:30 we go.']);
   fc.assert(fc.property(fc.string({ maxLength: 400 }), (x) => { const s = sentences(x, 60); assert.equal(s.join('').replace(/\s/g, ''), x.replace(/\s/g, '')); assert.ok(s.every((p) => p.length <= 60)); }), { numRuns: 500 });
 });
 test('translate: a translation is shared over its captions, in order and complete', () => {

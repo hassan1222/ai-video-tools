@@ -76,7 +76,9 @@ export function groupCues(cues, { maxGap = 1.2, maxChars = 260, maxCues = 6 } = 
 export function sentences(text, max = 300) {
   const flat = text.replace(/\s+/g, ' ').trim(), parts = flat.match(/[^.!?…。！？।۔؟]+(?:[.!?…。！？।۔؟]+["'”’»)\]]*(?=\s|$|[^\d\s])|[.!?…](?=\d)|$)|[.!?…。！？।۔؟]+/g) ?? [], out = [];
   for (const p of parts) { const last = out.at(-1); if (last !== undefined && /\d[.]$/.test(last) && /^\d/.test(p)) out[out.length - 1] += p; else if (/^[\s.!?…。！？।۔؟]+$/.test(p) && last !== undefined) out[out.length - 1] += p.trim(); else out.push(p.trim()); }
-  return out.filter(Boolean).flatMap((s) => { const r = []; while (s.length > max) { let k = s.lastIndexOf(' ', max); if (k < max / 2) k = max; r.push(s.slice(0, k).trim()); s = s.slice(k).trim(); } if (s) r.push(s); return r; });
+  return out.filter(Boolean).flatMap((s) => { const r = []; while (s.length > max) { let k = s.lastIndexOf(' ', max); if (k < max / 2) k = max; r.push(s.slice(0, k).trim()); s = s.slice(k).trim(); } if (s) r.push(s); return r; })
+    // A name or label in front ("John: …", "Part 7: …") goes on its own, because the models sometimes leave it out.
+    .flatMap((p) => { const m = /^([^:.!?]{1,24}:)\s+(\S.*)$/su.exec(p); return m ? [m[1], m[2]] : [p]; });
 }
 /** Nothing to translate: music signs, numbers, punctuation. */
 export const isPlain = (s) => !/\p{L}/u.test(s);
