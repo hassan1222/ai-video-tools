@@ -1,14 +1,14 @@
 // Runs one ONNX model off the main thread. The runtime is loaded from a pinned CDN version.
-// {type:'load', id, model, external?:[{path,data}]} -> {type:'loaded', id, inputs, outputs}
+// {type:'load', id, model, external?:[{path,data}], ep?:'webgpu', dims?:{name:size}} -> {type:'loaded', id, inputs, outputs}
 // {type:'run', id, feeds:{name:{data,dims}}} -> {type:'result', id, outputs:{name:{data,dims}}}
 const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist';
 let ort = null, session = null;
 
-async function load({ model, external }) {
-  ort ??= await import(`${ORT}/ort.wasm.min.mjs`);
+async function load({ model, external, ep = 'wasm', dims }) {
+  ort ??= await import(`${ORT}/${ep === 'webgpu' ? 'ort.webgpu.min.mjs' : 'ort.wasm.min.mjs'}`);
   ort.env.wasm.numThreads = 1; ort.env.logLevel = 'error'; ort.env.wasm.wasmPaths = `${ORT}/`;
   session = await ort.InferenceSession.create(new Uint8Array(model), {
-    executionProviders: ['wasm'], logSeverityLevel: 3, graphOptimizationLevel: 'all',
+    executionProviders: [ep], logSeverityLevel: 3, graphOptimizationLevel: 'all', ...(dims && { freeDimensionOverrides: dims }),
     externalData: external?.map((e) => ({ path: e.path, data: new Uint8Array(e.data) })),
   });
   return { inputs: session.inputNames, outputs: session.outputNames };

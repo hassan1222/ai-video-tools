@@ -232,6 +232,8 @@ details.more[open] > summary { margin-bottom: 14px; }
 .scales { display: inline-flex; gap: 6px; }
 .fromto { font-weight: 600; } .fromto span { color: var(--mu); font-weight: 400; }
 
+body[data-page="fps"] .panel .row { margin-bottom: 14px; }
+
 /* ---------- background remover ---------- */
 .stage { position: relative; align-self: center; width: 100%; max-width: min(100%, calc((100dvh - 424px) * var(--ar, 1.3333))); margin: 0 auto; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: var(--ar, 4 / 3); }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: manipulation; }

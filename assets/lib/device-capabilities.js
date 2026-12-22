@@ -33,7 +33,7 @@ export async function detectCapabilities(env = globalThis) {
 
 /**
  * Decide, per tool, whether it can run and what to warn about. Pure function of the capabilities object.
- * @returns {{captions, upscaler, remover}} each { ok: boolean, reasons: string[] (blockers), warnings: string[], mode?: string }
+ * @returns {{captions, upscaler, remover, subtitles, fps}} each { ok: boolean, reasons: string[] (blockers), warnings: string[], mode?: string }
  */
 export function assessSupport(c) {
   const verdict = () => ({ ok: true, reasons: [], warnings: [] });
@@ -77,7 +77,17 @@ export function assessSupport(c) {
   if (subtitles.ok && !c.encode?.h264) subtitles.warnings.push('MP4 (H.264) encoding is not available here, so the result will be a WebM file.');
   if (mobile) subtitles.warnings.push('Phones can run out of memory on long or large videos. Try short clips.');
   warnMemory(subtitles, 'burning in subtitles');
-  return { captions, upscaler, remover, subtitles };
+  // FPS booster: the video pipeline of the upscaler plus the AI model.
+  const fps = verdict();
+  need(fps, c.wasm?.supported && c.workers?.worker && c.workers?.moduleWorker, 'This browser cannot run the AI model. Use the latest Chrome or Edge.');
+  need(fps, c.webgl2, 'This browser does not support WebGL 2, which the FPS booster needs.');
+  need(fps, c.webcodecs?.videoDecoder && c.webcodecs?.videoEncoder && c.webcodecs?.videoFrame, 'This browser does not support WebCodecs video, which the FPS booster needs. Use the latest Chrome or Edge.');
+  if (fps.ok) need(fps, c.encode && (c.encode.h264 || c.encode.vp9 || c.encode.av1), 'This browser cannot encode video at HD sizes.');
+  if (!c.webgpu?.adapter) fps.warnings.push('No graphics chip access here (WebGPU), so the AI runs on the processor. It works, but it is slower: start with a short clip.');
+  if (fps.ok && !c.encode?.h264) fps.warnings.push('MP4 (H.264) encoding is not available here, so the result will be a WebM file.');
+  if (mobile) fps.warnings.push('Phones can run out of memory on long or large videos. Try short clips.');
+  warnMemory(fps, 'the FPS booster');
+  return { captions, upscaler, remover, subtitles, fps };
 }
 
 /** One readable message when a tool cannot run, or null. */

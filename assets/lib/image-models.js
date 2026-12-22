@@ -3,6 +3,8 @@ const hf = (repo, rev, path) => `https://huggingface.co/${repo}/resolve/${rev}/$
 export const MODELS = {
   // Real-ESRGAN "general x4v3" (BSD-3-Clause). Ships with the site (4.9 MB).
   esrgan: { label: 'enlarger', files: [{ url: new URL('../models/realesrgan-x4v3.onnx', import.meta.url).href, sha256: '83adcbbe5f96dc323c839abef6ca540e719bbdbd4c1bc91ffc7526f83073bedf', size: 4876654 }] },
+  // RIFE 4.25 lite (MIT): finds how things move between two video frames. Ships with the site (11 MB).
+  rife: { label: 'motion model', files: [{ url: new URL('../models/rife-motion.onnx', import.meta.url).href, sha256: '2ec0537ff013b56c9a5f403fa08a77ee2f00004e8b79dbef09eb39f6ac15c038', size: 11425398 }] },
   // SCUNet blind real-world denoiser, PSNR variant (Apache-2.0). Weights are in a second file.
   scunet: {
     label: 'noise remover', workerBytes: 77e6,

@@ -6,6 +6,7 @@ Free tools that run **entirely in the browser** (no server, no upload):
 |---|---|---|
 | Captions & Subtitles | `/captions/` | Drop a video/audio file → Whisper writes the captions → edit → either burn them into the video (size, position, look, animation, live preview) or download SRT / VTT / TXT. `/subtitles/` redirects here. |
 | Video Upscaler | `/upscaler/` | Drop a video → best scale picked automatically → GPU upscale to real 4K (3840×2160 where the source allows), sharpened for visible detail, audio kept → before/after video slider → download |
+| AI FPS Booster | `/fps-booster/` | Drop a video → pick 60, 90 or 120 fps → AI (RIFE) draws the in-between frames, audio kept → before/after slider with slow motion → download |
 | Background Remover | `/remover/` | Drop a photo → the background is removed automatically → click to bring objects back (or remove them), or use the Paint back / Erase brush for text and fine detail → download PNG |
 
 It is a static site: host the folder on GitHub Pages, Cloudflare Pages or anything else. Change the site name in
@@ -36,6 +37,10 @@ Then open http://localhost:8080 . The first use of captions and the background r
 - **Upscaler**: demux/decode/encode with WebCodecs (mediabunny); each frame is resampled on the GPU (WebGL2,
   Lanczos‑3 + halo‑limited sharpening). Output is H.264 MP4 when the browser can encode it, otherwise VP9/WebM.
   Audio is passed through untouched.
+- **FPS booster**: RIFE 4.25 lite (MIT, 11 MB, `assets/models/rife-motion.onnx`) looks at a small copy of each pair of frames and returns
+  the motion between them, not a picture. WebGL then moves the full-size frames along that motion, so the output stays sharp and the AI
+  step costs the same for 720p and 4K. WebGPU when it passes a self-test, otherwise several CPU workers. Scene cuts are detected (motion
+  that explains nothing) and held instead of morphed. `scripts/models/make-rife-motion.py` rebuilds the model file.
 
 - **Background remover**: SlimSAM (Segment Anything, Apache-2.0, ~14 MB quantised) runs in a Web Worker and studies the
   photo once; each click then returns 3 candidate masks (part / bigger part / whole object). Clicks on new places add

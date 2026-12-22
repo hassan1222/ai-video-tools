@@ -5,6 +5,7 @@ export const SITE_NAME = 'All Free AI Tools';
 const I = {
   captions: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.2a2 2 0 1 0 0 3.6M16.5 10.2a2 2 0 1 0 0 3.6"/>',
   upscaler: '<path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/>',
+  smooth: '<rect x="2.5" y="7" width="8" height="10" rx="2"/><path d="M13.5 7v10M17 8.5v7M20.5 10v4"/>',
   remover: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1-4 3.8-6 7.5-6s6.5 2 7.5 6"/>',
   compress: '<path d="M4 14h6v6M20 10h-6V4M14 10l6-6M10 14l-6 6"/>',
   passport: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="2.8"/><path d="M8 17c1-1.8 2-2.6 4-2.6s3 .8 4 2.6"/>',
@@ -27,6 +28,7 @@ export const CATEGORIES = [['video', 'Video'], ['image', 'Image'], ['audio', 'Au
 export const TOOLS = [
   { id: 'captions', icon: 'captions', cat: 'video', href: 'captions/', name: 'Captions & Subtitles', long: 'Captions & Subtitles Generator', desc: 'Write captions automatically. Download them or put them on the video.', ready: true },
   { id: 'upscaler', icon: 'upscaler', cat: 'video', href: 'upscaler/', name: 'Video Upscaler', long: 'Video Upscaler to 4K', desc: 'Sharpen and enlarge low-resolution video, up to 4K.', ready: true },
+  { id: 'fps', icon: 'smooth', cat: 'video', href: 'fps-booster/', name: 'FPS Booster', long: 'AI FPS Booster (30 to 60, 90 or 120 fps)', desc: 'AI draws new in-between frames, so choppy video plays smoothly.', ready: true },
   { id: 'remover', icon: 'remover', cat: 'image', href: 'remover/', name: 'Background Remover', long: 'Background Remover', desc: 'Removes the background by itself. Paint back what you want to keep.', ready: true },
   { id: 'blur', icon: 'face', cat: 'image', href: 'face-blur/', name: 'Face Blur', long: 'Face Blur for Photos and Videos', desc: 'Finds every face for you. Choose who to blur, in photos and videos.', ready: true },
   { id: 'imgup', icon: 'enlarge', cat: 'image', href: 'image-upscaler/', name: 'Image Upscaler', long: 'Image Upscaler', desc: 'Make small photos 2× or 4× bigger and sharper.', ready: true },

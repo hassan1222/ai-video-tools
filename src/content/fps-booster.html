@@ -1,0 +1,53 @@
+  <main class="wrap tool" id="app" data-phase="idle">
+    <section class="start" id="start">
+      <h1>Turn 30 fps video into smooth 60, 90 or 120 fps</h1>
+      <p class="sub">Drop a video. AI draws new frames between the ones you have, so movement looks smooth.</p>
+      <div id="error" class="error" role="alert" hidden></div>
+      <label class="drop" id="zone" tabindex="0">
+        <span class="pick">Choose a video</span>
+        <span class="or">or drag and drop it here</span>
+        <small class="mo">MP4 · MOV · WebM · audio is kept · 100% on your device</small>
+        <input type="file" id="file" accept="video/*,.mkv,.mov">
+      </label>
+      <p class="note" id="note" hidden></p>
+      <div class="badges"><span class="badge">No upload</span><span class="badge">No watermark</span><span class="badge">Real AI frames, not blending</span></div>
+    </section>
+
+    <section id="work" hidden>
+      <div class="compare" id="compare" data-mode="original" aria-label="Original and smooth video. Drag to compare.">
+        <div class="pane before"><video id="vb" muted playsinline preload="auto" controls></video></div>
+        <div class="pane after" id="pane-after" hidden><video id="va" playsinline preload="auto"></video></div>
+        <span class="tag l" id="tag-before">Original</span>
+        <span class="tag r" id="tag-after" hidden>Smooth</span>
+        <div class="handle" id="handle" hidden></div>
+      </div>
+      <div class="panel">
+        <div class="row">
+          <div class="fromto" id="fromto"></div>
+          <div class="scales" id="rates" role="group" aria-label="New frame rate"></div>
+        </div>
+        <div class="done" id="choose" hidden>
+          <span class="ok" id="choose-text"></span>
+          <span class="actions"><button class="btn big" id="go" type="button">Make it smooth</button><button class="btn secondary" id="other" type="button">Another video</button></span>
+        </div>
+        <div id="progress-box" hidden>
+          <div class="bar" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
+          <p class="status" id="status" role="status"></p>
+          <button class="linkbtn" id="cancel" type="button">Cancel</button>
+        </div>
+        <div class="pbar" id="pbar" hidden>
+          <button class="btn secondary" id="pp" type="button" aria-label="Play">▶</button>
+          <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+          <span id="time">0:00 / 0:00</span>
+          <button class="chip" id="slow" type="button" aria-pressed="false" title="Play both videos at a quarter of the speed, so the new frames are easy to see">Slow ¼×</button>
+        </div>
+        <div class="done" id="done" hidden>
+          <span class="ok" id="done-text"></span>
+          <span class="actions">
+            <button class="btn big" id="save" type="button">⬇ Download</button>
+            <button class="btn secondary" id="again" type="button">Another video</button>
+          </span>
+        </div>
+      </div>
+    </section>
+  </main>

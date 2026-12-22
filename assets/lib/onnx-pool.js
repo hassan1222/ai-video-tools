@@ -29,9 +29,10 @@ export class OnnxPool {
     const id = next++;
     return new Promise((resolve, reject) => { this.pending.set(id, { resolve, reject, worker: w, isRun }); w.postMessage({ ...msg, id }, transfer || []); });
   }
-  /** Load the same model into every worker. `model` is an ArrayBuffer; `external` is [{path, data}] for models with a separate weights file. */
-  async load(model, external) {
-    const r = await Promise.all(this.workers.map((w) => this.#send(w, { type: 'load', model, external }, null, false)));
+  /** Load the same model into every worker. `model` is an ArrayBuffer; `external` is [{path, data}] for models with a separate weights file.
+   *  `opts.ep: 'webgpu'` runs on the graphics chip; `opts.dims` fixes named sizes in the model ahead of time. */
+  async load(model, external, opts) {
+    const r = await Promise.all(this.workers.map((w) => this.#send(w, { type: 'load', model, external, ...opts }, null, false)));
     this.inputs = r[0].inputs; this.outputs = r[0].outputs; return r[0];
   }
   #pump() {

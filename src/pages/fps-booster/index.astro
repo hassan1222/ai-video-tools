@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Guide from '../../layouts/Guide.astro';
+import main from '../../content/fps-booster.html?raw';
+import { GUIDES } from '../../data/guides.mjs';
+import { pageSchema } from '../../data/schema.mjs';
+const g = GUIDES.fps;
+---
+<Base title={'Free AI FPS Booster – Convert 30 fps Video to 60, 90 or 120 fps (No Upload)'} description={'Make choppy video smooth for free. AI frame interpolation turns 24 or 30 fps into 60, 90 or 120 fps in your browser. Sound is kept and nothing is uploaded.'} page="fps" base="../" path="fps-booster/" script="app.js" schema={pageSchema("fps", g.faq, g.steps)}>
+  <Fragment set:html={main} />
+  <Guide id="fps" />
+</Base>
