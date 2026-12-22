@@ -55,6 +55,7 @@ test('translate: languages are recognised', () => {
 const cue = (start, end, text) => ({ start, end, text });
 test('translate: captions of one sentence are joined, others are not', () => {
   assert.deepEqual(groupCues([cue(0, 1, 'And so my fellow'), cue(1, 2, 'Americans, ask not.'), cue(2, 3, 'Yes.'), cue(6, 7, 'later on'), cue(9, 10, 'much later')]), [[0, 1], [2], [3], [4]]);
+  assert.deepEqual(groupCues([cue(0, 1, '♪ ♪'), cue(1, 2, '100%'), cue(2, 3, 'Where are'), cue(3, 4, 'you?')]), [[0], [1], [2, 3]]);
   assert.deepEqual(groupCues([cue(0, 1, '- Hi'), cue(1, 2, '- Hello')]), [[0], [1]]);
 });
 test('translate: text is cut into sentences without losing anything', () => {

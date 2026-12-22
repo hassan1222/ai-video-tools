@@ -67,7 +67,7 @@ export function groupCues(cues, { maxGap = 1.2, maxChars = 260, maxCues = 6 } = 
   const out = []; let cur = [], chars = 0;
   cues.forEach((c, i) => {
     const prev = cues[i - 1], text = c.text.trim();
-    if (cur.length && (c.start - prev.end > maxGap || chars + text.length > maxChars || cur.length >= maxCues || ENDS.test(prev.text.trim()) || /^[-–♪[(]/.test(text))) { out.push(cur); cur = []; chars = 0; }
+    if (cur.length && (c.start - prev.end > maxGap || chars + text.length > maxChars || cur.length >= maxCues || isPlain(text) || isPlain(prev.text) || ENDS.test(prev.text.trim()) || /^[-–♪[(]/.test(text))) { out.push(cur); cur = []; chars = 0; }
     cur.push(i); chars += text.length;
   });
   if (cur.length) out.push(cur); return out;
