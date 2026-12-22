@@ -23,6 +23,6 @@ export function partAfter(keep, t) { let lo = 0, hi = keep.length; while (lo < h
 /** Where the frame a..b goes: { start, duration } in the new video, or null when it is cut. */
 export function moveFrame(keep, a, b) {
   const p = partAfter(keep, a); if (!p || p.start >= b) return null;
-  const s = Math.max(a, p.start), e = Math.min(b, p.end); return e - s > 1e-4 ? { start: p.at + s - p.start, duration: e - s } : null;
+  const s = Math.max(a, p.start), e = Math.min(b, p.end); return e - s > 0.004 ? { start: p.at + s - p.start, duration: e - s } : null;
 }
 export const total = (keep) => { const l = keep.at(-1); return l ? l.at + l.end - l.start : 0; };

@@ -14,6 +14,7 @@
   ["Subtitle Translator", "A broken video was accepted, and the problem came up only after choosing the languages.", "The file is checked as soon as it is chosen."],
   ["Subtitle Translator", "Short Spanish, Turkish and Polish captions were not recognised or were taken for Czech.", "Better language recognition, tested on 19 languages."],
   ["Subtitle Translator", "Captions with only music signs or numbers were mixed into the sentence next to them.", "They now always stay as they are."],
+  ["Silence Remover", "Tiny useless frames (under 1 ms) were left at some cuts.", "They are left out."],
   ["All tools", "In the guide under each tool a space was missing between a step's name and its text.", "Fixed on all pages."]
  ],
  "limits": [

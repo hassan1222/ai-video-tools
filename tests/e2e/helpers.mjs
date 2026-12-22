@@ -88,9 +88,9 @@ export function psnr(file, refFile, { vflip = false } = {}) {
   return m[1] === 'inf' ? Infinity : Number(m[1]);
 }
 
-/** Decode every frame; returns ffmpeg's error output (empty string = the file is clean). */
+/** Decode every frame, keeping its exact time (rounding to the frame rate would report frames of uneven length as errors); returns ffmpeg's error output (empty string = the file is clean). */
 export function decodeErrors(file) {
-  const r = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-f', 'null', '-'], { encoding: 'utf8' });
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-fps_mode', 'passthrough', '-enc_time_base:v', '1:90000', '-f', 'null', '-'], { encoding: 'utf8' });
   return (r.stderr || '').trim();
 }
 
