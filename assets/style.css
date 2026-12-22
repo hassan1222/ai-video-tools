@@ -56,7 +56,7 @@ nav.main a, .navbtn { color: var(--mu); text-decoration: none; font: 500 14px/1 
 nav.main a:hover, .navbtn:hover, .navbtn[aria-expanded="true"] { color: var(--tx); background: var(--s2); }
 .cats { display: contents; }
 .menu-wrap { position: static; }
-.mega { position: absolute; top: calc(100% - 4px); left: 48px; width: min(960px, calc(100vw - 96px)); background: var(--s1); border: 1px solid var(--ln); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; z-index: 40; }
+.mega { position: absolute; top: calc(100% - 4px); left: 48px; width: min(960px, calc(100vw - 96px)); background: var(--s1); border: 1px solid var(--ln); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden auto; max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overscroll-behavior: contain; z-index: 40; }
 .mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; padding: 26px 30px 20px; }
 .mcol { display: flex; flex-direction: column; gap: 4px; }
 .mcol .mo { margin-bottom: 8px; }

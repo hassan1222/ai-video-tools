@@ -40,57 +40,58 @@
     "verdicts": [
       "Auto Captions! works, with limitsRunning on the CPU on one thread: expect about 0.7x real time (a 10 minute video takes roughly 7 minutes).",
       "Video Upscaler✓ should work",
+      "FPS Booster! works, with limitsNo graphics chip access here (WebGPU), so the AI runs on the processor. It works, but it is slower: start with a short clip.",
       "Background Remover✓ should work",
       "Burn-in Subtitles! works, with limitsRunning on the CPU on one thread: expect about 0.7x real time (a 10 minute video takes roughly 7 minutes)."
     ],
-    "at": "2026-12-18T16:42:59.697Z"
+    "at": "2026-12-22T16:29:06.142Z"
   },
   "no-module-workers-/captions/": {
     "phase": "error",
     "message": "This browser can't run the AI worker (Module workers are not supported). Try the latest Chrome, Edge, Firefox or Safari,",
     "uncaught": [],
-    "at": "2026-12-18T16:43:00.520Z"
+    "at": "2026-12-22T16:29:06.857Z"
   },
   "no-module-workers-/remover/": {
     "phase": "error",
     "message": "This browser can't run the AI worker (Module workers are not supported). Try the latest Chrome, Edge, Firefox or Safari.",
     "uncaught": [],
-    "at": "2026-12-18T16:43:00.744Z"
+    "at": "2026-12-22T16:29:07.074Z"
   },
   "no-offscreencanvas": {
     "phase": "error",
-    "at": "2026-12-18T16:43:00.965Z"
+    "at": "2026-12-22T16:29:07.388Z"
   },
   "no-cache-storage": {
     "phase": "ready",
     "error": null,
-    "at": "2026-12-18T16:43:01.530Z"
+    "at": "2026-12-22T16:29:08.062Z"
   },
   "device-iPhone 13": {
     "overflow": [],
-    "at": "2026-12-18T16:43:03.970Z"
+    "at": "2026-12-22T16:29:10.723Z"
   },
   "device-Pixel 7": {
     "overflow": [],
-    "at": "2026-12-18T16:43:05.839Z"
+    "at": "2026-12-22T16:29:12.649Z"
   },
   "device-iPad (gen 7)": {
     "overflow": [],
-    "at": "2026-12-18T16:43:07.733Z"
+    "at": "2026-12-22T16:29:14.670Z"
   },
   "cpu-throttle-upscaler": {
     "1": {
-      "seconds": 2.542,
+      "seconds": 3.118,
       "phase": "done"
     },
     "4": {
-      "seconds": 4.672,
+      "seconds": 4.298,
       "phase": "done"
     },
     "6": {
-      "seconds": 6.046,
+      "seconds": 5.553,
       "phase": "done"
     },
-    "at": "2026-12-18T16:43:21.556Z"
+    "at": "2026-12-22T16:29:28.335Z"
   }
 }

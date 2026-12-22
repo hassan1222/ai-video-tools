@@ -49,3 +49,10 @@ test('captions: an audio-only file disables the video tab', async () => {
   await page.waitForSelector('#app[data-phase="ready"]', { timeout: 30_000 });
   assert.equal(await page.isDisabled('#tab-video'), true);
 });
+test('the Tools menu can be scrolled to its last link on a laptop, a tablet and a phone', async () => {
+  for (const [width, height] of [[1280, 720], [820, 1100], [390, 800]]) {
+    const { page } = await openPage(ctx, '/'); await page.setViewportSize({ width, height }); await page.click('#tools-btn');
+    const r = await page.evaluate(() => { const m = document.querySelector('#tools-menu'); m.scrollTop = 1e6; const b = m.querySelector('.mfoot a').getBoundingClientRect(); return { top: b.top, bottom: b.bottom, h: innerHeight }; });
+    assert.ok(r.top > 0 && r.bottom <= r.h, `${width}x${height}: ${JSON.stringify(r)}`); await page.close();
+  }
+});

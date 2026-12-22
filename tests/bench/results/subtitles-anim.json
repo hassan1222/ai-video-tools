@@ -147,7 +147,7 @@
     ],
     "p1": 0.3111545138888889,
     "p2": 0.4682792721518988,
-    "at": "2026-12-18T12:15:25.558Z"
+    "at": "2026-12-22T16:15:45.183Z"
   },
   "whole-small-none": {
     "cues": 10,
@@ -160,64 +160,64 @@
     "cues": 10,
     "missing": [],
     "extra": [],
-    "seconds": 0.758,
-    "at": "2026-12-18T12:08:28.627Z"
+    "seconds": 0.738,
+    "at": "2026-12-22T16:06:57.720Z"
   },
   "whole-small-pop": {
     "cues": 10,
     "missing": [],
     "extra": [],
-    "seconds": 0.784,
-    "at": "2026-12-18T12:08:41.647Z"
+    "seconds": 0.72,
+    "at": "2026-12-22T16:07:11.237Z"
   },
   "whole-small-fade": {
     "cues": 10,
     "missing": [],
     "extra": [],
-    "seconds": 0.688,
-    "at": "2026-12-18T12:08:46.687Z"
+    "seconds": 0.659,
+    "at": "2026-12-22T16:07:16.599Z"
   },
   "whole-medium-none": {
     "cues": 20,
     "missing": [],
     "extra": [],
-    "seconds": 7.755,
-    "at": "2026-12-18T12:09:15.859Z"
+    "seconds": 7.972,
+    "at": "2026-12-22T16:07:53.741Z"
   },
   "whole-medium-highlight": {
     "cues": 20,
     "missing": [],
     "extra": [],
-    "seconds": 8.867,
-    "at": "2026-12-18T12:09:46.686Z"
+    "seconds": 8.108,
+    "at": "2026-12-22T16:08:26.516Z"
   },
   "whole-medium-pop": {
     "cues": 20,
     "missing": [],
     "extra": [],
-    "seconds": 8.477,
-    "at": "2026-12-18T12:10:47.296Z"
+    "seconds": 8.175,
+    "at": "2026-12-22T16:09:32.984Z"
   },
   "whole-medium-fade": {
     "cues": 20,
     "missing": [],
     "extra": [],
-    "seconds": 7.842,
-    "at": "2026-12-18T12:11:12.113Z"
+    "seconds": 8.194,
+    "at": "2026-12-22T16:10:01.055Z"
   },
   "whole-large": {
-    "seconds": 159.275,
+    "seconds": 172.911,
     "miss": [],
     "extra": [],
-    "at": "2026-12-18T12:15:00.517Z"
+    "at": "2026-12-22T16:15:18.163Z"
   },
   "ai-long": {
     "cues": 59,
-    "seconds": 37.594,
+    "seconds": 39.091,
     "covered": 173.65499999999997,
     "maxGap": 1.1849999999999952,
     "dur": 180,
-    "at": "2026-12-18T12:17:02.789Z"
+    "at": "2026-12-22T16:16:31.559Z"
   },
   "reported-video": {
     "cues": 19,
@@ -231,14 +231,14 @@
     "cues": 10,
     "missing": [],
     "extra": [],
-    "seconds": 0.71,
-    "at": "2026-12-18T12:08:35.111Z"
+    "seconds": 0.638,
+    "at": "2026-12-22T16:07:04.238Z"
   },
   "whole-medium-line": {
     "cues": 20,
     "missing": [],
     "extra": [],
-    "seconds": 7.596,
-    "at": "2026-12-18T12:10:16.380Z"
+    "seconds": 9.172,
+    "at": "2026-12-22T16:08:59.746Z"
   }
 }
