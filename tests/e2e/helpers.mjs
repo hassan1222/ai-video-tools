@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 import { execFileSync, spawnSync, spawn } from 'node:child_process';
-import { mkdirSync, readFileSync, existsSync, renameSync } from 'node:fs';
+import { mkdirSync, readFileSync, existsSync, renameSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer } from '../serve.mjs';
@@ -56,6 +56,8 @@ export async function start({ webgpu = false, profile = null, cdn = true, args: 
       const code = await new Promise((ok) => { const c = spawn('curl', ['-sSL', '--fail', '--retry', '6', '--retry-all-errors', '--retry-delay', '10', '-o', part, u.href]); c.on('close', ok); });
       if (code) return route.fulfill({ status: 404, body: '', headers: { 'access-control-allow-origin': '*' } }); renameSync(part, file);
     }
+    // One reply this big closes the whole test browser (the 135 MB colour model did), so those come over the network; the browser profile keeps them.
+    if (statSync(file).size > 100e6) return route.continue();
     route.fulfill({ body: readFileSync(file), contentType: 'application/octet-stream', headers: { 'access-control-allow-origin': '*' } });
   });
   return { server, context, url: server.url, async close() { await context.close(); await server.close(); } };
