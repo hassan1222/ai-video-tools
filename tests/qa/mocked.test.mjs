@@ -41,6 +41,14 @@ test('captions: model download progress is shown while downloading', async () =>
   assert.match(await page.textContent('#status'), /\d+(\.\d)? (MB|KB)/);
   await page.waitForSelector(CAP_END, { timeout: 30_000 });
 });
+test('captions: a video chosen before the caption file is fully read still gets those captions', async () => {
+  const { page } = await openPage(ctx, '/captions/');
+  await page.evaluate(() => { const text = File.prototype.text; File.prototype.text = async function () { await new Promise((ok) => setTimeout(ok, 700)); return text.call(this); }; });
+  await page.setInputFiles('#srt', { name: 'mine.srt', mimeType: 'application/x-subrip', buffer: Buffer.from('1\n00:00:00,500 --> 00:00:02,000\nMy own line\n') });
+  await page.setInputFiles('#file', cap.mp4);
+  await page.waitForSelector(CAP_END, { timeout: 20_000 }); await page.waitForTimeout(1000);
+  assert.equal(await cuesText(page), 'My own line'); assert.equal(await page.isVisible('#create'), true);
+});
 test('captions: a failed model download shows a clear message and RETRY WORKS without reloading the page', async () => {
   await mock({ failLoad: 'Failed to fetch' }); const { page } = await openPage(ctx, '/captions/');
   assert.equal(await drop(page, cap.mp4, CAP_END), 'error');

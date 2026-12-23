@@ -142,7 +142,7 @@ function renderCues(autoscroll) {
 function updateCreate() { el.create.disabled = !(usable().length && ['ready', 'done'].includes(el.app.dataset.phase)); }
 
 /* ---------- own subtitle file ---------- */
-async function loadOwn(file) {
+async function readOwn(file) {
   if (!file) return;
   let cues = [];
   try { cues = parseSubtitles(await file.text()); } catch { /* handled below */ }
@@ -161,6 +161,8 @@ async function loadOwn(file) {
   phase('ready'); setStatus(`<b>${cues.length} ${cues.length === 1 ? 'line' : 'lines'}</b> loaded from ${file.name.replace(/[<>&]/g, '')}. Check them, then choose what to do.`, 1);
   show(el.cancel, false); updateCreate(); paint();
 }
+/** Reading a caption file takes a moment. A video chosen meanwhile waits for it (see start), so the captions are never missed. */
+function loadOwn(file) { return (state.importing = readOwn(file).catch(console.error)); }
 const pickOwn = () => { const i = $('#srt'); i.value = ''; i.click(); };
 $('#own').onclick = pickOwn; $('#own2').onclick = pickOwn; $('#own3').onclick = pickOwn;
 $('#srt').addEventListener('change', (e) => loadOwn(e.target.files[0]));
@@ -168,6 +170,7 @@ $('#srt').addEventListener('change', (e) => loadOwn(e.target.files[0]));
 /* ---------- the main flow ---------- */
 function setVideo(url) { el.video.src = url; el.video.load(); }
 async function start(file, supported) {
+  const pick = (state.pick = {}); await state.importing; if (pick !== state.pick) return;      // a newer video was chosen while the captions were read
   state.abort?.abort(); state.job?.cancel()?.catch?.(() => {});
   const runId = ++state.runId;
   const abort = (state.abort = new AbortController());
