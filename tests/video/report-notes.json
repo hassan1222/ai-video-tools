@@ -17,6 +17,7 @@
   ["Subtitle Translator", "In a file with 300 captions the AI often left out a label at the start of a line, such as \"Number 77:\".", "A label or a speaker's name in front is now translated on its own."],
   ["Captions & Subtitles", "When your own caption file and the video were added right after each other, the captions were sometimes ignored.", "The video now waits until the caption file is read."],
   ["Video Upscaler, FPS Booster", "In some browser versions, wide colour and HDR videos (newer phones) came out with washed-out colours.", "The colours now match the original."],
+  ["Video Background Remover, Video Background Blur", "In a clip with three people, one of them lost half of the body in some frames, and parked cars could be kept as if they were people.", "A better AI model (PP-MattingV2) keeps whole people, and shapes without a person in them are removed."],
   ["Silence Remover", "Tiny useless frames (under 1 ms) were left at some cuts.", "They are left out."],
   ["All tools", "With the new tools, the Tools menu was longer than the screen and could not be scrolled, so the last tools could not be reached from it.", "The menu scrolls on laptops, tablets and phones."],
   ["All tools", "In the guide under each tool a space was missing between a step's name and its text.", "Fixed on all pages."]

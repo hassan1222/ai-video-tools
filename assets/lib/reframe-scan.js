@@ -27,7 +27,7 @@ export async function lookThrough(file, { signal, onProgress }) {
       if (!faces.length && !bodyFailed) {
         try {
           body ??= await openModel('selfie', { workers: 1, signal });
-          const S = 256, c = new OffscreenCanvas(S, S).getContext('2d', { willReadFrequently: true }); c.drawImage(canvas, 0, 0, S, S); const d = c.getImageData(0, 0, S, S).data, n = S * S, x = new Float32Array(3 * n);
+          const S = 256, c = new OffscreenCanvas(S, S).getContext('2d', { willReadFrequently: true }); c.imageSmoothingQuality = 'high'; c.drawImage(canvas, 0, 0, S, S); const d = c.getImageData(0, 0, S, S).data, n = S * S, x = new Float32Array(3 * n);
           for (let i = 0; i < n; i++) { x[i] = d[i * 4] / 255; x[n + i] = d[i * 4 + 1] / 255; x[2 * n + i] = d[i * 4 + 2] / 255; }
           const r = await body.run({ [body.inputs[0]]: { data: x, dims: [1, 3, S, S] } }), m = bodyCentre(r[body.outputs[0]].data, S, S); look.body = m && { x: m.x * video.width, y: m.y * video.height };
         } catch (e) { if (signal.aborted) throw e; console.warn('Body finder not used:', e); bodyFailed = true; }

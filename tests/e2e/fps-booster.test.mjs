@@ -52,8 +52,10 @@ test('30 to 60 fps: right count, same length, sound kept, and the new frames mat
   const ai = newFramesPsnr(out, f('true60.mp4')), blend = newFramesPsnr(f('blend.mp4'), f('true60.mp4'));
   t.diagnostic(`new frames vs the real ones: AI ${ai} dB, blending ${blend} dB; ${r.device}, ${r.seconds.toFixed(1)} s`);
   assert.ok(ai > 27, `AI frames ${ai} dB`); assert.ok(ai > blend + 4, `AI ${ai} vs blending ${blend}`);
-  await page.click('#slow'); await page.click('#pp'); await page.waitForFunction(() => document.querySelector('#va').currentTime > 0.05);
-  assert.equal(await page.evaluate(() => document.querySelector('#va').playbackRate), 0.25);
+  const now = () => page.evaluate(() => { const [a, b] = ['#va', '#vb'].map((q) => document.querySelector(q)); return { rate: [a.playbackRate, b.playbackRate], paused: a.paused, muted: a.muted, pressed: document.querySelector('#slow').getAttribute('aria-pressed') }; });
+  await page.waitForFunction(() => document.querySelector('#va').currentTime > 0.05);                 // plays by itself, in slow motion
+  assert.deepEqual(await now(), { rate: [0.25, 0.25], paused: false, muted: true, pressed: 'true' });
+  await page.click('#slow'); assert.deepEqual(await now(), { rate: [1, 1], paused: false, muted: false, pressed: 'false' }); await page.click('#slow');
   await page.click('#pp'); await page.screenshot({ path: join(OUT, 'fps-done.png') });
   await page.click('#rates [data-fps="90"]'); assert.ok(await page.isVisible('#go'), 'another rate can be made from the same video');
   await page.close();

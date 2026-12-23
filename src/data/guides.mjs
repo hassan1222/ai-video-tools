@@ -223,9 +223,9 @@ GUIDES.vblurbg = {
 };
 GUIDES.reframe = {
   answer: 'Auto Reframe turns a wide video into a vertical or square one and keeps the person in the picture. An AI finds faces, follows the main person and moves the frame smoothly. It runs in your browser, with no upload.',
-  steps: [['Add a video', 'Drop an MP4, MOV or WebM file.'], ['Wait while people are found', 'The whole video is looked through once.'], ['Pick the shape', '9:16 for Shorts, Reels and TikTok, 4:5 or 1:1 for posts, 16:9 for wide.'], ['Choose who to follow', 'If there are several people, leave it on Automatic or pick one.'], ['Download', 'The new video keeps its sound.']],
+  steps: [['Add a video', 'Drop an MP4, MOV or WebM file.'], ['Wait while people are found', 'The whole video is looked through once.'], ['Pick the shape', '9:16 for Shorts, Reels and TikTok, 4:5 or 1:1 for posts, 16:9 for wide.'], ['Choose who to follow', 'If there are several people, leave it on Automatic or pick one.'], ['Move the box if you like', 'Drag the green box, or use the slider. It keeps following the person, or stays still if you choose that.'], ['Download', 'The new video keeps its sound.']],
   good: ['Interviews, podcasts, talks and vlogs', 'Making short vertical clips from long wide videos', 'Videos with cuts: the frame jumps at a cut instead of sliding'],
-  limits: ['The sides of the picture are cut off, so wide text or two people far apart may not fit.', 'If no person is found, the middle of the picture is kept.', 'Nothing is enlarged: a 1920×1080 video becomes 608×1080. Use the Video Upscaler if you need more.', CHROME],
+  limits: ['The sides of the picture are cut off, so wide text or two people far apart may not fit.', 'If no person is found, the middle of the picture is kept, and you can drag the box to another part.', 'Nothing is enlarged: a 1920×1080 video becomes 608×1080. Use the Video Upscaler if you need more.', CHROME],
   faq: [free, privacy, ['What size is the result?', 'The largest piece of that shape that fits in your video. A 1920×1080 video gives 608×1080 at 9:16.'], ['Can I choose which person is followed?', 'Yes. When more than one person is found, a list lets you pick.']],
   related: ['captions', 'upscaler'],
 };

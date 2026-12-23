@@ -17,5 +17,6 @@ ${tools.map((t) => {
 ## Privacy
 Every tool processes files inside the visitor's browser. Some tools download a small AI model the first time and keep it in the browser.
 - [Privacy](${SITE_URL}/privacy/)
+- [Credits](${SITE_URL}/credits/)
 `;
 export const GET = () => new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8' } });

@@ -13,6 +13,12 @@ const g = GUIDES.reframe;
       <div class="ctl-h">New shape</div>
       <div class="seg" id="shape" role="group" aria-label="New shape"><button class="chip" type="button" data-val="9:16" aria-pressed="true">9:16</button><button class="chip" type="button" data-val="4:5" aria-pressed="false">4:5</button><button class="chip" type="button" data-val="1:1" aria-pressed="false">1:1</button><button class="chip" type="button" data-val="16:9" aria-pressed="false">16:9</button></div>
       </div>
+      <div class="fixcard" id="box-card" hidden>
+        <div class="ctl-h">Move the box</div>
+        <div class="boxslide"><span class="mo" id="box-a">Left</span><input type="range" id="boxpos" min="0" max="1000" value="500" step="1" aria-label="Move the box left or right" class="grow"><span class="mo" id="box-b">Right</span></div>
+        <div class="seg" id="stay" role="group" aria-label="How the box moves"><button class="chip" type="button" data-val="follow" aria-pressed="true">Follow the person</button><button class="chip" type="button" data-val="still" aria-pressed="false">Stay still</button></div>
+        <button class="linkbtn" id="box-reset" type="button" hidden>Put it back</button>
+      </div>
       <div class="fixcard" id="who-card" hidden><div class="ctl-h">Who to follow</div><ul class="facelist" id="who"></ul></div>
     </div>
   </VideoTool>

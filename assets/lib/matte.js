@@ -1,8 +1,9 @@
-// Person cut-out for video (MODNet): finds the person in each frame, steadies the outline between frames, and paints a new background.
+// Person cut-out for video (PP-MattingV2): finds the person in each frame, steadies the outline between frames, and paints a new background.
 import { openFastPool } from './fast-pool.js';
 import { openModel } from './image-ai.js';
 
 const M32 = (n) => Math.max(32, Math.round(n / 32) * 32);
+const BODY = 256;                                            // picture size of the body finder
 const canvas = (w, h) => new OffscreenCanvas(w, h);
 
 /** Colours spread outward from the pixels that count (weight 1) into the ones that do not. Planar work on a small copy; returns opaque RGBA. */
@@ -35,10 +36,28 @@ function at(map, n, u, v) {
   return (map[k] * (1 - a) + map[k + 1] * a) * (1 - b) + (map[k + n] * (1 - a) + map[k + n + 1] * a) * b;
 }
 /**
- * MODNet has sharp edges but sometimes misses part of a head or a shirt. The quick body finder is blurry but sure about the middle of a person,
- * so what it is sure about is added, only next to something MODNet already found. a: w x h, body: S x S.
+ * The cut-out model has sharp edges but cannot tell a person from a parked car or a ball. The body finder can.
+ * Removes every separate shape in which it sees no person. a: w x h, body: S x S (share of person, 0..1).
  */
-export function fillHoles(a, w, h, body, S = 256) {
+export function onlyPeople(a, w, h, body, S) {
+  const n = w * h, seen = new Uint8Array(n), stack = new Int32Array(n), o = new Float32Array(a), LOW = 0.05;
+  for (let s = 0; s < n; s++) {
+    if (seen[s] || a[s] <= LOW) continue; let top = 0, solid = 0, person = 0; const all = [];
+    stack[top++] = s; seen[s] = 1;
+    while (top) {
+      const i = stack[--top], x = i % w, y = (i / w) | 0; all.push(i);
+      if (a[i] > 0.5) { solid++; if (at(body, S, (x + 0.5) / w, (y + 0.5) / h) > 0.5) person++; }
+      for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y ? i - w : -1, y < h - 1 ? i + w : -1]) if (j >= 0 && !seen[j] && a[j] > LOW) { seen[j] = 1; stack[top++] = j; }
+    }
+    if (person < Math.max(1, solid * 0.45)) for (const i of all) o[i] = 0;
+  }
+  return o;
+}
+/**
+ * Small misses inside a person are filled from the body finder, which is blurry but sure about the middle of a person,
+ * only next to something the cut-out model already found. a: w x h, body: S x S.
+ */
+export function fillHoles(a, w, h, body, S) {
   const G = 24, sum = new Float32Array(G * G), cnt = new Float32Array(G * G), near = new Float32Array(G * G), low = new Float32Array(S * S), o = new Float32Array(a);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const g = Math.floor(y * G / h) * G + Math.floor(x * G / w); sum[g] += a[y * w + x]; cnt[g]++; }
   for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { let s = 0, n = 0; for (let j = Math.max(0, y - 2); j <= Math.min(G - 1, y + 2); j++) for (let i = Math.max(0, x - 2); i <= Math.min(G - 1, x + 2); i++) { s += sum[j * G + i]; n += cnt[j * G + i]; } near[y * G + x] = n ? s / n : 0; }
@@ -54,8 +73,8 @@ const ramp = (v, a, b) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))
 export class Matte {
   constructor(pool, body = null) { this.pool = pool; this.body = body; this.lanes = pool.lanes; this.device = pool.device; this.short = pool.device === 'gpu' ? 512 : 384; }
   static async open(opts) {
-    const probe = () => ({ input: { data: Float32Array.from({ length: 3 * 256 * 256 }, (_, i) => Math.sin(i / 97) * 0.8), dims: [1, 3, 256, 256] } });
-    const pool = await openFastPool('modnet', { ...opts, probe }); let body = null;
+    const probe = () => ({ img: { data: Float32Array.from({ length: 3 * 256 * 256 }, (_, i) => Math.sin(i / 97) * 0.8), dims: [1, 3, 256, 256] } });
+    const pool = await openFastPool('matting', { ...opts, probe }); let body = null;
     try { body = await openModel('selfie', { workers: 1, signal: opts?.signal }); } catch (e) { if (opts?.signal?.aborted) { pool.dispose(); throw e; } console.warn('Working without the second model:', e?.message || e); }
     return new Matte(pool, body);
   }
@@ -67,12 +86,15 @@ export class Matte {
     for (let i = 0; i < n; i++) { x[i] = px[i * 4] / 127.5 - 1; x[n + i] = px[i * 4 + 1] / 127.5 - 1; x[2 * n + i] = px[i * 4 + 2] / 127.5 - 1; }
     let second = null;
     if (this.body) {
-      const S = 256, b = canvas(S, S).getContext('2d', { alpha: false, willReadFrequently: true }); b.drawImage(source, 0, 0, S, S); const q = b.getImageData(0, 0, S, S).data, m = S * S, z = new Float32Array(3 * m);
+      const S = BODY, b = canvas(S, S).getContext('2d', { alpha: false, willReadFrequently: true }); b.imageSmoothingQuality = 'high'; b.drawImage(source, 0, 0, S, S);   // rough shrinking makes this small model see people in cars
+      const q = b.getImageData(0, 0, S, S).data, m = S * S, z = new Float32Array(3 * m);
       for (let i = 0; i < m; i++) { z[i] = q[i * 4] / 255; z[m + i] = q[i * 4 + 1] / 255; z[2 * m + i] = q[i * 4 + 2] / 255; }
       second = this.body.run({ [this.body.inputs[0]]: { data: z, dims: [1, 3, S, S] } }); second.catch(() => {});
     }
     const a = (await this.pool.run({ [this.pool.inputs[0]]: { data: x, dims: [1, 3, h, w] } }))[this.pool.outputs[0]].data;
-    return { a: second ? fillHoles(a, w, h, (await second)[this.body.outputs[0]].data) : a, w, h, px };
+    if (!second) return { a, w, h, px };
+    const person = (await second)[this.body.outputs[0]].data;
+    return { a: fillHoles(onlyPeople(a, w, h, person, BODY), w, h, person, BODY), w, h, px };
   }
   dispose() { this.pool.dispose(); this.body?.dispose(); }
 }

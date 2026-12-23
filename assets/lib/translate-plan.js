@@ -12,7 +12,7 @@ export const LANGS = [
 ];
 export const langName = (id) => LANGS.find((l) => l.id === id)?.name ?? id;
 
-/* OPUS-MT models by Helsinki-NLP, converted by Xenova. Pinned versions. Apache-2.0, except en-de, de-en, zh-en and ru-en, which are CC-BY-4.0 (credited on the page). */
+/* OPUS-MT models by Helsinki-NLP, converted by Xenova. Pinned versions. Apache-2.0, except en-de, zh-en and ru-en, which are CC-BY-4.0 (credited on the Credits page). */
 const M = (name, revision, prefix = '') => ({ id: `Xenova/opus-mt-${name}`, revision, prefix });
 const FROM_EN = {
   hi: M('en-hi', '7aad72006a1588a9c3485ed6203aed99eebbc872'), es: M('en-es', '4b002a4c7edd54a7ced58877258b87f7efd3f892'), fr: M('en-fr', '28726206f80896b90035bd99cccd5cc1e151f916'),

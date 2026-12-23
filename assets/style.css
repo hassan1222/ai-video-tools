@@ -469,6 +469,11 @@ ul.facelist { list-style: none; margin: 0; padding: 0; display: grid; grid-templ
 .vt-stage video, .vt-stage #view { display: block; max-width: 100%; max-height: min(62vh, 640px); }
 .vt-stage video { width: 100%; }
 .vt-stage #view { width: auto; height: auto; touch-action: pan-y; }
+.vt-stage #view[data-move="x"], .vt-stage #view[data-move="y"] { cursor: grab; }
+.vt-stage #view[data-move="y"] { touch-action: none; }
+.vt-stage #view.dragging { cursor: grabbing; }
+.boxslide { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; }
+.boxslide input { min-width: 0; }
 .vt-stage #ov { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .vt-stage [hidden] { display: none; }
 .vt-stage .checker { background: repeating-conic-gradient(#8a8a8a 0 25%, #b5b5b5 0 50%) 0 0 / 22px 22px; }

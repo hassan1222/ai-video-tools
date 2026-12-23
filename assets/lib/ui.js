@@ -61,7 +61,7 @@ export function chromeParts(active, base = '../') {
         <div class="fgrid">
           <div class="fabout"><div class="fbig">Your files stay <mark>yours</mark>.</div><p>Free AI tools for video, image and audio. They run in your browser, so nothing is uploaded.</p></div>
           ${CATEGORIES.map(fcol).join('')}
-          <div><div class="mo">About</div><a href="${base}privacy/">Privacy</a><a href="${base}diagnostics/">Compatibility check</a></div>
+          <div><div class="mo">About</div><a href="${base}privacy/">Privacy</a><a href="${base}credits/">Credits</a><a href="${base}diagnostics/">Compatibility check</a></div>
         </div>
         <ul class="pills"><li class="mo">No uploads</li><li class="mo">No sign-up</li><li class="mo">Free</li><li class="mo">Works offline once loaded</li></ul>
         <div class="fbar"><span>© ${new Date().getFullYear()} ${SITE_NAME}</span><span class="fl"><a href="${base}privacy/">Privacy</a><a href="#top" id="to-top">Back to top ${ICONS.up}</a></span></div>

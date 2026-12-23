@@ -8,7 +8,7 @@ import { explain } from '../assets/lib/video-errors.js';
 
 renderChrome('fps');
 const el = Object.fromEntries(['app', 'start', 'work', 'error', 'note', 'compare', 'vb', 'va', 'pane-after', 'handle', 'tag-before', 'tag-after', 'fromto', 'rates', 'choose', 'choose-text', 'go', 'other', 'progress-box', 'bar', 'status', 'cancel', 'pbar', 'pp', 'seek', 'time', 'slow', 'done', 'done-text', 'save', 'again', 'zone', 'file'].map((k) => [k, document.getElementById(k)]));
-const state = { file: null, src: null, target: 0, made: 0, job: null, result: null, runId: 0, origUrl: null, resultUrl: null, comparing: false };
+const state = { file: null, src: null, target: 0, made: 0, job: null, result: null, runId: 0, origUrl: null, resultUrl: null, comparing: false, slow: true };      // slow motion is on until the user turns it off
 const query = new URLSearchParams(location.search);
 const phase = (p) => { el.app.dataset.phase = p; };
 const rate = (f) => `${Math.round(f * 100) / 100} fps`;
@@ -103,21 +103,27 @@ async function showComparison(r) {
   el.compare.dataset.mode = orig ? 'compare' : 'result'; el.compare.style.setProperty('--split', orig ? '50%' : '0%');
   for (const k of ['pane-after', 'tag-after', 'pbar']) show(el[k], true); show(el.handle, orig);
   el['tag-before'].textContent = rate(r.sourceFps); el['tag-after'].textContent = rate(r.fps);
-  el.slow.setAttribute('aria-pressed', 'false'); el.va.playbackRate = 1; el.seek.value = 0; paintTime();
+  paintSlow(); el.seek.value = 0; paintTime();
+  if (state.slow && !matchMedia('(prefers-reduced-motion: reduce)').matches) await play();                  // show the difference right away
 }
 const dragTo = (e) => { const b = el.compare.getBoundingClientRect(); el.compare.style.setProperty('--split', `${Math.max(0, Math.min(100, ((e.clientX - b.left) / b.width) * 100))}%`); };
 el.compare.addEventListener('pointerdown', (e) => { if (el.compare.dataset.mode !== 'compare') return; el.compare.setPointerCapture(e.pointerId); dragTo(e); });
 el.compare.addEventListener('pointermove', (e) => { if (el.compare.hasPointerCapture(e.pointerId)) dragTo(e); });
 function paintTime() { const d = el.va.duration || 0; el.time.textContent = `${formatDuration(el.va.currentTime)} / ${formatDuration(d)}`; if (d && document.activeElement !== el.seek) el.seek.value = String(Math.round((el.va.currentTime / d) * 1000)); }
 const icon = (playing) => { el.pp.textContent = playing ? '⏸' : '▶'; el.pp.setAttribute('aria-label', playing ? 'Pause' : 'Play'); };
-el.pp.onclick = async () => {
-  if (!el.va.paused) { el.va.pause(); el.vb.pause(); icon(false); return; }
+/** Slow motion plays both videos at a quarter of the speed, again and again and without sound. */
+function paintSlow() {
+  el.slow.setAttribute('aria-pressed', String(state.slow)); el.slow.textContent = state.slow ? 'Slow motion: on' : 'Slow motion: off';
+  el.va.playbackRate = el.vb.playbackRate = state.slow ? 0.25 : 1; el.va.muted = state.slow;
+}
+async function play() {
   if (el.va.ended) { el.va.currentTime = 0; el.vb.currentTime = 0; }
   try { await Promise.all([el.va.play(), el.vb.play()]); icon(true); requestAnimationFrame(loop); } catch { icon(!el.va.paused); }
-};
-el.va.addEventListener('ended', () => { el.vb.pause(); icon(false); paintTime(); });
+}
+el.pp.onclick = () => { if (el.va.paused) return play(); el.va.pause(); el.vb.pause(); icon(false); };
+el.va.addEventListener('ended', () => { if (state.slow && state.comparing) return play(); el.vb.pause(); icon(false); paintTime(); });
 el.seek.oninput = () => { const t = (Number(el.seek.value) / 1000) * (el.va.duration || 0); el.va.currentTime = t; el.vb.currentTime = t; paintTime(); };
-el.slow.onclick = () => { const on = el.slow.getAttribute('aria-pressed') !== 'true'; el.slow.setAttribute('aria-pressed', String(on)); el.va.playbackRate = el.vb.playbackRate = on ? 0.25 : 1; };
+el.slow.onclick = () => { state.slow = !state.slow; paintSlow(); };
 function loop() {
   if (!state.comparing || el.va.paused) return;
   paintTime(); if (Math.abs(el.vb.currentTime - el.va.currentTime) > 0.08) el.vb.currentTime = el.va.currentTime;    // the new video is the clock

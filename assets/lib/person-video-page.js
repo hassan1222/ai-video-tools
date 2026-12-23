@@ -10,7 +10,7 @@ export function personVideoPage({ page, suffix, working, initial, ready, done, w
     page, suffix, working, needs: 'videoai',
     reset: () => { matte?.dispose(); matte = opening = null; },
     analyse: async (s, { signal, progress }) => {
-      const m = await Matte.open({ signal, forceCpu: s.cpu, onProgress: (p, cached) => progress(cached ? 'Starting the AI model…' : 'Getting the AI model (26 MB)…', cached || p >= 1 ? null : p) });
+      const m = await Matte.open({ signal, forceCpu: s.cpu, onProgress: (p, cached) => progress(cached ? 'Starting the AI model…' : 'Getting the AI model (36 MB)…', cached || p >= 1 ? null : p) });
       if (signal.aborted) { m.dispose(); throw new DOMException('Cancelled', 'AbortError'); } matte = m; s.data.seen = {};
     },
     preview: async (s, ctx, video, t) => {

@@ -31,6 +31,10 @@ export function cameraPath(points, axis, size, full, { hold = 0.1, blur = 0.45 }
   }
   return out;
 }
+/** Moves the window by hand. v = where the AI put its edge; `move` = { shift } (moved, but still following) or { centre: 0..1 } (stays there). Never leaves the picture. */
+export function byHand(v, size, full, move) {
+  const room = Math.max(0, full - size); return Math.min(room, Math.max(0, move?.centre != null ? move.centre * full - size / 2 : v + (move?.shift ?? 0) * full));
+}
 /** Window edge at time t. Never glides across a cut. */
 export function at(path, cuts, t) {
   if (!path.length) return 0; let sc = 0; while (sc < cuts.length && cuts[sc] <= t + 1e-6) sc++;

@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import main from '../../content/credits.html?raw';
+import { pageSchema } from '../../data/schema.mjs';
+---
+<Base title={'Credits – All Free AI Tools'} description={'The open AI models, software and fonts behind All Free AI Tools, who made them, and the licences they are shared under.'} page="credits" base="../" path="credits/"  schema={pageSchema("credits", [])}>
+  <Fragment set:html={main} />
+</Base>

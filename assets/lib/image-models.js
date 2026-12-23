@@ -17,6 +17,8 @@ export const MODELS = {
   ddcolor: { label: 'colorizer', workers: 1, files: [{ url: hf('animateoldphotosai/ddcolor-tiny-onnx', 'cf914c7c2c213a270e3a7f723cb827cec941c296', 'model.onnx'), sha256: '5ca87ea29b3ee557ee8aaf33cddb75f9c2f924d7ad09a592136ac70a0265d5d7', size: 135602344 }] },
   // MODNet portrait matting (Apache-2.0)
   modnet: { label: 'person finder', workers: 1, files: [{ url: hf('Xenova/modnet', 'fa2fa546052fba4c08921230a26cc69a333fca12', 'onnx/model.onnx'), sha256: '07c308cf0fc7e6e8b2065a12ed7fc07e1de8febb7dc7839d7b7f15dd66584df9', size: 25888640 }] },
+  // PP-MattingV2 "human" by PaddleSeg (Apache-2.0): the person cut-out for video. It keeps whole people, several at once, where MODNet loses parts of them.
+  matting: { label: 'person finder', workers: 1, files: [{ url: hf('t04glovern/ppmattingv2-human-onnx', '4bf7a0e78b8bd81d1c3e6560a1471d91251374c1', 'model.onnx'), sha256: 'dd92d01d9696352ad5036f7f9a4c8515cb7de552f2580e29b3556cf5b9f04cc5', size: 35947281 }] },
   // MediaPipe Selfie Segmentation (Apache-2.0): a quick, rough body finder, for when no face is visible
   selfie: { label: 'person finder', workers: 1, files: [{ url: hf('onnx-community/mediapipe_selfie_segmentation', 'be49485c8e027524be38591817fc5cd31bd9d00e', 'onnx/model.onnx'), sha256: '3241ac4ad8aa35bdaf33946776db29f7c283a413aa0b0dacb9483594b4531aad', size: 462352 }] },
   // YOLOX-S license plate detector (Apache-2.0)

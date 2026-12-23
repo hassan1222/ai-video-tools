@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fc from 'fast-check';
 import { planKeep, partAfter, moveFrame, total } from '../../assets/lib/silence.js';
-import { cropSize, newScene, targets, cameraPath, at } from '../../assets/lib/reframe-plan.js';
+import { cropSize, newScene, targets, cameraPath, at, byHand } from '../../assets/lib/reframe-plan.js';
+import { onlyPeople, fillHoles } from '../../assets/lib/matte.js';
 import { route, LANGS, guessLanguage, groupCues, sentences, shareOut, tidy, isPlain } from '../../assets/lib/translate-plan.js';
 import { leave, greyOf, followAll } from '../../assets/lib/plate-track.js';
 import { buildTracks } from '../../assets/lib/face-track.js';
@@ -85,4 +86,18 @@ test('plates: when the detector loses a plate, its look is followed both ways, n
   const greys = times.map((_, i) => greyOf(pic(i, i >= 26), W, H)), tr = (id, a, b) => ({ id, samples: times.slice(a, b).map((t, i) => ({ t, ...at(a + i), score: 1 })), first: times[a], last: times[b - 1] });
   const r = followAll([tr(1, 8, 11), tr(2, 20, 22)], greys, times); assert.equal(r.length, 1); assert.equal(r[0].first, 0); assert.equal(r[0].last, 2.5);
   for (const p of r[0].samples) { const w = at(Math.round(p.t * 10)); assert.ok(Math.abs(p.x - w.x) < 4 && Math.abs(p.y - w.y) < 4, JSON.stringify([p, w])); }
+});
+
+test('reframe: the box can be moved by hand and never leaves the picture', () => {
+  assert.equal(byHand(100, 200, 1000, null), 100); assert.equal(byHand(100, 200, 1000, { shift: 0.3 }), 400);
+  assert.equal(byHand(700, 200, 1000, { shift: 0.3 }), 800); assert.equal(byHand(100, 200, 1000, { shift: -0.3 }), 0);
+  assert.equal(byHand(100, 200, 1000, { centre: 0.5 }), 400); assert.equal(byHand(900, 200, 1000, { centre: 0 }), 0); assert.equal(byHand(5, 1000, 1000, { shift: 0.2 }), 0);
+});
+test('video background: a car is removed, the person next to it stays, a hole in the person is filled', () => {
+  const w = 40, h = 20, S = 256, a = new Float32Array(w * h), body = new Float32Array(S * S);
+  for (let y = 4; y < 20; y++) { for (let x = 4; x < 16; x++) a[y * w + x] = 1; for (let x = 24; x < 36; x++) a[y * w + x] = 1; }
+  for (let y = 40; y < S; y++) for (let x = 16; x < 112; x++) body[y * S + x] = 0.98;
+  a[12 * w + 10] = 0;
+  const o = fillHoles(onlyPeople(a, w, h, body, S), w, h, body, S);
+  assert.equal(o[10 * w + 8], 1); assert.ok(o[12 * w + 10] > 0.9); assert.equal(o[10 * w + 30], 0);
 });
