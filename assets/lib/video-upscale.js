@@ -9,6 +9,7 @@ import { GLUpscaler, webglAvailable } from './gl-upscaler.js';
 import { planUpscale, sharpnessFor, noUpscaleMessage } from './upscale-plan.js';
 import { MediaError } from './audio-extract.js';
 import { openOutputTarget } from './output-target.js';
+import { plainColour } from './plain-colour.js';
 
 /** Open a file and read what we need to plan the upscale. Throws MediaError with a friendly message. */
 export async function probeVideo(file) {
@@ -57,6 +58,7 @@ export function upscaleVideo(file, { scale, onProgress, sharpness, disk = true }
     const output = new Output({ format: container === 'mp4' ? new Mp4OutputFormat() : new WebMOutputFormat(), target: store?.target ?? new BufferTarget() });
 
     const gl = new GLUpscaler(plan.width, plan.height, sharpness ?? sharpnessFor(plan.scale), { scale: plan.scale });
+    const plain = plainColour();
     const perf = (globalThis.__perf ??= { frames: 0, glCreated: 0, glDisposed: 0 });
     perf.glCreated++;
     try {
@@ -72,7 +74,7 @@ export function upscaleVideo(file, { scale, onProgress, sharpness, disk = true }
           process: (sample) => {
             const t = performance.now();
             perf.frames++;
-            const canvas = gl.draw(sample.toCanvasImageSource(), sample.displayWidth, sample.displayHeight);
+            const canvas = gl.draw(plain(sample.toCanvasImageSource(), sample.displayWidth, sample.displayHeight), sample.displayWidth, sample.displayHeight);
             // Snapshot now: the shared canvas is overwritten by the next frame.
             const frame = new VideoFrame(canvas, { timestamp: sample.microsecondTimestamp, duration: sample.microsecondDuration });
             perf.processMs = (perf.processMs ?? 0) + (performance.now() - t);   // time spent in our GPU step (the rest is decode + encode)

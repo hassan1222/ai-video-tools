@@ -7,6 +7,7 @@ import { openOutputTarget } from './output-target.js';
 import { MediaError } from './audio-extract.js';
 import { MotionEngine } from './motion-engine.js';
 import { GLWarp } from './gl-warp.js';
+import { plainColour } from './plain-colour.js';
 import { planFps, framesBetween, motionSize, difference, isCut } from './fps-plan.js';
 
 const even = (n) => Math.max(2, Math.round(n / 2) * 2);
@@ -37,7 +38,7 @@ export function boostFps(file, { target, onProgress, onStage, disk = true, force
       engine = await MotionEngine.open((gpu) => motionSize(video.width, video.height, gpu ? 640 * 384 : undefined), { signal: abort.signal, forceCpu, onProgress: (p) => onStage?.('model', p) }); stop();
       onStage?.('frames');
       const started = performance.now(), depth = engine.lanes + 1, { w, h } = engine;
-      gl = new GLWarp(width, height, w, h, depth + 2);
+      gl = new GLWarp(width, height, w, h, depth + 2); const plain = plainColour();
       const small = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true, alpha: false }); small.imageSmoothingQuality = 'high';
       const shrink = (src) => { small.drawImage(src, 0, 0, w, h); const d = small.getImageData(0, 0, w, h).data, n = w * h, o = new Float32Array(3 * n); for (let i = 0; i < n; i++) { o[i] = d[i * 4] / 255; o[n + i] = d[i * 4 + 1] / 255; o[2 * n + i] = d[i * 4 + 2] / 255; } return o; };
 
@@ -72,7 +73,7 @@ export function boostFps(file, { target, onProgress, onStage, disk = true, force
               for (const it of items) if (it.u < 1 && !still) { it.motion = engine.motion(prev.px, cur.px, it.u); it.motion.catch(() => {}); } else if (it.u < 1) it.u = 0;
               queue.push({ i: index - 1, a: prev.px, b: cur.px, items });
             }
-            gl.upload(index, src);
+            gl.upload(index, plain(src, width, height));
             if (!prev) { out.push(emit(0, 0)); count.kept++; }
             prev = cur;
             const last = cur.t - base >= span - 1e-3;

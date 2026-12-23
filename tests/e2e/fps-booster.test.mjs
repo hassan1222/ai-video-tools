@@ -6,7 +6,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { start, openPage, OUT, ffprobe, decodeErrors } from './helpers.mjs';
+import { start, openPage, OUT, ffprobe, decodeErrors, chromeCompare } from './helpers.mjs';
 
 let ctx, dir; const f = (n) => join(dir, n), ff = (...a) => execFileSync('ffmpeg', ['-loglevel', 'error', '-y', ...a]);
 const X264 = ['-c:v', 'libx264', '-crf', '12', '-pix_fmt', 'yuv420p'];
@@ -74,6 +74,13 @@ test('a phone video with rotation comes out upright', async () => {
   const { page, r } = await boost(f('phone.mp4')); assert.ok(r.height > r.width, `${r.width}x${r.height}`); await page.close();
 });
 
+test('wide colour (BT.2020, as newer phones record it) keeps its colours', async (t) => {
+  ff('-f', 'lavfi', '-i', 'color=c=0xc03030:s=320x180:r=30:d=1.5,drawbox=x=160:w=160:h=180:c=0x30a040:t=fill', '-vf',
+    'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv,colorspace=all=bt2020:format=yuv420p,setparams=color_primaries=bt2020:color_trc=bt2020-10:colorspace=bt2020nc', ...X264, f('wide.mp4'));
+  const { out } = await boost(f('wide.mp4')); const c = await chromeCompare(ctx, f('wide.mp4'), out, { t: 0.5, points: [[0.25, 0.5], [0.75, 0.5]] });
+  t.diagnostic(`${c.src.join(' / ')} -> ${c.out.join(' / ')}`);
+  c.src.forEach((rgb, i) => rgb.forEach((v, k) => assert.ok(Math.abs(v - c.out[i][k]) <= 8, `${rgb} became ${c.out[i]}`)));
+});
 test('cancel goes back to the choice; a fast video and a wrong file get a clear message', async () => {
   const { page } = await openPage(ctx, '/fps-booster/');
   await page.setInputFiles('#file', f('clip30.mp4')); await page.waitForSelector('#app[data-phase="choose"]'); await page.click('#go'); await page.waitForTimeout(1500);
