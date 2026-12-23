@@ -69,7 +69,7 @@ test('whole video, large: the 10 minute 1080p 12 Mbit file (about 900 MB), 60 cu
   const f = longVideo(10, { w: 1920, h: 1080, mbps: 12 });
   const dur = 600, cues = Array.from({ length: 60 }, (_, k) => [k * 10 + 1, k * 10 + 4.5, `Part ${k + 1} of the long video, still captioned`]);
   await fresh();
-  const r = await burn(page, { video: f, cues, name: 'whole-large-hl', style: { anim: 'highlight' }, wait: 1_200_000 });
+  const r = await burn(page, { video: f, cues, name: 'whole-large-hl', style: { anim: 'highlight' }, wait: 2_700_000 });   // without a graphics card, Chromium 153 draws only about 13 of these frames a second
   assert.equal(r.phase, 'done', r.message);
   const a = info(f), b = info(r.out); assert.equal(b.frames, a.frames); assert.ok(Math.abs(b.dur - a.dur) < 0.2);
   const miss = [], extra = [];
