@@ -72,9 +72,10 @@ test('whole video, large: the 10 minute 1080p 12 Mbit file (about 900 MB), 60 cu
   const r = await burn(page, { video: f, cues, name: 'whole-large-hl', style: { anim: 'highlight' }, wait: 2_700_000 });   // without a graphics card, Chromium 153 draws only about 13 of these frames a second
   assert.equal(r.phase, 'done', r.message);
   const a = info(f), b = info(r.out); assert.equal(b.frames, a.frames); assert.ok(Math.abs(b.dur - a.dur) < 0.2);
-  const miss = [], extra = [];
-  for (const k of [0, 1, 7, 15, 23, 31, 40, 47, 55, 58, 59]) { const [s, e] = cues[k]; const tt = (s + e) / 2; if (diffAt(r.out, f, tt, 1920, 1080) < 800) miss.push(round(tt)); }
-  for (const tt of [0.5, 5.5, 305.2, 595.5, 599]) if (diffAt(r.out, f, tt, 1920, 1080) > 400) extra.push(tt);
+  // Measured on this video: a caption changes 51,000 to 57,000 pixels, compression alone 66 to 479, and being one frame off at least 5,700.
+  const at = (tt) => [tt, diffAt(r.out, f, tt, 1920, 1080)], shown = [0, 1, 7, 15, 23, 31, 40, 47, 55, 58, 59].map((k) => at((cues[k][0] + cues[k][1]) / 2)), clear = [0.5, 5.5, 9.5, 65.5, 125.5, 185.5, 305.2, 365.5, 485.5, 595.5, 599].map(at);
+  const miss = shown.filter(([, n]) => n < 25_000), extra = clear.filter(([, n]) => n > 3000);
+  t.diagnostic(`pixels changed with a caption: ${shown.map((x) => x[1])}; without: ${clear.map((x) => x[1])}`);
   t.diagnostic(`${round(r.seconds)} s for ${dur} s of 1080p (${round(dur / r.seconds)}x real time), output ${(r.out && b.dur)} s`);
   log('whole-large', { seconds: r.seconds, miss, extra });
   assert.deepEqual(miss, []); assert.deepEqual(extra, []);
