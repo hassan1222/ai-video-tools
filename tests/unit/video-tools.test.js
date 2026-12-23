@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fc from 'fast-check';
 import { planKeep, partAfter, moveFrame, total } from '../../assets/lib/silence.js';
 import { cropSize, newScene, targets, cameraPath, at, byHand } from '../../assets/lib/reframe-plan.js';
-import { onlyPeople, fillHoles } from '../../assets/lib/matte.js';
+import { onlyPeople, fillHoles, shrink, steady, zoomOn } from '../../assets/lib/matte.js';
 import { route, LANGS, guessLanguage, groupCues, sentences, shareOut, tidy, isPlain } from '../../assets/lib/translate-plan.js';
 import { leave, greyOf, followAll } from '../../assets/lib/plate-track.js';
 import { buildTracks } from '../../assets/lib/face-track.js';
@@ -100,4 +100,26 @@ test('video background: a car is removed, the person next to it stays, a hole in
   a[12 * w + 10] = 0;
   const o = fillHoles(onlyPeople(a, w, h, body, S), w, h, body, S);
   assert.equal(o[10 * w + 8], 1); assert.ok(o[12 * w + 10] > 0.9); assert.equal(o[10 * w + 30], 0);
+});
+test('video background: the small copy for the body finder keeps colours and places, for big and tiny pictures', () => {
+  for (const [w, h] of [[640, 384], [64, 32]]) for (const d of [256, 128]) {
+    const px = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px.set(x < w / 2 ? [255, 0, 0, 255] : [0, 0, 255, 255], (y * w + x) * 4);
+    const o = shrink(px, w, h, d, 256), n = 65536; for (const [x, r] of [[20, 1], [120, 1], [136, 0], [250, 0]]) { const i = 100 * 256 + x; assert.deepEqual([o[i], o[n + i], o[2 * n + i]], [r, 0, 1 - r], `${w}x${h} ${d} at ${x}`); }
+  }
+});
+test('video background: a flicker is smoothed, but something that moves past quickly gets no holes', () => {
+  const f = (a, colour, who = 0) => ({ w: 1, h: 1, body: new Float32Array(65536).fill(who), a: Float32Array.of(a), px: Uint8ClampedArray.of(colour, colour, colour, 255) });
+  assert.equal(steady(f(1, 90), f(0, 92), f(1, 91))[0], 1);
+  assert.equal(steady(f(0, 90), f(1, 200, 1), f(0, 91))[0], 1);
+  assert.equal(steady(f(0, 90), f(1, 200, 0), f(0, 91))[0], 0);
+  assert.equal(steady(null, f(1, 90), f(0, 90))[0], 1);
+});
+test('video background: zooms in on small people only, and keeps all of them inside the part', () => {
+  const S = 256, w = 672, h = 384, box = (...r) => { const b = new Float32Array(S * S); for (const [x0, y0, x1, y1] of r) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) b[y * S + x] = 1; return b; };
+  assert.equal(zoomOn(box(), S, w, h), null);
+  assert.equal(zoomOn(box([20, 20, 230, 256]), S, w, h), null);
+  for (const r of [[0, 0, 40, 60], [200, 180, 256, 256], [100, 90, 140, 170]]) {
+    const z = zoomOn(box(r), S, w, h); assert.ok(z.x >= 0 && z.y >= 0 && z.x + z.w <= w && z.y + z.h <= h, JSON.stringify(z));
+    assert.ok(z.x <= r[0] / S * w && z.y <= r[1] / S * h && z.x + z.w >= r[2] / S * w && z.y + z.h >= r[3] / S * h, JSON.stringify([r, z]));
+  }
 });

@@ -23,11 +23,16 @@ export function spread(rgba, weight, w, h, radius) {
   return out;
 }
 
-/** One frame that disagrees with both of its neighbours, which agree with each other, is a flicker: use the neighbours. */
+/**
+ * One frame that disagrees with both of its neighbours, which agree with each other, is a flicker: use the neighbours.
+ * Something that passes by quickly looks like that too and must not get holes: where the picture changed as well, the body finder decides.
+ * Each frame: { a: share of person, px: RGBA of the same size, w, h, body: S x S from the body finder or null }.
+ */
 export function steady(prev, cur, next) {
-  if (!prev || !next || prev.length !== cur.length || next.length !== cur.length) return cur;
-  const o = new Float32Array(cur.length);
-  for (let i = 0; i < o.length; i++) { const a = prev[i], c = cur[i], b = next[i]; o[i] = Math.abs(a - b) < 0.1 && Math.abs(c - a) > 0.1 && Math.abs(c - b) > 0.1 ? (a + b) / 2 : c; }
+  const c = cur.a, n = c.length; if (!prev || !next || prev.a.length !== n || next.a.length !== n) return c;
+  const o = new Float32Array(c), P = prev.px, C = cur.px, N = next.px, same = (q, i) => Math.abs(q[i] - C[i]) + Math.abs(q[i + 1] - C[i + 1]) + Math.abs(q[i + 2] - C[i + 2]) < 48;
+  const real = (i) => !!cur.body && (at(cur.body, BODY, ((i % cur.w) + 0.5) / cur.w, (Math.floor(i / cur.w) + 0.5) / cur.h) > 0.5) === c[i] > 0.5;
+  for (let i = 0; i < n; i++) { const a = prev.a[i], b = next.a[i]; if (Math.abs(a - b) < 0.1 && Math.abs(c[i] - a) > 0.1 && Math.abs(c[i] - b) > 0.1 && ((same(P, i * 4) && same(N, i * 4)) || !real(i))) o[i] = (a + b) / 2; }
   return o;
 }
 /** Smoothly read a square n x n map at (u, v), both 0..1. */
@@ -49,7 +54,33 @@ export function onlyPeople(a, w, h, body, S) {
       if (a[i] > 0.5) { solid++; if (at(body, S, (x + 0.5) / w, (y + 0.5) / h) > 0.5) person++; }
       for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y ? i - w : -1, y < h - 1 ? i + w : -1]) if (j >= 0 && !seen[j] && a[j] > LOW) { seen[j] = 1; stack[top++] = j; }
     }
-    if (person < Math.max(1, solid * 0.45)) for (const i of all) o[i] = 0;
+    if (person < Math.max(1, solid * 0.25)) for (const i of all) o[i] = 0;
+  }
+  return o;
+}
+/**
+ * People who are small in the picture get too few pixels for a clean cut-out. This is the part to zoom in on: everyone the body finder sees, with
+ * room around them, in the shape of the whole picture. In pixels of the w x h copy; null = use the whole picture. Rounded so it does not shake.
+ */
+export function zoomOn(body, S, w, h) {
+  let x0 = S, y0 = S, x1 = -1, y1 = -1; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (body[y * S + x] > 0.5) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (x1 < 0) return null; const bw = ((x1 + 1 - x0) / S) * w, bh = ((y1 + 1 - y0) / S) * h, room = 0.25 * Math.max(bw, bh);
+  const k = Math.max(0.25, Math.ceil(8 * Math.max((bw + 2 * room) / w, (bh + 2 * room) / h)) / 8); if (k > 0.75) return null;
+  const place = (mid, len, full) => Math.min(full - len, Math.max(0, Math.round((mid - len / 2) / 16) * 16)), W = Math.round(w * k), H = Math.round(h * k);
+  return { x: place(((x0 + x1 + 1) / 2 / S) * w, W, w), y: place(((y0 + y1 + 1) / 2 / S) * h, H, h), w: W, h: H };
+}
+/**
+ * RGBA picture -> planar RGB 0..1, S x S, by averaging to d x d first. With d < S the picture is softened: small sharp details make the body
+ * finder see people in cars (share of a car taken for a person: up to 1.00 sharp, 0.07 soft; people stay above 0.5).
+ */
+export function shrink(px, w, h, d, S) {
+  const sum = new Float32Array(3 * d * d), cnt = new Float32Array(d * d), n = S * S, o = new Float32Array(3 * n);
+  const X = new Int32Array(w); for (let x = 0; x < w; x++) X[x] = Math.floor(((x + 0.5) * d) / w);
+  for (let y = 0; y < h; y++) { const r = Math.floor(((y + 0.5) * d) / h) * d; for (let x = 0; x < w; x++) { const k = r + X[x], i = (y * w + x) * 4; sum[3 * k] += px[i]; sum[3 * k + 1] += px[i + 1]; sum[3 * k + 2] += px[i + 2]; cnt[k]++; } }
+  const cell = (x, y, c) => { const k = y * d + x; return cnt[k] ? sum[3 * k + c] / cnt[k] : px[(Math.floor(((y + 0.5) * h) / d) * w + Math.floor(((x + 0.5) * w) / d)) * 4 + c]; };       // a very small picture has empty cells
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const fx = Math.min(d - 1, Math.max(0, ((x + 0.5) * d) / S - 0.5)), fy = Math.min(d - 1, Math.max(0, ((y + 0.5) * d) / S - 0.5)), x0 = fx | 0, y0 = fy | 0, x1 = Math.min(d - 1, x0 + 1), y1 = Math.min(d - 1, y0 + 1), a = fx - x0, b = fy - y0;
+    for (let c = 0; c < 3; c++) o[c * n + y * S + x] = ((cell(x0, y0, c) * (1 - a) + cell(x1, y0, c) * a) * (1 - b) + (cell(x0, y1, c) * (1 - a) + cell(x1, y1, c) * a) * b) / 255;
   }
   return o;
 }
@@ -82,19 +113,18 @@ export class Matte {
   /** @returns {Promise<{a:Float32Array,w:number,h:number,px:Uint8ClampedArray}>} a = share of person per pixel of a small copy; px = that copy */
   async look(source, sw, sh) {
     const { w, h } = this.size(sw, sh), c = canvas(w, h).getContext('2d', { alpha: false, willReadFrequently: true }); c.imageSmoothingQuality = 'high'; c.drawImage(source, 0, 0, w, h);
-    const px = c.getImageData(0, 0, w, h).data, n = w * h, x = new Float32Array(3 * n);
-    for (let i = 0; i < n; i++) { x[i] = px[i * 4] / 127.5 - 1; x[n + i] = px[i * 4 + 1] / 127.5 - 1; x[2 * n + i] = px[i * 4 + 2] / 127.5 - 1; }
-    let second = null;
-    if (this.body) {
-      const S = BODY, b = canvas(S, S).getContext('2d', { alpha: false, willReadFrequently: true }); b.imageSmoothingQuality = 'high'; b.drawImage(source, 0, 0, S, S);   // rough shrinking makes this small model see people in cars
-      const q = b.getImageData(0, 0, S, S).data, m = S * S, z = new Float32Array(3 * m);
-      for (let i = 0; i < m; i++) { z[i] = q[i * 4] / 255; z[m + i] = q[i * 4 + 1] / 255; z[2 * m + i] = q[i * 4 + 2] / 255; }
-      second = this.body.run({ [this.body.inputs[0]]: { data: z, dims: [1, 3, S, S] } }); second.catch(() => {});
-    }
-    const a = (await this.pool.run({ [this.pool.inputs[0]]: { data: x, dims: [1, 3, h, w] } }))[this.pool.outputs[0]].data;
-    if (!second) return { a, w, h, px };
-    const person = (await second)[this.body.outputs[0]].data;
-    return { a: fillHoles(onlyPeople(a, w, h, person, BODY), w, h, person, BODY), w, h, px };
+    const px = c.getImageData(0, 0, w, h).data, n = w * h;
+    const body = (d) => this.body.run({ [this.body.inputs[0]]: { data: shrink(px, w, h, d, BODY), dims: [1, 3, BODY, BODY] } }).then((r) => r[this.body.outputs[0]].data);
+    const cut = async (q) => { const x = new Float32Array(3 * n); for (let i = 0; i < n; i++) { x[i] = q[i * 4] / 127.5 - 1; x[n + i] = q[i * 4 + 1] / 127.5 - 1; x[2 * n + i] = q[i * 4 + 2] / 127.5 - 1; } return (await this.pool.run({ [this.pool.inputs[0]]: { data: x, dims: [1, 3, h, w] } }))[this.pool.outputs[0]].data; };
+    if (!this.body) return { a: await cut(px), w, h, px };
+    const [sharp, soft] = await Promise.all([body(BODY), body(BODY / 2)]), z = zoomOn(soft, BODY, w, h); let a;
+    if (z) {
+      c.drawImage(source, (z.x / w) * sw, (z.y / h) * sh, (z.w / w) * sw, (z.h / h) * sh, 0, 0, w, h);
+      const near = await cut(c.getImageData(0, 0, w, h).data), cnt = new Float32Array(n); a = new Float32Array(n);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (z.y + Math.floor(((y + 0.5) * z.h) / h)) * w + z.x + Math.floor(((x + 0.5) * z.w) / w); a[i] += near[y * w + x]; cnt[i]++; }
+      for (let i = 0; i < n; i++) if (cnt[i]) a[i] /= cnt[i];
+    } else a = await cut(px);
+    return { a: fillHoles(onlyPeople(a, w, h, soft, BODY), w, h, sharp, BODY), w, h, px, body: soft };
   }
   dispose() { this.pool.dispose(); this.body?.dispose(); }
 }
@@ -113,13 +143,13 @@ export class Painter {
   }
   /** For a transparent video: whole RGBA pixels whose hidden parts carry the person's own colour, so no dark line shows around them in an editor. */
   straight(frame, data, prev = null, next = null) {
-    const { w, h } = this, a = steady(prev?.a, data.a, next?.a), x = (this.flat ??= canvas(w, h).getContext('2d', { alpha: false, willReadFrequently: true })), m = (this.hole ??= canvas(w, h).getContext('2d', { willReadFrequently: true }));
+    const { w, h } = this, a = steady(prev, data, next), x = (this.flat ??= canvas(w, h).getContext('2d', { alpha: false, willReadFrequently: true })), m = (this.hole ??= canvas(w, h).getContext('2d', { willReadFrequently: true }));
     x.imageSmoothingQuality = 'high'; x.drawImage(this.#small(data, a, true, 4), 0, 0, w, h); const b = this.body.getContext('2d'); b.globalCompositeOperation = 'source-over'; b.clearRect(0, 0, w, h); b.drawImage(frame, 0, 0, w, h); b.globalCompositeOperation = 'destination-in'; b.imageSmoothingQuality = 'high'; b.drawImage(this.#mask(data, a, 0.6, 0.97), 0, 0, w, h); x.drawImage(this.body, 0, 0);
     m.clearRect(0, 0, w, h); m.imageSmoothingQuality = 'high'; m.drawImage(this.#mask(data, a, 0.08, 0.92), 0, 0, w, h);
     const px = x.getImageData(0, 0, w, h).data, k = m.getImageData(0, 0, w, h).data; for (let i = 3; i < px.length; i += 4) px[i] = k[i]; return px;
   }
   paint(ctx, frame, data, bg, prev = null, next = null) {
-    const { w, h } = this, a = steady(prev?.a, data.a, next?.a), shape = (c, img, mask) => { const x = c.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, w, h); x.globalCompositeOperation = 'destination-in'; x.drawImage(mask, 0, 0, w, h); };
+    const { w, h } = this, a = steady(prev, data, next), shape = (c, img, mask) => { const x = c.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, w, h); x.globalCompositeOperation = 'destination-in'; x.drawImage(mask, 0, 0, w, h); };
     ctx.imageSmoothingQuality = 'high';
     if (bg.mode === 'none') ctx.clearRect(0, 0, w, h);
     else if (bg.mode === 'color') { ctx.fillStyle = bg.color; ctx.fillRect(0, 0, w, h); }
