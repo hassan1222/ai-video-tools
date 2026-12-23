@@ -22,15 +22,20 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - run: node tests/qa/setup-data.mjs
+      - run: npm run build
       - run: npm run test:e2e
-      - run: npm run test:qa
+      # the later parts still run when an earlier one fails, so one night shows every problem
+      - if: ${{ !cancelled() }}
+        run: npm run test:qa
       - name: Benchmarks (accuracy, quality, speed)
+        if: ${{ !cancelled() }}
         run: |
           node tests/bench/wer.mjs --label prod-english --language english --step 2
           node tests/bench/wer.mjs --label prod-auto --language auto --step 2
           node tests/bench/upscale-quality.mjs
           node tests/bench/remover-quality.mjs
       - name: Compare with baseline (fails on regressions)
+        if: ${{ !cancelled() }}
         run: node tests/bench/compare.mjs
       - uses: actions/upload-artifact@v4
         if: always()

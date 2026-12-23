@@ -1,12 +1,20 @@
 // Compare the latest benchmark results with the stored baseline and fail when something got worse.
-// usage: node tests/bench/compare.mjs [--update]     (--update stores the current results as the new baseline)
-import { readFileSync, existsSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+// usage: node tests/bench/compare.mjs [--update]     (--update stores the current results as the new baseline;
+// accuracy and picture quality only, because speed and memory depend on the machine. Add --speed to store those too.)
+import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DIR = fileURLToPath(new URL('.', import.meta.url)), RES = join(DIR, 'results'), BASE = join(DIR, 'baseline');
 mkdirSync(BASE, { recursive: true });
-if (process.argv.includes('--update')) { for (const f of readdirSync(RES).filter((x) => x.endsWith('.json'))) writeFileSync(join(BASE, f), readFileSync(join(RES, f))); console.log('baseline updated'); process.exit(0); }
+const SPEED = /^(realTimeFactor|peakRssMb)$/;
+if (process.argv.includes('--update')) {
+  for (const f of ['wer', 'upscale-quality', 'remover-quality']) {
+    const d = JSON.parse(readFileSync(join(RES, `${f}.json`), 'utf8'));
+    writeFileSync(join(BASE, `${f}.json`), JSON.stringify(d, (k, v) => (SPEED.test(k) && !process.argv.includes('--speed') ? undefined : v), 2));
+  }
+  console.log('baseline updated'); process.exit(0);
+}
 
 // path inside results/<file>.json -> rule. "lowerIsBetter": regression if value rises by more than tol (relative); "higherIsBetter": drops by more than tol (absolute)
 const RULES = [
@@ -29,4 +37,5 @@ for (const [file, path, kind, tol, label] of RULES) {
   }
 }
 console.log(`${checked} metrics compared, ${failures} regression(s)`);
-process.exit(failures ? 1 : 0);
+if (!checked) console.log('Nothing to compare: the results or tests/bench/baseline are missing.');
+process.exit(failures || !checked ? 1 : 0);

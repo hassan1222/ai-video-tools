@@ -1,0 +1,266 @@
+{
+  "groundTruth2x": {
+    "images": [
+      "cats",
+      "tiger",
+      "street",
+      "football",
+      "bread"
+    ],
+    "summary": {
+      "browser bilinear": {
+        "psnr": 26.98,
+        "ssim": 0.8679
+      },
+      "browser smooth-high": {
+        "psnr": 27.29,
+        "ssim": 0.8765
+      },
+      "GPU Lanczos sharp=0": {
+        "psnr": 28.02,
+        "ssim": 0.8955
+      },
+      "GPU Lanczos sharp=0.15": {
+        "psnr": 28.08,
+        "ssim": 0.8966
+      },
+      "GPU Lanczos sharp=0.3": {
+        "psnr": 28.13,
+        "ssim": 0.8977
+      },
+      "GPU Lanczos sharp=0.45": {
+        "psnr": 28.16,
+        "ssim": 0.8985
+      },
+      "GPU Lanczos sharp=0.6": {
+        "psnr": 28.18,
+        "ssim": 0.8993
+      },
+      "GPU Lanczos sharp=0.8": {
+        "psnr": 28.19,
+        "ssim": 0.9
+      },
+      "GPU Lanczos sharp=1": {
+        "psnr": 28.19,
+        "ssim": 0.9006
+      },
+      "END-TO-END default (with H.264)": {
+        "psnr": 27.65,
+        "ssim": 0.869
+      }
+    },
+    "perImage": {
+      "cats": {
+        "browser bilinear": {
+          "psnr": 26.440461525657163,
+          "ssim": 0.7591992602543005
+        },
+        "browser smooth-high": {
+          "psnr": 26.634997272899792,
+          "ssim": 0.7672612309964312
+        },
+        "GPU Lanczos sharp=0": {
+          "psnr": 26.99496350560492,
+          "ssim": 0.784872897879953
+        },
+        "GPU Lanczos sharp=0.15": {
+          "psnr": 27.01748009415054,
+          "ssim": 0.7858635534727456
+        },
+        "GPU Lanczos sharp=0.3": {
+          "psnr": 27.03351533918127,
+          "ssim": 0.7868725520784482
+        },
+        "GPU Lanczos sharp=0.45": {
+          "psnr": 27.042969409065336,
+          "ssim": 0.7877324096061442
+        },
+        "GPU Lanczos sharp=0.6": {
+          "psnr": 27.047392740751853,
+          "ssim": 0.7884342935713256
+        },
+        "GPU Lanczos sharp=0.8": {
+          "psnr": 27.04410840199138,
+          "ssim": 0.7891690022634004
+        },
+        "GPU Lanczos sharp=1": {
+          "psnr": 27.032510967672835,
+          "ssim": 0.7897229558419344
+        },
+        "END-TO-END default (with H.264)": {
+          "psnr": 26.594925743506558,
+          "ssim": 0.7499534484988073
+        }
+      },
+      "tiger": {
+        "browser bilinear": {
+          "psnr": 25.604446871414016,
+          "ssim": 0.860220978836106
+        },
+        "browser smooth-high": {
+          "psnr": 25.901849665964292,
+          "ssim": 0.8713777843022169
+        },
+        "GPU Lanczos sharp=0": {
+          "psnr": 26.57054963438547,
+          "ssim": 0.8966456333694135
+        },
+        "GPU Lanczos sharp=0.15": {
+          "psnr": 26.618896602987956,
+          "ssim": 0.8981666727976167
+        },
+        "GPU Lanczos sharp=0.3": {
+          "psnr": 26.65703128852616,
+          "ssim": 0.8997512539708398
+        },
+        "GPU Lanczos sharp=0.45": {
+          "psnr": 26.682898475861077,
+          "ssim": 0.90101221006434
+        },
+        "GPU Lanczos sharp=0.6": {
+          "psnr": 26.698745872757634,
+          "ssim": 0.9020169983939376
+        },
+        "GPU Lanczos sharp=0.8": {
+          "psnr": 26.705567611854242,
+          "ssim": 0.9030626227471726
+        },
+        "GPU Lanczos sharp=1": {
+          "psnr": 26.696395790803628,
+          "ssim": 0.9038250923503984
+        },
+        "END-TO-END default (with H.264)": {
+          "psnr": 26.21085630593779,
+          "ssim": 0.8745261438324735
+        }
+      },
+      "street": {
+        "browser bilinear": {
+          "psnr": 26.419655349815486,
+          "ssim": 0.9054007600584716
+        },
+        "browser smooth-high": {
+          "psnr": 26.7838932249748,
+          "ssim": 0.9137120729662686
+        },
+        "GPU Lanczos sharp=0": {
+          "psnr": 27.73638729396357,
+          "ssim": 0.9317444274023996
+        },
+        "GPU Lanczos sharp=0.15": {
+          "psnr": 27.819075716194778,
+          "ssim": 0.9328114024650571
+        },
+        "GPU Lanczos sharp=0.3": {
+          "psnr": 27.884305489227383,
+          "ssim": 0.933788792526698
+        },
+        "GPU Lanczos sharp=0.45": {
+          "psnr": 27.928789787695088,
+          "ssim": 0.9345369381916131
+        },
+        "GPU Lanczos sharp=0.6": {
+          "psnr": 27.959037419473386,
+          "ssim": 0.9351408566253924
+        },
+        "GPU Lanczos sharp=0.8": {
+          "psnr": 27.980403306016385,
+          "ssim": 0.9358083930975429
+        },
+        "GPU Lanczos sharp=1": {
+          "psnr": 27.981162863763068,
+          "ssim": 0.9363148531837865
+        },
+        "END-TO-END default (with H.264)": {
+          "psnr": 27.564414276414983,
+          "ssim": 0.9039534408242842
+        }
+      },
+      "football": {
+        "browser bilinear": {
+          "psnr": 29.495475581818276,
+          "ssim": 0.9447565806455023
+        },
+        "browser smooth-high": {
+          "psnr": 29.875698059793056,
+          "ssim": 0.9499854309545507
+        },
+        "GPU Lanczos sharp=0": {
+          "psnr": 30.788107639592056,
+          "ssim": 0.9617395195777688
+        },
+        "GPU Lanczos sharp=0.15": {
+          "psnr": 30.867932970910385,
+          "ssim": 0.9623201164613331
+        },
+        "GPU Lanczos sharp=0.3": {
+          "psnr": 30.92981484791629,
+          "ssim": 0.9629169656064852
+        },
+        "GPU Lanczos sharp=0.45": {
+          "psnr": 30.976737990062354,
+          "ssim": 0.9634210113644812
+        },
+        "GPU Lanczos sharp=0.6": {
+          "psnr": 31.00891350156642,
+          "ssim": 0.963825186418701
+        },
+        "GPU Lanczos sharp=0.8": {
+          "psnr": 31.0322045927473,
+          "ssim": 0.9642623563500501
+        },
+        "GPU Lanczos sharp=1": {
+          "psnr": 31.03576375988043,
+          "ssim": 0.9646061504356749
+        },
+        "END-TO-END default (with H.264)": {
+          "psnr": 30.37610143216157,
+          "ssim": 0.9341012024387488
+        }
+      },
+      "bread": {
+        "browser bilinear": {
+          "psnr": 26.92661679552673,
+          "ssim": 0.8697831435280968
+        },
+        "browser smooth-high": {
+          "psnr": 27.262226120567362,
+          "ssim": 0.8801862542291912
+        },
+        "GPU Lanczos sharp=0": {
+          "psnr": 28.03130588785915,
+          "ssim": 0.9026185820967827
+        },
+        "GPU Lanczos sharp=0.15": {
+          "psnr": 28.08132696283868,
+          "ssim": 0.9037639949722177
+        },
+        "GPU Lanczos sharp=0.3": {
+          "psnr": 28.12671908184781,
+          "ssim": 0.9050191649066758
+        },
+        "GPU Lanczos sharp=0.45": {
+          "psnr": 28.15799144651775,
+          "ssim": 0.9060171418849325
+        },
+        "GPU Lanczos sharp=0.6": {
+          "psnr": 28.182971804953254,
+          "ssim": 0.9068400361198332
+        },
+        "GPU Lanczos sharp=0.8": {
+          "psnr": 28.204890452873663,
+          "ssim": 0.9077319976712781
+        },
+        "GPU Lanczos sharp=1": {
+          "psnr": 28.214856607809182,
+          "ssim": 0.9084432583642109
+        },
+        "END-TO-END default (with H.264)": {
+          "psnr": 27.494362383423393,
+          "ssim": 0.8824717067709719
+        }
+      }
+    },
+    "at": "2026-12-23T06:41:19.501Z"
+  }
+}
