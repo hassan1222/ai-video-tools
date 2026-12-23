@@ -28,6 +28,15 @@ jobs:
       - run: pip install pyarrow
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
+      # the downloaded test files are kept between runs
+      - uses: actions/cache@v4
+        with:
+          path: |
+            tests/fixtures/v2/jfk.wav
+            tests/fixtures/v3/*.jpg
+            tests/fixtures/v3/*.png
+            tests/fixtures/v3/ls.parquet
+          key: qa-data-${{ hashFiles('tests/qa/setup-data.mjs') }}
       - run: node tests/qa/setup-data.mjs
       - run: npm run build
       - run: npm run test:mocked
