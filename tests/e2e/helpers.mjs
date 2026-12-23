@@ -110,7 +110,9 @@ export async function chromeCompare(ctx, srcFile, outFile, { t = 1, flip = false
       const v = document.createElement('video'); v.muted = true;
       v.src = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type }));
       await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error('video failed to load')); });
+      const drawn = new Promise((ok) => v.requestVideoFrameCallback(ok));
       v.currentTime = t; await new Promise((ok) => (v.onseeked = ok));
+      await Promise.race([drawn, new Promise((ok) => setTimeout(ok, 1000))]);      // on a busy machine 'seeked' can come before the picture
       return v;
     };
     const sv = await load(a.bytes, a.type), ov = await load(b.bytes, b.type);

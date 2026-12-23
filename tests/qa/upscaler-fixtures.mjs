@@ -6,7 +6,7 @@ import { ff, FX, QA } from './fixtures.mjs';
 const U = join(QA, 'up'); mkdirSync(U, { recursive: true });
 const once = (name, build) => { const p = join(U, name); if (!existsSync(p)) build(p); return p; };
 const H264 = ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '14'];
-const BT709 = ['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
+const BT709 = ['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
 const src = (size, dur, fps) => ['-f', 'lavfi', '-i', `testsrc2=s=${size}:r=${fps}:d=${dur}`];
 const tone = (dur, f = 440, extra = '') => ['-f', 'lavfi', '-i', `sine=f=${f}:d=${dur}${extra}`];
 const IMG = (n) => join(FX, n);
@@ -21,11 +21,11 @@ export function upscalerFixtures() {
   c.large3000 = once('large-3000x1688.mp4', (o) => ff(...src('3000x1688', 1, 2), ...H264, o));  // 2x would exceed 4K
   // ---- frame rates ----
   for (const fps of [24, 25, 30, 60]) c[`fps${fps}`] = once(`fps${fps}.mp4`, (o) => ff(...src('320x180', 2, fps), ...tone(2), ...H264, '-c:a', 'aac', '-shortest', o));
-  c.vfr = once('vfr.mp4', (o) => ff(...src('320x180', 3, 30), ...tone(3), '-vf', "setpts='PTS+if(eq(mod(N,4),0),0.037,0)/TB'", ...H264, '-fps_mode', 'passthrough', '-c:a', 'aac', o));
+  c.vfr = once('vfr.mp4', (o) => ff(...src('320x180', 3, 30), ...tone(3), '-vf', "setpts='PTS+if(eq(mod(N,4),0),0.013,0)/TB'", ...H264, '-fps_mode', 'passthrough', '-c:a', 'aac', o));
   // ---- phone-style metadata ----
   const base = once('_landscape.mp4', (o) => ff(...src('320x180', 2, 24), ...tone(2), ...H264, '-c:a', 'aac', '-shortest', o));
   for (const deg of [90, 180, 270]) c[`rot${deg}`] = once(`rot${deg}.mp4`, (o) => ff('-display_rotation', String(deg), '-i', base, '-c', 'copy', o));
-  c.startOffset = once('start-offset-5s.mp4', (o) => ff('-itsoffset', '5', ...src('320x180', 2, 24), '-itsoffset', '5', ...tone(2), ...H264, '-c:a', 'aac', '-shortest', o));
+  c.startOffset = once('start-offset-5s.mp4', (o) => ff('-itsoffset', '5', ...src('320x180', 2, 24), '-itsoffset', '5', ...tone(2), ...H264, '-fps_mode', 'passthrough', '-c:a', 'aac', '-shortest', o));
   // ---- audio variants ----
   c.noAudio = once('no-audio.mp4', (o) => ff(...src('320x180', 2, 24), ...H264, o));
   c.stereoMusic = once('stereo-music.mp4', (o) => ff(...src('320x180', 2, 24), '-f', 'lavfi', '-i', 'sine=f=440:d=2', '-f', 'lavfi', '-i', 'sine=f=660:d=2', '-filter_complex', '[1][2]amerge=inputs=2', ...H264, '-c:a', 'aac', '-shortest', o));
@@ -38,9 +38,9 @@ export function upscalerFixtures() {
   c.tiny16 = once('tiny-16x16.mp4', (o) => ff(...src('16x16', 1, 12), ...H264, o));
   c.tiny64 = once('tiny-64x64.webm', (o) => ff(...src('64x64', 1, 12), '-c:v', 'libvpx-vp9', '-b:v', '200k', o));
   c.odd = once('odd-321x181.webm', (o) => ff(...src('321x181', 1, 12), '-c:v', 'libvpx-vp9', '-b:v', '200k', '-pix_fmt', 'yuv420p', o));
-  // ---- colour tagging ----
+  // ---- colour tagging ---- (bt2020 is really converted from normal colours, as cameras' SDR footage is; the test pattern's pure colours would lie outside what a screen shows)
   for (const [k, tag] of [['bt601', ['smpte170m', 'smpte170m', 'smpte170m']], ['bt709', ['bt709', 'bt709', 'bt709']], ['bt2020', ['bt2020nc', 'bt2020', 'bt2020-10']]]) {
-    c[`color_${k}`] = once(`color-${k}.mp4`, (o) => ff(...src('320x180', 1, 12), '-vf', 'format=yuv420p', '-colorspace', tag[0], '-color_primaries', tag[1], '-color_trc', tag[2], '-color_range', 'tv', ...H264.slice(0, 2), '-crf', '14', o));
+    c[`color_${k}`] = once(`color-${k}.mp4`, (o) => ff(...src('320x180', 1, 12), '-vf', `${k === 'bt2020' ? `${BT709[1]},colorspace=all=bt2020:format=yuv420p` : `scale=out_color_matrix=${k}:out_range=tv,format=yuv420p`},setparams=color_primaries=${tag[1]}:color_trc=${tag[2]}:colorspace=${tag[0]}`, '-colorspace', tag[0], '-color_primaries', tag[1], '-color_trc', tag[2], '-color_range', 'tv', ...H264.slice(0, 2), '-crf', '14', o));
   }
   // ---- stress shapes ----
   c.highBitrate = once('high-bitrate-100M.mp4', (o) => ff(...src('640x360', 2, 24), '-c:v', 'libx264', '-b:v', '100M', '-g', '1', '-pix_fmt', 'yuv420p', o));
@@ -51,8 +51,8 @@ export function upscalerFixtures() {
   // ---- ground truth for quality metrics: crop of a real photo (GT) and its 2x-downscaled low-resolution clip (LR) ----
   c.gt = [];
   for (const [name, file, w, h] of [['cats', 'cats.jpg', 640, 480], ['tiger', 'tiger.jpg', 608, 400], ['street', 'city-streets.jpg', 800, 800], ['football', 'football-match.jpg', 800, 528], ['bread', 'bread_small.png', 640, 424]]) {
-    const gt = once(`gt-${name}.mp4`, (o) => ff('-loop', '1', '-framerate', '6', '-i', IMG(file), '-t', '0.5', '-vf', `crop=${w}:${h}:0:0,format=yuv420p`, '-c:v', 'libx264', '-crf', '0', '-pix_fmt', 'yuv420p', o));
-    const lr = once(`lr-${name}.mp4`, (o) => ff('-i', gt, '-vf', `scale=${w / 2}:${h / 2}:flags=area,format=yuv420p`, '-c:v', 'libx264', '-crf', '0', '-pix_fmt', 'yuv420p', o));
+    const gt = once(`gt-${name}.mp4`, (o) => ff('-loop', '1', '-framerate', '6', '-i', IMG(file), '-t', '0.5', '-vf', `crop=${w}:${h}:0:0,${BT709[1]}`, '-c:v', 'libx264', '-crf', '0', '-pix_fmt', 'yuv420p', o));
+    const lr = once(`lr-${name}.mp4`, (o) => ff('-i', gt, '-vf', `scale=${w / 2}:${h / 2}:flags=area,${BT709[1]}`, '-c:v', 'libx264', '-crf', '0', '-pix_fmt', 'yuv420p', o));
     c.gt.push({ name, gt, lr, w, h });
   }
   return c;

@@ -35,7 +35,8 @@ export function ensureFixtures() {
   const testsrc = (size, dur, rate = 24) => ['-f', 'lavfi', '-i', `testsrc2=s=${size}:r=${rate}:d=${dur}`];
   const sine = (dur) => ['-f', 'lavfi', '-i', `sine=f=440:d=${dur}`];
   // Real HD video is BT.709 limited range. Untagged files make decoders disagree (ffmpeg assumes BT.601, browsers BT.709).
-  const bt709 = ['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
+  // setparams writes the labels into the frames: from version 8 on, ffmpeg leaves two of them out when they are only given as options.
+  const bt709 = ['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
   const vp9 = [...bt709, '-c:v', 'libvpx-vp9', '-crf', '15', '-b:v', '0', '-deadline', 'realtime', '-cpu-used', '8'];
 
   return {
@@ -52,7 +53,7 @@ export function ensureFixtures() {
     // Eight flat colour patches (2 rows x 4): red green blue white / grey yellow cyan dark-grey.
     patches: once('patches.webm', (o) => ff('-f', 'lavfi', '-i', 'color=c=black:s=320x180:r=24:d=2', '-vf',
       [['0', '0', 'FF0000'], ['80', '0', '00FF00'], ['160', '0', '0000FF'], ['240', '0', 'FFFFFF'], ['0', '90', '808080'], ['80', '90', 'FFFF00'], ['160', '90', '00FFFF'], ['240', '90', '404040']]
-        .map(([x, y, c]) => `drawbox=x=${x}:y=${y}:w=80:h=90:c=0x${c}:t=fill`).join(',') + ',scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+        .map(([x, y, c]) => `drawbox=x=${x}:y=${y}:w=80:h=90:c=0x${c}:t=fill`).join(',') + ',scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709',
       '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:v', 'libvpx-vp9', '-crf', '5', '-b:v', '0', o)),
     // Same soft content as H.264 MP4: the most common real-world input, colour tags live in the container.
     naturalMp4: once('natural.mp4', (o) => ff('-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=24:d=3', ...bt709.map((x, i) => (i === 1 ? 'gblur=sigma=1.3,' + x : x)), '-c:v', 'libx264', '-crf', '12', o)),

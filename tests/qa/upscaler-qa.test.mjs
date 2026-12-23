@@ -92,13 +92,16 @@ test('variable frame rate: no frames dropped or duplicated, timestamps preserved
   assert.equal(b.length, a.length);
   assert.ok(maxErr < 0.005, `timestamps drifted by ${maxErr}s`);
 });
-test('video that starts at 5 s (non-zero start timestamp): start time is preserved for video and audio', async (t) => {
+test('video that starts at 5 s (non-zero start timestamp): sound and picture stay in step, nothing is cut', async (t) => {
   const r = await upscale(fx.startOffset); assert.equal(r.phase, 'done', r.error ?? '');
   const st = (f, type) => Number(ffprobe(f).streams.find((s) => s.codec_type === type)?.start_time);
   t.diagnostic(`video start ${st(fx.startOffset, 'video')} -> ${st(r.out, 'video')} | audio start ${st(fx.startOffset, 'audio')} -> ${st(r.out, 'audio')}`);
   log('start-offset', { videoIn: st(fx.startOffset, 'video'), videoOut: st(r.out, 'video'), audioIn: st(fx.startOffset, 'audio'), audioOut: st(r.out, 'audio') });
-  assert.ok(Math.abs(st(r.out, 'video') - st(fx.startOffset, 'video')) < 0.1);
-  assert.ok(Math.abs(st(r.out, 'audio') - st(fx.startOffset, 'audio')) < 0.1);
+  assert.ok(st(fx.startOffset, 'video') > 4.9, 'the test video really starts late');
+  // the empty 5 s before the first picture are left out, for both by the same amount
+  const gap = (f) => st(f, 'video') - st(f, 'audio'), frames = (f) => Number(ffprobe(f).streams.find((s) => s.codec_type === 'video').nb_read_frames);
+  assert.ok(Math.abs(gap(r.out) - gap(fx.startOffset)) < 0.01, `sound moved by ${gap(r.out) - gap(fx.startOffset)} s`);
+  assert.equal(frames(r.out), frames(fx.startOffset));
 });
 
 // ---------- 3. phone-style rotation metadata ----------

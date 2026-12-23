@@ -11,7 +11,7 @@ const once = (name, build) => { const p = join(SUB, name); if (!existsSync(p)) b
 
 /** flat-colour test video with a moving square and a sine tone */
 export function flat(w, h, sec, fps = 30, { name, audio = true, codec = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p'], ext = 'mp4', extra = [], tracks = 1 } = {}) {
-  return once(name ?? `flat-${w}x${h}-${sec}s-${fps}fps${audio ? '' : '-noaudio'}.${ext}`, (o) => {
+  return once(name ?? `flat-${w}x${h}-${sec}s-${fps}fps${audio ? '' : '-noaudio'}${tracks > 1 ? `-${tracks}tracks` : ''}.${ext}`, (o) => {
     const inputs = ['-f', 'lavfi', '-i', `color=c=0x203040:s=${w}x${h}:r=${fps}:d=${sec}`, '-f', 'lavfi', '-i', `color=c=white:s=${Math.max(2, Math.round(h / 30))}x${Math.max(2, Math.round(h / 30))}:r=${fps}:d=${sec}`];
     const fc = `[0][1]overlay=x='mod(t*${Math.max(10, Math.round(w / 8))},W-w)':y=${Math.round(h * 0.15)}[v]`;
     const a = []; for (let i = 0; i < tracks && audio; i++) { inputs.push('-f', 'lavfi', '-i', `sine=f=${440 * (i + 1)}:d=${sec}`); a.push('-map', `${i + 2}:a`); }

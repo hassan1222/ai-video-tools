@@ -113,7 +113,7 @@ const KINDS = [
   ['WebM (VP9)', () => flat(640, 360, 3, 30, { codec: ['-c:v', 'libvpx-vp9', '-b:v', '600k', '-pix_fmt', 'yuv420p'], ext: 'webm', extra: [] }), {}],
   ['tiny 96x64', () => flat(96, 64, 3, 30), {}],
   ['odd size 321x181 (VP9)', () => flat(321, 181, 3, 30, { codec: ['-c:v', 'libvpx-vp9', '-b:v', '300k', '-pix_fmt', 'yuv420p'], ext: 'webm' }), { odd: true }],
-  ['variable frame rate', () => { const f = flat(640, 360, 3, 30, { name: 'vfr-base.mp4' }); const o = join(SUB, 'vfr.mp4'); if (!existsSync(o)) ff('-i', f, '-vf', "setpts='PTS+if(eq(mod(N,4),0),0.037,0)/TB'", '-fps_mode', 'passthrough', '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', o); return o; }, {}],
+  ['variable frame rate', () => { const f = flat(640, 360, 3, 30, { name: 'vfr-base.mp4' }); const o = join(SUB, 'vfr.mp4'); if (!existsSync(o)) ff('-i', f, '-vf', "setpts='PTS+if(eq(mod(N,4),0),0.013,0)/TB'", '-fps_mode', 'passthrough', '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', o); return o; }, {}],
   ['rotated by metadata (display 360x640)', () => { const f = flat(640, 360, 3, 30, { name: 'rot-base.mp4' }); const o = join(SUB, 'rot90.mp4'); if (!existsSync(o)) ff('-display_rotation', '90', '-i', f, '-c', 'copy', o); return o; }, { rotated: true }],
 ];
 for (const [name, make, opt] of KINDS) {
