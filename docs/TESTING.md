@@ -24,7 +24,7 @@ node tests/qa/report.mjs                            # builds docs/QA-REPORT.gene
 | Remover accuracy | `tests/bench/remover-quality.mjs` | IoU + boundary F-score on 7 scenes with exact masks (soft edge, hair strands, low contrast, small objects, glass, two people, busy background) and time per stage |
 | Remover edge cases | `tests/qa/remover-qa.test.mjs` | EXIF rotation, PNG transparency, SVG, 1×1…108 MP, viewport/DPR click mapping, 80-step random-operation fuzz |
 | Reliability | `tests/qa/mocked.test.mjs` | download failure + retry, inference crash, loops, cancellation, model switching, 25-file stability |
-| Privacy | `tests/qa/privacy-security.test.mjs`, `csp.test.mjs` | every network request recorded, no uploads, storage audit, CSP blocks exfiltration (page and worker) |
+| Privacy | `tests/qa/privacy-security.test.mjs`, `supply-chain.test.mjs`, `csp.test.mjs` | every network request recorded, no uploads, storage audit, CSP blocks exfiltration (page and worker) |
 | Security | same | XSS via file names and error messages, malformed/truncated/hostile files, `npm audit`, licences, pinned URLs |
 | Accessibility | `tests/qa/a11y.test.mjs` | axe-core WCAG 2.2 AA in light + dark, keyboard operation, reflow at 320 px, touch targets, reduced motion |
 | Visual regression | `tests/qa/visual.test.mjs` | screenshots at phone/tablet/desktop × light/dark vs baselines |

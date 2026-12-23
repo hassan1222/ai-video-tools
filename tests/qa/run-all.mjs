@@ -18,6 +18,7 @@ const SUITES = {
   'upscaler-qa': T('tests/qa/upscaler-qa.test.mjs'),
   'remover-qa': T('tests/qa/remover-qa.test.mjs'),
   privacy: T('tests/qa/privacy-security.test.mjs'),
+  supply: T('tests/qa/supply-chain.test.mjs'),
   a11y: T('tests/qa/a11y.test.mjs'),
   'subtitles-qa': T('tests/qa/subtitles-qa.test.mjs'),
   'subtitles-robust': T('tests/qa/subtitles-robust.test.mjs'),
