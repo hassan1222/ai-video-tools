@@ -16,11 +16,14 @@ function alike(p, q) {
   let n = 0, a = 0, b = 0, aa = 0, bb = 0, ab = 0; for (let i = 0; i < p.length; i++) { if (p[i] < 0 || q[i] < 0) continue; n++; a += p[i]; b += q[i]; aa += p[i] * p[i]; bb += q[i] * q[i]; ab += p[i] * q[i]; }
   if (n < p.length * 0.45) return -1; const va = aa - a * a / n, vb = bb - b * b / n; return va < n * 4 || vb < n * 4 ? -1 : (ab - a * b / n) / Math.sqrt(va * vb);
 }
-/** Finds the look `t` near box `b`: a coarse search, then a fine one that also tries other sizes. */
+/**
+ * Finds the look `t` near box `b`: a coarse search, then a fine one that also tries other sizes. The steps are about as small as the strokes of
+ * the digits, or the right place is stepped over and a similar one (one digit further) wins. A place far from the expected one must look clearly better.
+ */
 function find(g, t, b, reach) {
-  const tmp = new Float32Array(NX * NY); let best = { s: -1, b };
-  const test = (x, y, z) => { const c = { x: x + b.w * (1 - z) / 2, y: y + b.h * (1 - z) / 2, w: b.w * z, h: b.h * z }, s = alike(t, look(g, c, tmp)); if (s > best.s) best = { s, b: c, x, y }; };
-  const step = Math.max(1, Math.min(b.h / 4, b.w / 12)); for (let dy = -reach; dy <= reach; dy += step) for (let dx = -reach; dx <= reach; dx += step) test(b.x + dx, b.y + dy, 1);
+  const tmp = new Float32Array(NX * NY); let best = { v: -2, s: -1, b, x: b.x, y: b.y };
+  const test = (x, y, z) => { const c = { x: x + b.w * (1 - z) / 2, y: y + b.h * (1 - z) / 2, w: b.w * z, h: b.h * z }, s = alike(t, look(g, c, tmp)), v = s - 0.15 * Math.hypot(x - b.x, y - b.y) / reach; if (v > best.v) best = { v, s, b: c, x, y }; };
+  const step = Math.max(1, Math.min(b.h / 12, b.w / 40)); for (let dy = -reach; dy <= reach; dy += step) for (let dx = -reach; dx <= reach; dx += step) test(b.x + dx, b.y + dy, 1);
   if (best.s < 0.3) return best;
   for (let q = step / 2; q >= 0.25; q /= 2) { const { x, y } = best; for (const dy of [-q, 0, q]) for (const dx of [-q, 0, q]) test(x + dx, y + dy, 1); }
   const { x, y } = best; for (const z of [0.95, 1.05]) test(x, y, z); return best;

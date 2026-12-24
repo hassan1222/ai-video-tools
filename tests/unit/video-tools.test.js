@@ -123,3 +123,12 @@ test('video background: zooms in on small people only, and keeps all of them ins
     assert.ok(z.x <= r[0] / S * w && z.y <= r[1] / S * h && z.x + z.w >= r[2] / S * w && z.y + z.h >= r[3] / S * h, JSON.stringify([r, z]));
   }
 });
+test('plates: following a lost plate does not slip along its digits', () => {
+  // a small plate with thin digits that look alike, moving right 2.2 pixels a frame; the detector sees it only in the first 5 of 30 frames
+  const w = 480, h = 270, at = (i) => 190 + 2.2 * i, digit = [[1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1], [0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0], [1, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1, 0]];
+  const ink = (px, py) => { if (px >= 0 && px < 75 && py >= 0 && py < 32) { const k = Math.floor((px - 3) / 7.6), u = (px - 3) - k * 7.6; return k >= 0 && k < 9 && u < 5 && py >= 6 && py < 26 && digit[(k * 2 + (k >> 2)) % 3][Math.floor((py - 6) / 5) * 3 + Math.floor(u / 1.67)] ? 30 : 215; } return px >= -12 && px < 87 && py >= -14 && py < 46 ? 200 : 150; };
+  const pic = (i) => { const d = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = 0; for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) v += ink(x - at(i) + a / 4, y - 120 + b / 4); d[y * w + x] = v / 16; } return { d, w, h, k: 1 }; };      // soft edges, as in a camera picture
+  const greys = Array.from({ length: 30 }, (_, i) => pic(i)), times = greys.map((_, i) => i / 10), samples = times.slice(0, 5).map((t, i) => ({ t, x: at(i) + (i % 2 ? 3 : -3), y: 120, w: 75, h: 32, score: 0.8 }));
+  const [k] = followAll([{ id: 1, samples, first: 0, last: 0.4 }], greys, times); assert.equal(k.samples.length, 30);
+  const off = k.samples.map((p) => Math.abs(p.x + p.w / 2 - at(Math.round(p.t * 10)) - 37.5)); assert.ok(Math.max(...off) < 9, off.map((v) => v.toFixed(0)).join(' '));
+});
