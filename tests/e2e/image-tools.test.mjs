@@ -250,3 +250,27 @@ test('plates: a photo with no plates, a tiny image and a big photo all finish', 
   await feed(page, 'tests/fixtures/faces/portrait.jpg', 120_000); assert.match(await page.textContent('#title'), /No plates|plate/i); await page.click('#again');
   for (const f of ['tiny-120.jpg', 'three-by-two.png', 'big-4000x2666.jpg']) { await feed(page, FX + f, 200_000); assert.equal(await err(page), null, f); await page.click('#again'); }
 });
+
+/* ---------- mistakes once seen on real photos: they must not come back ---------- */
+const FACES = 'tests/fixtures/faces/';
+test('remover: in a photo of three people all three are kept, and the wall is not', async () => {
+  const { page } = await open('/face-blur/'); await feed(page, FACES + 'three.jpg');
+  const faces = await page.evaluate(() => globalThis.__faceblur.tracks.map((t) => t.samples[0])); assert.equal(faces.length, 3);
+  const r = (await open('/remover/')).page; await feed(r, FACES + 'three.jpg'); assert.equal(await err(r), null);
+  const [a, kept] = await r.evaluate(async ([b, F]) => { const bmp = await createImageBitmap(new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))])), c = new OffscreenCanvas(bmp.width, bmp.height), g = c.getContext('2d'); g.drawImage(bmp, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 127) n++; return [F.map((f) => g.getImageData(f.x + f.w / 2, f.y + f.h / 2, 1, 1).data[3]), n / (c.width * c.height)]; }, [(await dl(r)).buf.toString('base64'), faces]);
+  assert.ok(a.every((v) => v > 200), `faces kept: ${a}`); assert.ok(kept < 0.9, `kept ${kept}`);
+});
+test('face blur: faces in a photo saved sideways are found too', async () => {
+  const { page } = await open('/face-blur/');
+  const side = await page.evaluate(async (b) => { const bmp = await createImageBitmap(new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))])), c = new OffscreenCanvas(bmp.height, bmp.width), g = c.getContext('2d'); g.translate(bmp.height / 2, bmp.width / 2); g.rotate(Math.PI / 2); g.drawImage(bmp, -bmp.width / 2, -bmp.height / 2); const u = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()); let s = ''; for (const v of u) s += String.fromCharCode(v); return btoa(s); }, b64(FACES + 'three.jpg'));
+  await page.setInputFiles('#file', { name: 'sideways.png', mimeType: 'image/png', buffer: Buffer.from(side, 'base64') }); await page.waitForSelector(READY);
+  assert.equal(await page.evaluate(() => globalThis.__faceblur.tracks.length), 3);
+});
+test('restorer: a photo without scratches keeps its fine details (under 2% of it is touched)', async () => {
+  const { page } = await open('/old-photo-restorer/'); await feed(page, FACES + 'football.jpg'); assert.equal(await err(page), null);
+  const r = await page.evaluate(() => ({ fixed: globalThis.__imagetool.handle.fixed, all: globalThis.__imagetool.img.width * globalThis.__imagetool.img.height })); console.log('restorer touched', r);
+  assert.ok(r.fixed < 0.02 * r.all, JSON.stringify(r));
+});
+test('image to text: nothing is made up for a photo without text', async () => {
+  const { page } = await open('/image-to-text/'); await feed(page, FACES + 'portrait.jpg'); assert.equal((await page.inputValue('#text')).trim(), ''); assert.match(await page.textContent('#title'), /No text/);
+});

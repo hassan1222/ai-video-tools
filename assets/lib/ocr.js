@@ -84,7 +84,7 @@ export async function readText(canvas, { lang = 'eng', onStatus, signal } = {}) 
     const t = await readBox(words, canvas, r, CHARS[reader]); abort(); onStatus?.({ status: 'recognizing text', progress: ++n / boxes.length });
     if (t.conf >= 0.7 && /[\p{L}\p{N}]/u.test(t.text) && (t.text.length > 1 || t.conf > 0.9)) items.push({ r, ...t });
   }
-  return pack(toLines(items));
+  return pack(toLines(items).filter((l) => (l.text.match(/[\p{L}\p{N}]/gu) || []).length > 1 || l.conf > 98));     // a wheel or a lamp can look like a lone 0
 }
 
 /** @returns {Promise<{text:string, lines:{text:string,x0:number,y0:number,x1:number,y1:number,conf:number}[], confidence:number, words:number}>} boxes in the original picture's pixels */
