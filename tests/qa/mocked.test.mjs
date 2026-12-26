@@ -11,7 +11,11 @@ import { readFileSync } from 'node:fs';
 
 const CDN = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1';
 let ctx, cap, scenes, routed = [];
-before(async () => { cap = captionFixtures(); scenes = await buildScenes(); ctx = await start({ cdn: false, profile: join(OUT, 'profile-mocked') }); });
+before(async () => { cap = captionFixtures(); scenes = await buildScenes(); ctx = await start({ cdn: false, profile: join(OUT, 'profile-mocked') });
+  // These tests are about the object finder (mocked). The real first-pass models of the Background Remover get an empty file, which their checksum
+  // refuses, so the page falls back to the object finder here and on every other machine.
+  await ctx.context.route('https://huggingface.co/**', (r) => r.fulfill({ status: 200, body: '', headers: { 'access-control-allow-origin': '*' } }));
+});
 after(() => ctx?.close());
 afterEach(async () => { for (const p of ctx.context.pages()) await p.close().catch(() => {}); for (const h of routed) await ctx.context.unroute(CDN + '**', h).catch(() => {}); routed = []; });
 async function mock(behaviour) {
