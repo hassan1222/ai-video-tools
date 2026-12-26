@@ -16,7 +16,7 @@ export const FAQ = {
   ],
   remover: [
     ['Is the background remover free?', 'Yes. There is no sign-up, no watermark and no limit on photos.'],
-    ['Is my photo uploaded?', 'No. The photo is processed in your browser. The AI model (about 14 MB) is downloaded once the first time and then kept in your browser.'],
+    ['Is my photo uploaded?', 'No. The photo is processed in your browser. The AI models (about 80 MB) are downloaded once the first time and then kept in your browser.'],
     ['What do I get?', 'A PNG file with a transparent background, at the original size of your photo.'],
     ['What if it misses part of the photo?', 'Choose "Fix the edges". Paint over anything that should be kept to add it back, or paint over anything you want gone. Undo and Start over are there if you change your mind.'],
     ['Which photos work?', 'JPG, PNG and WebP photos. Photos up to about 100 megapixels can be opened.'],

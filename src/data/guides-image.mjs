@@ -44,7 +44,7 @@ export const IMAGE_GUIDES = {
     ],
     good: ['Scanned family photos with scratches, dust and fading', 'Black and white or sepia prints', 'Photos that look flat or washed out'],
     limits: ['Scratch removal looks for thin bright or dark marks, so it can soften very fine lines such as hair. Switch it off if that happens.', 'Large cracks, folds and missing pieces are not rebuilt.', 'It does not add colour. Use Photo Colorizer for that.'],
-    faq: [['Is Old Photo Restorer free?', free[1]], privacy, model('The sharpening model', '5 MB, and it ships with this site, so nothing is downloaded'), slow, ['Does it fix faces?', 'It makes the whole picture sharper, including faces, but it does not redraw or change a face.'], ['Can it add colour?', 'Not here. Restore the photo first, then open Photo Colorizer to add colour.']],
+    faq: [['Is Old Photo Restorer free?', free[1]], privacy, model('The scratch finder', '75 MB'), slow, ['Does it fix faces?', 'It makes the whole picture sharper, including faces, but it does not redraw or change a face.'], ['Can it add colour?', 'Not here. Restore the photo first, then open Photo Colorizer to add colour.']],
     related: ['colorize', 'imgup'],
   },
   colorize: {
@@ -72,7 +72,7 @@ export const IMAGE_GUIDES = {
     ],
     good: ['Screenshots, scanned pages, signs, receipts and book pages', 'Printed text in English, Hindi, Spanish, French, German, Portuguese, Italian, Arabic or Russian', 'Pulling quotes and numbers out of a picture'],
     limits: ['Clear, printed text works best. Handwriting, curved text and very small or blurry text are read badly.', 'Choose the right language, or letters can come out wrong. Change it on the result screen to read again.', 'Tables and columns are read as lines of text. Their layout is not kept.'],
-    faq: [['Is Image to Text free?', free[1]], privacy, ['What is downloaded the first time?', 'A small text reader (a few MB) and the file for your language, about 2 to 15 MB. They are kept in your browser.'], ['Can it read handwriting?', 'Not well. It is built for printed text.'], ['Which languages work?', 'English, Hindi, Spanish, French, German, Portuguese, Italian, Arabic and Russian.'], ['Why are some letters wrong?', 'Blur, low resolution, a busy background or the wrong language are the usual causes. Try a sharper picture, or enlarge a small one with Image Upscaler first.']],
+    faq: [['Is Image to Text free?', free[1]], privacy, ['What is downloaded the first time?', 'A small text reader, about 13 MB. Hindi and Arabic need another 2 to 15 MB. Everything is kept in your browser.'], ['Can it read handwriting?', 'Not well. It is built for printed text.'], ['Which languages work?', 'English, Hindi, Spanish, French, German, Portuguese, Italian, Arabic and Russian.'], ['Why are some letters wrong?', 'Blur, low resolution, a busy background or the wrong language are the usual causes. Try a sharper picture, or enlarge a small one with Image Upscaler first.']],
     related: ['imgup', 'speech'],
   },
   portrait: {
@@ -86,7 +86,7 @@ export const IMAGE_GUIDES = {
     ],
     good: ['Portraits and selfies with a busy background', 'Profile pictures and headshots', 'Hiding a messy room behind a person'],
     limits: ['It is built for people. A photo with no person is left unchanged and you are told.', 'Fine flyaway hair and see-through objects can have a slightly soft edge.', 'It blurs the whole background evenly. It does not copy the depth of a real camera lens.'],
-    faq: [['Is Portrait Blur free?', free[1]], privacy, model('The person finder', '26 MB'), ['Can I blur only part of the background?', 'No. The whole background behind the person is blurred. For other edits, use a photo editor on the downloaded picture.'], ['Does it work for pets or products?', 'It is made for people. It may work for other close-up subjects, but the result is not reliable.'], ['Why is there a faint halo around the person?', 'A halo can appear where the person is hard to separate from the background. Try "Keep hair and edges clean" on or off, and a lighter blur.']],
+    faq: [['Is Portrait Blur free?', free[1]], privacy, model('The person finder', '80 MB'), ['Can I blur only part of the background?', 'No. The whole background behind the person is blurred. For other edits, use a photo editor on the downloaded picture.'], ['Does it work for pets or products?', 'It is made for people. It may work for other close-up subjects, but the result is not reliable.'], ['Why is there a faint halo around the person?', 'A halo can appear where the person is hard to separate from the background. Try "Keep hair and edges clean" on or off, and a lighter blur.']],
     related: ['remover', 'blur'],
   },
   plates: {
@@ -100,7 +100,7 @@ export const IMAGE_GUIDES = {
     ],
     good: ['Selling a car online', 'Sharing street or parking photos', 'Dashcam stills and real estate pictures that show cars'],
     limits: ['No finder is perfect. Look over the whole photo before you share it.', 'Very small, dirty, angled or partly hidden plates can be missed. Drag a box over them to add them.', 'It was trained mostly on plates from the United States, and also found plates in photos from other countries in our tests, but it can miss unusual designs.', 'It works on photos, not video.'],
-    faq: [['Is License Plate Blur free?', free[1]], privacy, model('The plate finder', '36 MB'), ['Is a blurred plate safe to share?', 'Strong blur, Pixels or Solid make a plate unreadable. Light blur on a large plate may be partly readable, so use a high strength or Solid for a large plate.'], ['What if a plate is missed?', 'Drag a box over it on the photo. It is added to the list and hidden.'], ['Does it work for plates from my country?', 'It found plates in test photos from other countries too, but check the result. Add any missed plate by hand.']],
+    faq: [['Is License Plate Blur free?', free[1]], privacy, model('The plate finder', '7 MB'), ['Is a blurred plate safe to share?', 'Strong blur, Pixels or Solid make a plate unreadable. Light blur on a large plate may be partly readable, so use a high strength or Solid for a large plate.'], ['What if a plate is missed?', 'Drag a box over it on the photo. It is added to the list and hidden.'], ['Does it work for plates from my country?', 'It found plates in test photos from other countries too, but check the result. Add any missed plate by hand.']],
     related: ['blur', 'remover'],
   },
 };

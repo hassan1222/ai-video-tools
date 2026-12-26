@@ -26,14 +26,31 @@ export class Selection {
     let best = 0;
     for (let k = 1; k < order.length; k++) if ((scores[order[k]] ?? 0) > (scores[order[best]] ?? 0)) best = k;
     const obj = { x, y, candidates, order, pos: best, validW, validH, cache: new Map() };
+    if (this.erase_) {                                    // clicking something that was erased brings it back
+      const p = this._prob(obj); obj.erased = this.erase_; this.erase_ = this.erase_.slice();
+      for (let i = 0; i < p.length; i++) this.erase_[i] = Math.min(this.erase_[i], 255 * (1 - p[i]));
+    }
     this.objects.push(obj);
     this.version++;
     return obj;
   }
 
+  /** The automatic cut-out: a ready-made share (0..1) for every pixel. Counts as one object. */
+  addBase(prob) { const o = { base: true, prob }; this.objects.push(o); this.version++; return o; }
+  /** Take a clicked object out of what is kept. It can be undone like a brush stroke. */
+  cut({ candidates, scores = [], validW, validH }) {
+    let best = 0; for (let k = 1; k < candidates.length; k++) if ((scores[k] ?? 0) > (scores[best] ?? 0)) best = k;
+    const p = upsampleLogits(candidates[best], validW, validH, this.w, this.h), a = refineAlpha(p, this.rgba, this.w, this.h);
+    this.strokes.push({ before: [this.add_?.slice() ?? null, this.erase_?.slice() ?? null], at: this.objects.length }); if (this.strokes.length > 20) this.strokes.shift();
+    this.add_ ??= new Uint8Array(this.w * this.h); this.erase_ ??= new Uint8Array(this.w * this.h);
+    for (let i = 0; i < a.length; i++) { if (a[i] > this.erase_[i]) this.erase_[i] = a[i]; if (this.add_[i] > 255 - a[i]) this.add_[i] = 255 - a[i]; }
+    this.version++;
+  }
+
   _logits(o) { return o.candidates[o.order[o.pos]]; }
 
   _prob(o) {
+    if (o.base) return o.prob;
     if (!o.cache.has(o.pos)) o.cache.set(o.pos, upsampleLogits(this._logits(o), o.validW, o.validH, this.w, this.h));
     return o.cache.get(o.pos);
   }
@@ -42,6 +59,7 @@ export class Selection {
   indexAt(x, y) {
     for (let i = this.objects.length - 1; i >= 0; i--) {
       const o = this.objects[i];
+      if (o.base) { if (o.prob[Math.min(this.h - 1, Math.max(0, y | 0)) * this.w + Math.min(this.w - 1, Math.max(0, x | 0))] > 0.5 && !(this.erase_?.[(y | 0) * this.w + (x | 0)] > 127)) return i; continue; }
       if (sampleLogit(this._logits(o), o.validW, o.validH, this.w, this.h, x, y, SAM_GRID) > 0) return i;
     }
     return -1;
@@ -51,7 +69,7 @@ export class Selection {
   undo() {
     const s = this.strokes.at(-1);
     if (s && s.at === this.objects.length) { this.strokes.pop(); [this.add_, this.erase_] = s.before; this.version++; return true; }   // newest action was a stroke
-    if (this.objects.length) { this.objects.pop(); this.version++; return true; }
+    if (this.objects.length) { const o = this.objects.pop(); if (o.erased) this.erase_ = o.erased; this.version++; return true; }
     return false;
   }
   clear() { if (this.objects.length || this.add_ || this.erase_) { this.objects = []; this.add_ = this.erase_ = null; this.strokes = []; this.version++; } }
@@ -81,13 +99,13 @@ export class Selection {
   /** Make the last picked object smaller (-1) or larger (+1). Returns false when already at the limit. */
   step(delta) {
     const o = this.objects.at(-1);
-    if (!o) return false;
+    if (!o || o.base) return false;
     const pos = o.pos + delta;
     if (pos < 0 || pos >= o.order.length) return false;
     o.pos = pos; this.version++;
     return true;
   }
-  canStep(delta) { const o = this.objects.at(-1); return !!o && o.pos + delta >= 0 && o.pos + delta < o.order.length; }
+  canStep(delta) { const o = this.objects.at(-1); return !!o && !o.base && o.pos + delta >= 0 && o.pos + delta < o.order.length; }
 
   /** Final 8-bit alpha for everything picked (null when nothing is picked). Cached until the selection changes. */
   alpha() {

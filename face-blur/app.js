@@ -1,6 +1,7 @@
 import { renderChrome, $, acceptFiles, download, baseName, show, setProgress } from '../assets/lib/ui.js';
 import { FaceFinder } from '../assets/lib/face-engine.js';
 import { buildTracks, dropFlicker, coverAt, grow, groupTracks, rangesOf } from '../assets/lib/face-track.js';
+import { unturned, overlap } from '../assets/lib/face-turn.js';
 import { meanEmbedding } from '../assets/lib/face-align.js';
 import { hide } from '../assets/lib/face-blur-draw.js';
 import { openVideo, scanFrames, frameAt, blurVideo } from '../assets/lib/blur-video.js';
@@ -126,7 +127,14 @@ async function scanImage(file, f, stale) {
   let bmp; try { bmp = await createImageBitmap(file); } catch { throw new MediaError('bad-image', "This image couldn't be opened. It may be damaged, or in a format this browser can't read."); }
   if (bmp.width * bmp.height > 120e6) throw new MediaError('too-big', 'This photo is too large (over 120 megapixels). Try a smaller one.');
   state.base = bmp; el.view.width = bmp.width; el.view.height = bmp.height; el.view.classList.remove('vid');
-  const faces = await f.detect(await createImageBitmap(bmp)); if (stale()) return;
+  const faces = await f.detect(await createImageBitmap(bmp));
+  // People lying down, and photos saved sideways: also look at the photo turned a quarter to each side. Only clear faces count there.
+  for (const turn of [1, -1]) {
+    if (stale()) return; const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'), g = ((c.width = Math.round(bmp.height * k)), (c.height = Math.round(bmp.width * k)), c.getContext('2d'));
+    g.translate(c.width / 2, c.height / 2); g.rotate((turn * Math.PI) / 2); g.scale(k, k); g.drawImage(bmp, -bmp.width / 2, -bmp.height / 2);
+    faces.push(...unturned(await f.detect(c, 0.8), turn, c.width, c.height, k).filter((b) => !faces.some((o) => overlap(o, b) > 0.2)));
+  }
+  if (stale()) return;
   state.tracks = faces.sort((a, b) => a.x - b.x).map((b, i) => ({ id: i + 1, samples: [{ t: 0, ...b }], first: 0, last: 0, thumb: thumb(bmp, b) }));
   state.sel = new Set(state.tracks.map((k) => k.id));
 }

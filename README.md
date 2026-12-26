@@ -35,7 +35,7 @@ python -m http.server 8080
 ```
 
 Then open http://localhost:8080 . The first use of captions and the background remover downloads an AI model
-(about 40 MB and 14 MB) from the internet and caches it, so an internet connection is needed the first time.
+(about 40 MB and 80 MB) from the internet and caches it, so an internet connection is needed the first time.
 
 ## How it works
 
@@ -51,9 +51,10 @@ Then open http://localhost:8080 . The first use of captions and the background r
   step costs the same for 720p and 4K. WebGPU when it passes a self-test, otherwise several CPU workers. Scene cuts are detected (motion
   that explains nothing) and held instead of morphed. `scripts/models/make-rife-motion.py` rebuilds the model file.
 
-- **Background remover**: SlimSAM (Segment Anything, Apache-2.0, ~14 MB quantised) runs in a Web Worker and studies the
-  photo once; each click then returns 3 candidate masks (part / bigger part / whole object). Clicks on new places add
-  objects, a click on a kept object removes it, **Smaller / Larger** steps through the candidates. SAM's rough 256×256
+- **Background remover**: the first cut-out is a vote of three models (`assets/lib/cutout.js`): ISNet finds the subject, PP-MattingV2
+  finds people exactly, MediaPipe Selfie tells people from things. When the photo is not about people, ISNet decides alone. SlimSAM
+  (Segment Anything, Apache-2.0, ~14 MB quantised) is loaded when "Fix the edges" is opened: a click adds a whole object or takes
+  one out. It is also the backup when the first cut-out finds nothing. SAM's rough 256×256
   mask is smoothed (logits are interpolated, not the hard mask), snapped to the photo's real edges with a guided
   filter, and edge pixels are recoloured from the object's interior so there is no background-coloured fringe. The PNG is
   exported at the photo's original resolution (very large photos clean colours at working resolution to bound memory).

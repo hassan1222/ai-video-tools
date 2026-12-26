@@ -3,7 +3,7 @@ let next = 1;
 
 export function defaultWorkers(modelBytes = 0) {
   const cores = navigator.hardwareConcurrency || 2;
-  const byMemory = Math.max(1, Math.floor(450e6 / Math.max(1, modelBytes * 2)));   // a worker holds the model about twice
+  const byMemory = Math.max(1, Math.floor((navigator.deviceMemory >= 8 ? 480e6 : 450e6) / Math.max(1, modelBytes * 2)));   // a worker holds the model about twice; the noise remover (77 MB) gets a third worker on computers with plenty of memory
   return Math.max(1, Math.min(cores - 1, 4, byMemory));
 }
 

@@ -3,15 +3,17 @@ import { OnnxPool, defaultWorkers } from './onnx-pool.js';
 import { getModelBytes } from './model-store.js';
 import { MODELS } from './image-models.js';
 
-async function realGpu() { try { const a = await navigator.gpu?.requestAdapter(); return !!a && !(a.info?.isFallbackAdapter ?? a.isFallbackAdapter); } catch { return false; } }
+async function realGpu() { if (globalThis.__anyGpu) return true; try { const a = await navigator.gpu?.requestAdapter(); return !!a && !(a.info?.isFallbackAdapter ?? a.isFallbackAdapter); } catch { return false; } }
 
 /** @param probe ()=>feeds, a small test input: the chip's answer is compared with the processor's before the chip is trusted */
 export async function openFastPool(key, { probe, onProgress, signal, forceCpu = false } = {}) {
-  const m = MODELS[key], model = await getModelBytes({ ...m.files[0], label: m.label }, { onProgress, signal });
+  const m = MODELS[key], total = m.files.reduce((a, f) => a + f.size, 0), bytes = []; let before = 0;
+  for (const f of m.files) { const b0 = before; bytes.push(await getModelBytes({ ...f, label: m.label }, { signal, onProgress: (p, cached) => onProgress?.((b0 + p * f.size) / total, cached) })); before += f.size; }
+  const model = bytes[0], external = m.files.flatMap((f, i) => (f.external ? [{ path: f.external, data: bytes[i] }] : []));
   const start = async (n, ep) => {
     if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
     const pool = new OnnxPool(n), stop = () => pool.dispose(); signal?.addEventListener('abort', stop, { once: true });
-    try { await pool.load(model, undefined, { ep }); pool.device = ep === 'webgpu' ? 'gpu' : 'cpu'; pool.lanes = ep === 'webgpu' ? 2 : n; return pool; }
+    try { await pool.load(model, external.length ? external : undefined, { ep }); pool.device = ep === 'webgpu' ? 'gpu' : 'cpu'; pool.lanes = ep === 'webgpu' ? 2 : n; return pool; }
     catch (e) { pool.dispose(); if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError'); throw e; } finally { signal?.removeEventListener('abort', stop); }
   };
   if (!forceCpu && probe && await realGpu()) {
@@ -24,5 +26,5 @@ export async function openFastPool(key, { probe, onProgress, signal, forceCpu = 
       cpu.dispose(); return gpu;
     } catch (e) { gpu?.dispose(); cpu?.dispose(); if (signal?.aborted) throw e; console.warn('WebGPU not used:', e?.message || e); }
   }
-  return start(defaultWorkers(model.byteLength), 'wasm');
+  return start(m.workers ?? defaultWorkers(m.workerBytes ?? model.byteLength), 'wasm');
 }

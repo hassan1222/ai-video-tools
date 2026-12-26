@@ -1,6 +1,7 @@
 import { renderChrome, $, acceptFiles, download, baseName, show, setProgress } from '../assets/lib/ui.js';
 import { Segmenter } from '../assets/lib/segmenter.js';
 import { Selection } from '../assets/lib/selection.js';
+import { Cutout, share } from '../assets/lib/cutout.js';
 import { AUTO_POINTS, chooseSubjects } from '../assets/lib/auto-subject.js';
 import { workingSize, applyAlpha, resizeAlpha, resizeRGBA, decontaminate } from '../assets/lib/mask.js';
 import { formatBytes } from '../assets/lib/upscale-plan.js';
@@ -19,9 +20,11 @@ const ctx = el.view.getContext('2d');
 
 const MODEL_SIZE = 1024;          // SAM studies the picture at this size
 const state = { file: null, bitmap: null, work: null, sel: null, runId: 0, busy: false, mode: 'pick', auto: false, fixing: false, split: 0.5 };
-let segmenter = null;
+let segmenter = null;             // finds the object under a click; only loaded when somebody clicks
+const cutout = new Cutout();       // makes the first cut-out by itself
 const phase = (p) => { el.app.dataset.phase = p; };
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SMALL_DEVICE = /iPhone|iPad|Android/i.test(navigator.userAgent) || (navigator.deviceMemory ?? 8) <= 4;      // phones: a smaller look at the photo, to save memory
 const MAX_PIXELS = 100_000_000;     // ~100 megapixels: beyond this the browser tab runs out of memory (see tests/qa/remover-qa.test.mjs)
 /** Stage timings (ms) for profiling: window.__timing holds {name, ms} entries. */
 const T = (name, since) => { (globalThis.__timing ??= []).push({ name, ms: Math.round((performance.now() - since) * 10) / 10 }); };
@@ -31,7 +34,7 @@ function getSegmenter() {
   return segmenter;
 }
 // Begin fetching the AI model as soon as the user shows intent (opens the picker or drags a file in).
-const warm = () => { try { getSegmenter().load().catch(() => {}); } catch { /* reported when a file is dropped */ } };
+const warm = () => { try { cutout.load().catch(() => {}); } catch { /* reported when a file is dropped */ } };
 $('#zone').addEventListener('click', warm, { once: true });
 window.addEventListener('dragenter', warm, { once: true });
 
@@ -89,7 +92,8 @@ function refreshUI() {
   show(el.cmp, ready && has && !state.fixing);
   el.stage.classList.toggle('comparing', ready && has && !state.fixing);
   el.save.disabled = !has;
-  el.summary.textContent = has ? (n ? `✓ ${n} object${n > 1 ? 's' : ''} kept` : '✓ Painted selection') : '';
+  const auto = !!state.sel?.objects.some((o) => o.base), more = n - auto, objects = `${more} object${more > 1 ? 's' : ''}`;
+  el.summary.textContent = has ? (auto ? (more ? `✓ Main subject and ${objects} kept` : '✓ Main subject kept') : n ? `✓ ${objects} kept` : '✓ Painted selection') : '';
   if (ready) {
     const notice = state.notice; state.notice = null;                       // show a failure message once, instead of overwriting it at once
     setStatus(notice ? esc(notice) : has ? '' : state.fixing ? 'Paint over anything you want to keep.' : 'Click the object you want to keep. Everything else will be removed.');
@@ -113,13 +117,17 @@ async function pickAt(x, y) {
   if (state.busy || el.app.dataset.phase !== 'ready') return;
   const { sel, work } = state;
   const hit = sel.indexAt(x, y);
-  if (state.mode === 'erase') { if (hit >= 0) { sel.remove(hit); render(); refreshUI(); } return; }   // tap a kept object to remove it
-  if (hit >= 0 || (sel.hasContent && !state.fixing)) return;                // already kept; outside "Fix the edges" a click only compares
+  const cutting = state.mode === 'erase' && hit >= 0 && sel.objects[hit].base;      // tap one thing in the automatic cut-out: only that thing goes
+  if (state.mode === 'erase' && !cutting) { if (hit >= 0) { sel.remove(hit); render(); refreshUI(); } return; }   // tap a kept object to remove it
+  if (!cutting && hit >= 0 || (sel.hasContent && !state.fixing)) return;                // already kept; outside "Fix the edges" a click only compares
 
   state.busy = true; phase('segmenting'); el.stage.classList.add('busy');
   setStatus('Selecting…', null);
   const runId = state.runId;
   try {
+    await study(runId);
+    if (runId !== state.runId) return;
+    setStatus('Selecting…', null);
     const tSeg = performance.now();
     const res = await segmenter.segment([[(x * work.model.width) / work.width, (y * work.model.height) / work.height, 1]]);
     T('segment (worker round trip)', tSeg);
@@ -127,10 +135,10 @@ async function pickAt(x, y) {
     if (runId !== state.runId) return;
     const G = 256 * 256;
     const candidates = [0, 1, 2].map((k) => res.masks.subarray(k * G, (k + 1) * G));
-    sel.add({ x, y, candidates, scores: Array.from(res.scores), validW: res.reshaped.width / 4, validH: res.reshaped.height / 4 });
+    sel[cutting ? 'cut' : 'add']({ x, y, candidates, scores: Array.from(res.scores), validW: res.reshaped.width / 4, validH: res.reshaped.height / 4 });
     render();
   } catch (err) {
-    if (runId === state.runId) { console.error(err); state.notice = `Couldn't select that: ${err.message}`; }
+    if (runId === state.runId) { console.error(err); state.studied = null; state.notice = /fetch|network|load failed|could not locate|import/i.test(String(err?.message)) ? "Couldn't download the object finder. Check your connection, or paint with the brush." : `Couldn't select that: ${err.message}`; }
   } finally {
     if (runId === state.runId) { state.busy = false; el.stage.classList.remove('busy'); phase('ready'); refreshUI(); }
   }
@@ -189,6 +197,7 @@ function setMode(m) {
 function openFix(on) {
   state.fixing = on; state.drag = false; el.work.classList.toggle('fixing', on);
   setMode(on ? 'add' : 'pick');
+  if (on && state.work) study(state.runId).catch(() => { state.studied = null; });        // get ready for clicks while the person looks at the picture
   if (on) el.madd.focus?.(); else el.fixToggle.focus?.();
 }
 el.madd.onclick = () => setMode('add'); el.merase.onclick = () => setMode('erase');
@@ -219,21 +228,50 @@ el.undo.onclick = change((s) => s.undo());
 el.clear.onclick = change((s) => s.clear());
 window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && state.sel) { e.preventDefault(); el.undo.onclick(); } });
 
+/* ---------- the object finder: needed for clicks, and when the automatic cut-out finds nothing ---------- */
+function study(runId) {
+  return (state.studied ??= (async () => {
+    const seg = getSegmenter(), files = {}, stale = () => runId !== state.runId;
+    seg.onDownload = (d) => {
+      files[d.file] = [d.loaded, d.total];
+      const [l, t] = Object.values(files).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0]);
+      if (!stale() && ['preparing', 'segmenting'].includes(el.app.dataset.phase)) setStatus(`Downloading the object finder <b>(first time only)</b> · ${formatBytes(l)} / ${formatBytes(t)}`, l / t);
+    };
+    await seg.load(); if (stale()) return;
+    if (el.app.dataset.phase !== 'ready') setStatus('Studying the photo…', null);
+    const { model } = state.work, t0 = performance.now();
+    await seg.embed(state.draw(model.width, model.height), model.width, model.height);
+    T('embed (image encoder inference)', t0);
+  })());
+}
+
 /* ---------- automatic first pass: remove the background ---------- */
-async function autoRemove(stale) {
+async function autoRemove(stale, runId) {
   state.autoDone = false;
-  setStatus('Removing the background…', null);
-  const t0 = performance.now(), { work } = state, picks = [];
+  const t0 = performance.now(), { work } = state; 
   try {
-    for (const [fx, fy] of AUTO_POINTS) {
-      const res = await segmenter.segment([[fx * work.model.width, fy * work.model.height, 1]]);
-      if (stale()) return;
-      const G = 256 * 256;
-      picks.push({ x: fx * work.width, y: fy * work.height, candidates: [0, 1, 2].map((k) => res.masks.slice(k * G, (k + 1) * G)), scores: Array.from(res.scores), validW: res.reshaped.width / 4, validH: res.reshaped.height / 4 });
-    }
-    const chosen = chooseSubjects(picks);
-    for (const i of chosen) state.sel.add(picks[i]);
-  } catch (err) { console.error(err); }
+    await cutout.load((f) => { if (!stale() && el.app.dataset.phase === 'preparing') setStatus(`Downloading the AI models <b>(first time only)</b> · ${Math.round(f * 100)}%`, f); });
+    if (stale()) return;
+    setStatus('Removing the background…', null);
+    const white = (w, h) => { const px = state.draw(w, h); for (let i = 0; i < px.length; i += 4) { const a = px[i + 3]; if (a < 255) for (let c = 0; c < 3; c++) px[i + c] = (px[i + c] * a + 255 * (255 - a)) / 255; } return px; };   // see-through parts look white
+    const { prob } = await cutout.cut(white, work.width, work.height, { small: SMALL_DEVICE });
+    if (stale()) return;
+    if (share(prob) > 0.003) state.sel.addBase(prob);
+  } catch (err) { if (stale()) return; console.warn('The automatic cut-out did not work, trying the object finder:', err?.message || err); }
+  if (!state.sel.size) {
+    const picks = [];
+    await study(runId); if (stale()) return;                    // throws when this cannot be downloaded either
+    setStatus('Removing the background…', null);
+    try {
+      for (const [fx, fy] of AUTO_POINTS) {
+        const res = await segmenter.segment([[fx * work.model.width, fy * work.model.height, 1]]);
+        if (stale()) return;
+        const G = 256 * 256;
+        picks.push({ x: fx * work.width, y: fy * work.height, candidates: [0, 1, 2].map((k) => res.masks.slice(k * G, (k + 1) * G)), scores: Array.from(res.scores), validW: res.reshaped.width / 4, validH: res.reshaped.height / 4 });
+      }
+      for (const i of chooseSubjects(picks)) state.sel.add(picks[i]);
+    } catch (err) { console.error(err); }
+  }
   T('auto remove background', t0);
   state.autoDone = state.sel.size > 0;
   if (!state.autoDone) state.notice = "Couldn't spot a clear main subject. Click the object you want to keep.";
@@ -262,6 +300,7 @@ async function start(file, supported) {
   if (typeof OffscreenCanvas === 'undefined') { bitmap.close?.(); return showError("This browser is too old to edit photos here (it lacks OffscreenCanvas). Try the latest Chrome, Edge, Firefox or Safari."); }
   const ws = workingSize(bitmap.width, bitmap.height);
   const draw = (w, h) => { const c = new OffscreenCanvas(w, h); const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bitmap, 0, 0, w, h); return x.getImageData(0, 0, w, h); };
+  state.draw = (w, h) => draw(w, h).data; state.studied = null;
   T('decode photo', tDecode);
   const tPrep = performance.now();
   const wd = draw(ws.width, ws.height);
@@ -283,33 +322,11 @@ async function start(file, supported) {
 
   phase('preparing');
   setStatus('Preparing the photo…', null);
-  let seg;
-  try { seg = getSegmenter(); }
-  catch (e) { return showError(`This browser can't run the AI worker (${e?.message || e}). Try the latest Chrome, Edge, Firefox or Safari.`); }
-  const files = {};
-  seg.onDownload = (d) => {
-    files[d.file] = [d.loaded, d.total];
-    const [l, t] = Object.values(files).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0]);
-    if (el.app.dataset.phase === 'preparing') setStatus(`Downloading the AI model <b>(first time only)</b> · ${formatBytes(l)} / ${formatBytes(t)}`, l / t);
-  };
   try {
-    const tLoad = performance.now();
-    await seg.load();
-    T('model load (download+init)', tLoad);
-    if (stale()) return;
-    setStatus('Studying the photo…', null);
     const t0 = performance.now();
-    const modelPixels = draw(model.width, model.height).data;
-    T('resize to 1024 px for the model', t0);
-    const tEmbed = performance.now();
-    await seg.embed(modelPixels, model.width, model.height);
-    const emb = await seg.lastEmbed;
-    T('embed (image encoder inference)', tEmbed);
-    if (emb?.ms) (globalThis.__timing ??= []).push({ name: '  of which worker: preprocess (resize+normalise)', ms: Math.round(emb.ms.preprocess) }, { name: '  of which worker: encoder inference', ms: Math.round(emb.ms.encoder) });
+    await autoRemove(stale, runId);
     if (stale()) return;
     state.prepSeconds = (performance.now() - t0) / 1000;
-    await autoRemove(stale);
-    if (stale()) return;
     state.busy = false;
     phase('ready');
     refreshUI();
@@ -318,7 +335,7 @@ async function start(file, supported) {
     console.error(err);
     const msg = String(err?.message || err);
     showError(/fetch|network|load failed|could not locate|import/i.test(msg)
-      ? "Couldn't download the AI model. It needs an internet connection the first time (about 14 MB, then it is cached). Check your connection and try again. If this page is inside a preview or embedded frame that blocks downloads, open the site in a normal browser tab."
+      ? "Couldn't download the AI model. It needs an internet connection the first time (about 80 MB, then it is cached). Check your connection and try again. If this page is inside a preview or embedded frame that blocks downloads, open the site in a normal browser tab."
       : `Something went wrong: ${msg}`);
   }
 }

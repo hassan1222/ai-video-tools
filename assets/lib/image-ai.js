@@ -5,6 +5,7 @@ import { MODELS } from './image-models.js';
 import { runTiled } from './tiles.js';
 import { resizeRGBA, resizePlane } from './resample.js';
 import { rgbToLab, labToRgb } from './lab.js';
+import { lookSize, markMask, exactMarks, fillMarks } from './scratches.js';
 import * as plate from './plate-detect.js';
 
 const abortErr = () => Object.assign(new Error('Cancelled'), { name: 'AbortError' });
@@ -41,15 +42,15 @@ export async function upscale(pool, { rgba, width, height, scale = 4, onProgress
     }
     return r;
   };
-  const data = await runTiled({ rgba, width, height, tile: T, margin: M, scale, infer, concurrency: pool.size, onProgress, signal });
+  const data = await runTiled({ rgba, width, height, tile: T, margin: M, scale, infer, concurrency: pool.lanes ?? pool.size, onProgress, signal });
   return { rgba: data, width: width * scale, height: height * scale };
 }
 
 /** SCUNet: remove noise. Returns RGBA at the same size. */
 export async function denoise(pool, { rgba, width, height, onProgress, signal }) {
-  const T = 192, M = 16, name = pool.inputs[0];
+  const T = 192, M = 12, name = pool.inputs[0];
   const infer = async (chw) => (await pool.run(chwFeed(name, chw, T, T)))[pool.outputs[0]].data;
-  return { rgba: await runTiled({ rgba, width, height, tile: T, margin: M, scale: 1, infer, concurrency: pool.size, onProgress, signal }), width, height };
+  return { rgba: await runTiled({ rgba, width, height, tile: T, margin: M, scale: 1, infer, concurrency: pool.lanes ?? pool.size, onProgress, signal }), width, height };
 }
 
 /** DDColor: guess the colours. Returns the a/b planes (Float32, 512x512 each, concatenated) to be combined with the photo's own lightness. */
@@ -91,17 +92,37 @@ export async function findPlates(pool, { rgba, width, height, threshold = 0.4 })
   return plate.decode(out, { scale, width, height, threshold });
 }
 
+/** D-FINE: find license plates in a photo. Returns [{x,y,w,h,score}] in the photo's pixels. */
+async function findPhotoPlates(pool, { rgba, width, height, threshold }) {
+  const S = plate.SIZE, n = S * S, small = resizeRGBA(rgba, width, height, S, S), x = new Float32Array(3 * n);     // this model wants the picture squeezed to a square
+  for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) x[c * n + i] = small[i * 4 + c] / 255;
+  const out = await pool.run(chwFeed(pool.inputs[0], x, S, S));
+  return plate.nms(plate.decodeQueries(out.scores.data, out.boxes.data, { width, height, threshold }), 0.35);
+}
+
 /** Plates in a big photo can be small, so for large photos also look at overlapping parts of it, zoomed in. */
-export async function findPlatesDeep(pool, { rgba, width, height, threshold = 0.25, onProgress }) {
-  let boxes = await findPlates(pool, { rgba, width, height, threshold });
+export async function findPlatesDeep(pool, { rgba, width, height, threshold = 0.3, onProgress }) {
+  let boxes = await findPhotoPlates(pool, { rgba, width, height, threshold });
   if (Math.max(width, height) <= 1200) return boxes;
   const cw = Math.round(width * 0.6), ch = Math.round(height * 0.6), xs = [0, width - cw], ys = [0, height - ch];
   let n = 0;
   for (const oy of ys) for (const ox of xs) {
     const crop = new Uint8ClampedArray(cw * ch * 4);
     for (let y = 0; y < ch; y++) crop.set(rgba.subarray(((oy + y) * width + ox) * 4, ((oy + y) * width + ox + cw) * 4), y * cw * 4);
-    for (const b of await findPlates(pool, { rgba: crop, width: cw, height: ch, threshold })) boxes.push({ ...b, x: b.x + ox, y: b.y + oy });
+    for (const b of await findPhotoPlates(pool, { rgba: crop, width: cw, height: ch, threshold })) boxes.push({ ...b, x: b.x + ox, y: b.y + oy });
     onProgress?.(++n / 4);
   }
   return plate.nms(boxes, 0.35);
+}
+
+/** Finds scratches, folds and dust in an old photo and paints over them, in place. Returns how many pixels were repaired. */
+export async function repairScratches(pool, { rgba, width, height, onProgress }) {
+  const look = async (short) => {
+    const { w, h } = lookSize(width, height, short), px = resizeRGBA(rgba, width, height, w, h), x = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) x[i] = (0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2]) / 127.5 - 1;
+    return markMask((await pool.run({ [pool.inputs[0]]: { data: x, dims: [1, 1, h, w] } }))[pool.outputs[0]].data, w, h, width, height);
+  };
+  const seen = await look(384); onProgress?.(0.6); const far = await look(256); onProgress?.(0.8); for (let i = 0; i < far.length; i++) seen[i] |= far[i];
+  const marks = exactMarks(rgba, width, height, seen, { keep: Math.min(width, height) <= 600 });
+  return fillMarks(rgba, width, height, marks, Math.max(3, Math.round(Math.max(width, height) / 400)));
 }

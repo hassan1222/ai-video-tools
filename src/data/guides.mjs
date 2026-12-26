@@ -61,7 +61,7 @@ export const GUIDES = {
     answer: 'Background Remover cuts the background out of a photo and gives you a transparent PNG. It finds the main subject by itself, and you can paint back or remove parts if the edges need help. The photo stays on your device.',
     steps: [
       ['Add a photo', 'Drop a JPG, PNG or WebP photo, or choose one.'],
-      ['Wait a few seconds', 'The first time, the AI model (about 14 MB) is downloaded and kept in your browser. The cut-out then appears.'],
+      ['Wait a few seconds', 'The first time, the AI models (about 80 MB) are downloaded and kept in your browser. The cut-out then appears.'],
       ['Compare', 'Drag the slider to see the photo before and after.'],
       ['Fix the edges if needed', 'Choose "Fix the edges". Paint over anything to add it back, or switch to Remove and paint over anything you want gone.'],
       ['Download', 'Save the PNG with a transparent background.'],

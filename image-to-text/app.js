@@ -1,6 +1,6 @@
 import { renderChrome, acceptFiles, download, baseName, show, setProgress } from '../assets/lib/ui.js';
 import { openImage, toCanvas, ImageError } from '../assets/lib/image-io.js';
-import { readText, LANGS } from '../assets/lib/ocr.js';
+import { readText, closeReader, LANGS } from '../assets/lib/ocr.js';
 import { formatBytes } from '../assets/lib/upscale-plan.js';
 
 renderChrome('ocr');
@@ -30,6 +30,7 @@ async function run(runId) {
       lang: state.lang, signal: state.abort.signal,
       onStatus: (m) => { if (stale()) return; const p = Math.round((m.progress || 0) * 100);
         if (m.status === 'recognizing text') setStatus(`Reading the text <b>${p}%</b>`, m.progress);
+        else if (m.status === 'downloading') setStatus(`Downloading the text reader (first time only) <b>${p}%</b>`, m.progress);
         else if (/loading language/.test(m.status) || /loading .*traineddata/.test(m.status)) setStatus(`Downloading the ${LANGS[state.lang]} language file (first time only) <b>${p}%</b>`, m.progress);
         else setStatus('Getting the text reader ready…', null); },
     });
@@ -42,7 +43,7 @@ async function run(runId) {
   } catch (err) {
     if (stale() || err?.name === 'AbortError') return;
     console.error(err); const msg = String(err?.message || err);
-    showError(/network|Failed to load|Failed to fetch|NetworkError|importScripts|traineddata|\b404\b/i.test(msg) ? "Couldn't load the text reader. It needs an internet connection the first time. Check your connection and try again." : `Something went wrong: ${msg}`);
+    showError(err?.name === 'ModelError' ? err.message : /network|Failed to load|Failed to fetch|NetworkError|importScripts|traineddata|\b404\b/i.test(msg) ? "Couldn't load the text reader. It needs an internet connection the first time. Check your connection and try again." : `Something went wrong: ${msg}`);
   }
 }
 
@@ -68,3 +69,4 @@ el.save.onclick = () => download(new Blob([el.text.value], { type: 'text/plain;c
 el.again.onclick = () => { state.runId++; state.abort?.abort(); state.base = state.result = null; show(el.work, false); show(el.start, true); show(el.error, false); el.file.value = ''; el.app.dataset.phase = 'idle'; };
 el.cancel.onclick = () => { state.runId++; state.abort?.abort(); showError('Cancelled. Choose a picture to start again.'); };
 acceptFiles({ zone: el.zone, input: el.file, accept: ['image/*'], onFile: start });
+window.addEventListener('pagehide', closeReader);

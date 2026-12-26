@@ -69,7 +69,7 @@ async function start(file) {
   show(el.start, false); show(el.work, true); show(el.result, false); show(el.cancel, true); show(el.title, false); el.summary.textContent = ''; el.app.dataset.phase = 'working';
   state.base = toCanvas(img, document.createElement('canvas')); el.view.width = img.width; el.view.height = img.height; ctx.drawImage(state.base, 0, 0);
   try {
-    if (!state.pool) { setStatus('Getting the plate finder ready…', null); state.pool = await openModel('plates', { signal: state.abort.signal, onDownload: (f, cached) => { if (!stale() && !cached) setStatus(`Downloading the plate finder (first time only) <b>${Math.round(f * 100)}%</b>`, f); } }); }
+    if (!state.pool) { setStatus('Getting the plate finder ready…', null); state.pool = await openModel('platephoto', { signal: state.abort.signal, onDownload: (f, cached) => { if (!stale() && !cached) setStatus(`Downloading the plate finder (first time only) <b>${Math.round(f * 100)}%</b>`, f); } }); }
     if (stale()) return;
     setStatus('Looking for license plates…', null);
     const found = await findPlatesDeep(state.pool, { ...img, onProgress: (f) => { if (!stale()) setStatus(`Looking for license plates… <b>${Math.round(f * 100)}%</b>`, f); } });

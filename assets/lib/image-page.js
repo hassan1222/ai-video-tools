@@ -3,6 +3,7 @@
 import { renderChrome, $, acceptFiles, download, baseName, show, setProgress } from './ui.js';
 import { openImage, toCanvas, toBlob, ImageError } from './image-io.js';
 import { openModel } from './image-ai.js';
+import { openFastPool } from './fast-pool.js';
 import { formatBytes, formatDuration } from './upscale-plan.js';
 
 const nice = (s) => (s < 60 ? `${Math.max(1, Math.round(s))} seconds` : formatDuration(s));
@@ -11,7 +12,8 @@ const mp = (w, h) => `${((w * h) / 1e6).toFixed(w * h < 1e7 ? 1 : 0)} megapixels
 /**
  * cfg = {
  *   id, working: 'Enlarging',
- *   model: 'esrgan'|…,
+ *   model: 'esrgan'|…,                       or open({signal, onDownload}) -> anything with dispose(), when one model is not enough
+ *   probe: () => feeds                        a small test input: with it the graphics chip is used when it gives the right answers
  *   check(img, opts) -> string|null           why this photo cannot be used (plain words)
  *   run({img, opts, pool, onProgress, signal}) -> handle        (the slow part)
  *   render(handle, opts) -> {rgba,width,height}                 (fast: runs again when a setting changes)
@@ -88,7 +90,7 @@ export function initImagePage(cfg) {
   async function ensurePool(runId) {
     if (state.pool) return state.pool;
     setStatus(`Getting the ${cfg.modelLabel || 'model'} ready…`, null);
-    const pool = await openModel(cfg.model, {
+    const pool = await (cfg.open ?? (cfg.probe ? ({ signal, onDownload }) => openFastPool(cfg.model, { probe: cfg.probe, signal, onProgress: onDownload }) : (o) => openModel(cfg.model, o)))({
       signal: state.abort.signal,
       onDownload: (f, cached) => { if (runId === state.runId && !cached) setStatus(`Downloading the ${cfg.modelLabel || 'model'} (first time only) <b>${Math.round(f * 100)}%</b>`, f); },
     });
