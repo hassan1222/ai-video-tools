@@ -230,6 +230,7 @@ window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.ke
 
 /* ---------- the object finder: needed for clicks, and when the automatic cut-out finds nothing ---------- */
 function study(runId) {
+  if (!state.studied && el.app.dataset.phase !== 'preparing') cutout.dispose();     // the first pass is done: free about 1 GB before the object finder needs it. The next photo starts it again from the browser's copy
   return (state.studied ??= (async () => {
     const seg = getSegmenter(), files = {}, stale = () => runId !== state.runId;
     seg.onDownload = (d) => {
@@ -247,6 +248,7 @@ function study(runId) {
 
 /* ---------- automatic first pass: remove the background ---------- */
 async function autoRemove(stale, runId) {
+  if (segmenter) { segmenter.terminate(); segmenter = null; state.studied = null; }      // left from the photo before: make room for the first pass
   state.autoDone = false;
   const t0 = performance.now(), { work } = state; 
   try {
